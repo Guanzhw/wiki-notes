@@ -5,10 +5,14 @@ export const extraFields = {
   edit: ["ref", "before", "after", "field"],
   search: ["kind", "media_type"],
   read: ["part"],
+  list: ["format"],
 };
-export const requiredFields = { create: [], edit: ["ref"], search: [] };
+export const requiredFields = { create: [], edit: ["ref"], search: [], read: [] };
 export function properties(op) {
   const fields = Object.fromEntries((extraFields[op] ?? []).map(name => [name, { type: "string" }]));
+  if (op === "list") fields.format.description = "details (default) or refs";
+  if (op === "read") fields.refs = { type: "array", items: { type: "string" } };
+  if (op === "search") fields.queries = { type: "array", items: { type: "string" } };
   if (op === "create") fields.attachment_number = {type:"integer", minimum:1, description:"1-based attachment in the latest user message"};
   if (op === "edit") fields.edits = {type:"array", minItems:1, items:{type:"object",
     properties:{before:{type:"string"}, after:{type:"string"}}, required:["before","after"], additionalProperties:false}};
@@ -46,11 +50,9 @@ export async function liveIndex(view, ctx, send) {
     await send({ op: "ack", changes: ctx.pending });
     ctx.pending = [];
   }
-  const current = await send({ op: "context" });
-  const editable = value => `\nEditable INDEX: ${value.ref}\n${value.text}\n`;
-  const prior = editable(view.editable_index);
-  const body = view.index.endsWith(prior) ? view.index.slice(0, -prior.length) : view.index;
+  const current = await send({ op: "context", include_navigation: true });
+  const body = view.index.replace(view.editable_index.navigation, () => current.navigation);
   ctx.pending = current.changes;
   const notices = current.changes.map(c => `${c.change}: ${c.title} (${c.ref})`);
-  return [body + editable(current), ...notices].join("\n");
+  return [body, ...notices].join("\n");
 }

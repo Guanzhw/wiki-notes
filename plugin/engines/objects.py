@@ -60,8 +60,9 @@ class Objects:
             yield db
 
     def info(self, row):
-        return dict(project=self.project, ref=self.ref(row["id"]), **{key: row[key] for key in
-                    ("kind", "title", "description", "revision", "filename", "media_type")})
+        key = "INDEX.md" if row["id"] == INDEX else row["id"]
+        fields = ("kind", "title", "description", "revision", "filename", "media_type")
+        return {"project": self.project, "ref": self.ref(key), **{field: row[field] for field in fields}}
 
     def body(self, row):
         return (self.files / row["file"]).read_bytes() if row["file"] else b""
@@ -92,6 +93,10 @@ class Objects:
         else:
             data, filename, mime = req["text"].encode(), "", ""
         key = "objects/" + uuid4().hex
+        if not attached and not req.get("title"):
+            heading = next((line for line in req["text"].splitlines() if line.strip()), "")
+            if heading.startswith("# "):
+                req = {**req, "title": heading[2:].strip()}
         with self.transaction() as db:
             file = self.store_file(data, attached)
             db.execute("INSERT INTO objects VALUES (?,?,?,?,1,?,?,?)", (key, kind,
@@ -194,14 +199,41 @@ class Objects:
             (self.files / row["file"]).unlink(missing_ok=True)
         return {"ref": self.ref(key), "deleted": True}
 
-    def list_refs(self):
+    def catalog(self):
         with self.memory.connection() as db:
             if not db.execute("SELECT 1 FROM sqlite_master WHERE name='objects'").fetchone():
                 return []
-            rows = db.execute("SELECT id FROM objects WHERE id != ? ORDER BY rowid", (INDEX,))
-            return [self.ref(key) for key, in rows]
+            rows = db.execute("SELECT id, kind, title, description FROM objects WHERE id != ? ORDER BY rowid", (INDEX,))
+            return [{"ref": self.ref(key), "kind": kind, "title": title, "description": description}
+                    for key, kind, title, description in rows]
 
-    def search(self, req):
+    def overview(self):
+        # Only sample titles for startup. The complete catalog is available on request.
+        with self.memory.connection() as db:
+            count, = db.execute("SELECT count(*) FROM objects WHERE id != ?", (INDEX,)).fetchone()
+            titles = db.execute("SELECT DISTINCT title FROM objects WHERE id != ? ORDER BY title LIMIT 6", (INDEX,))
+            sample = [title for title, in titles]
+            if count > len(sample):
+                sample.append("…")
+            return count, sample
+
+    @staticmethod
+    def match(fields, terms):
+        matched = set()
+        snippet = None
+        for field in fields:
+            folded = field.casefold()
+            for query, term in terms.items():
+                if term in folded:
+                    matched.add(query)
+                    if snippet is None:
+                        snippet = field
+            if len(matched) == len(terms):
+                break
+        if matched:
+            return {"snippet": snippet, "matched_queries": [q for q in terms if q in matched]}
+
+    def search(self, req, terms=None):
         query = req.get("query", "").casefold()
         with self.transaction() as db:
             hits = []
@@ -213,9 +245,11 @@ class Objects:
                 fields = [row[k] for k in ("title", "filename", "description")]
                 if not row["media_type"]:
                     fields += self.body(row).decode().splitlines()
-                match = next((s for s in fields if query in s.casefold()), None)
-                if match is not None:
-                    hits.append({**self.info(row), "snippet": match})
+                match = self.match(fields, terms or {query: query})
+                if match:
+                    if terms is None:
+                        del match["matched_queries"]
+                    hits.append({**self.info(row), **match})
             return hits
 
     def context(self, session):
@@ -228,7 +262,9 @@ class Objects:
                 notes.append({"ref": self.ref(row["id"]), "title": row["current_title"] or row["title"],
                               "seen": row["seen"], "revision": row["revision"] or 0, "change": "updated" if row["revision"] else "deleted"})
             prior = db.execute("SELECT seen FROM observations WHERE session=? AND id=?", (session, INDEX)).fetchone()
-            return {"index_changed": not prior or prior[0] != index["revision"], "ref": self.ref(INDEX), "revision": index["revision"], "text": self.body(index).decode(), "changes": notes}
+            return {"index_changed": not prior or prior[0] != index["revision"],
+                    "ref": self.ref(INDEX), "index_ref": self.ref("INDEX.md"),
+                    "revision": index["revision"], "text": self.body(index).decode(), "changes": notes}
 
     def delivered(self, session, key, revision, title):
         with self.transaction() as db:

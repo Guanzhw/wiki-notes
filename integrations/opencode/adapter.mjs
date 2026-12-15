@@ -4,10 +4,10 @@ import { requestMemory } from "../node_bridge.mjs";
 const tools = [
   ["create", "Create an editable page (default), archive verbatim text with kind=source, or save an attachment from attachment_path or attachment_number (1-based in latest user message). Optional title, description and project."],
   ["edit", "Edit one field atomically: supply before/after or edits (an array of before/after pairs). Each passage must match uniquely without overlap in the original field."],
-  ["list", "List the logical wiki pages in the current snapshot."],
+  ["list", "List titles, descriptions and refs. Use format=refs for paths only."],
   ["delete", "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.", "ref"],
-  ["read", "Read a logical wiki page or original source from the current snapshot.", "ref"],
-  ["search", "Find literal text in the current snapshot.", "query"],
+  ["read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.", "ref"],
+  ["search", "Find literal text with query or queries (any match, deduplicated by ref).", "query"],
 ];
 
 function snapshotFields(name) {
@@ -20,6 +20,16 @@ function textOf(parts) {
 
 function format(result) {
   return typeof result === "string" ? result : JSON.stringify(result);
+}
+
+function fileParts(item) {
+  if (item.representation !== "original" || typeof item.data !== "string") {
+    return [{ type: "text", text: format(item) }];
+  }
+  const { data, ...meta } = item;
+  if (!meta.media_type.startsWith("image/")) meta.representation = "file-returned-to-host";
+  return [{ type: "text", text: JSON.stringify(meta) },
+    { type: "file", uri: `data:${meta.media_type};base64,${data}`, mime: meta.media_type, name: meta.filename }];
 }
 
 // Keep one pinned view across the model's tool-driven continuations. A new human
@@ -47,6 +57,7 @@ function memory(python) {
     },
     async execute(directory, id, name, field, args, signal, fileSupport = false, scheduled = false) {
       const request = { op: name, ...(name === "create" ? fromMessage(args, sessions.get(id)?.task.parts) : args) };
+      if (name === "list") request.format ??= "details";
       if (name === "read") request.delivery = fileSupport ? "host-files" : "description";
 
       if (["read", "list", "search"].includes(name)) {
@@ -57,12 +68,8 @@ function memory(python) {
       // Code Mode exposes subcall status even when a script discards the returned object.
       // Give the scheduled worker the native error status and the agent the original conflict.
       if (scheduled && name === "edit" && result?.conflict) throw new Error(format(result));
-      if (fileSupport && result?.representation === "original" && typeof result.data === "string") {
-        const { data, ...meta } = result;
-        if (!meta.media_type.startsWith("image/")) meta.representation = "file-returned-to-host";
-        return [{ type: "text", text: JSON.stringify(meta) },
-          { type: "file", uri: `data:${meta.media_type};base64,${data}`, mime: meta.media_type, name: meta.filename }];
-      }
+      if (fileSupport && request.refs) return result.flatMap(fileParts);
+      if (fileSupport && result?.representation === "original") return fileParts(result);
       return displayObject(result, false)?.[0].text ?? format(result);
     },
   };
@@ -117,6 +124,7 @@ export function createPlugin(python, loadV1Tool) {
         `wiki_${name}`, tool({
           description, args: { ...Object.fromEntries(Object.keys(properties(name)).map(k =>
             [k, k === "edits" ? tool.schema.array(tool.schema.object({before:tool.schema.string(), after:tool.schema.string()})).optional()
+                : ["refs", "queries"].includes(k) ? tool.schema.array(tool.schema.string()).optional()
                 : k === "attachment_number" ? tool.schema.number().int().positive().optional() : requiredFields[name]?.includes(k) ? tool.schema.string() : tool.schema.string().optional()])), project: tool.schema.string().optional(), ...Object.fromEntries(
             Object.keys(snapshotFields(name)).map(k => [k, tool.schema.string().optional()])),
             ...(field ? { [field]: requiredFields[name]?.length === 0 ? tool.schema.string().optional() : tool.schema.string() } : {}) },

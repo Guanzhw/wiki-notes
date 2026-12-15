@@ -121,7 +121,7 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("red notebook", str(await call(second, "search", query="red notebook")))
                 self.assertEqual(await call(first, "search", query="蓝色", session=snapshot), [])
                 self.assertEqual(await call(other, "search", query="8317"), [])
-                self.assertIn(saved["source_path"], await call(second, "list"))
+                self.assertIn(saved["source_path"], await call(second, "list", format="refs"))
                 independent = host_prepare("another-reader", "Latest?")
                 self.assertNotEqual(snapshot, independent["session"])
                 self.assertTrue((await call(first, "delete", ref=saved["source_path"]))["deleted"])

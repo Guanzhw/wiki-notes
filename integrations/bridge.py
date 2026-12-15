@@ -83,7 +83,9 @@ def run_request(project_dir, request):
     if not isinstance(request, dict):
         raise ValueError("Expected a JSON object")
     op = request.get("op")
-    string_arg = {"delete": "ref", "read": "ref", "prepare": "prompt"}.get(op)
+    string_arg = {"delete": "ref", "prepare": "prompt"}.get(op)
+    if op == "read" and "refs" not in request and not isinstance(request.get("ref"), str):
+        raise ValueError("Supply ref (one string) or refs (an array of strings)")
     if string_arg and not isinstance(request.get(string_arg), str):
         raise ValueError(f"Expected text for {string_arg}")
     for field in ("text", "title", "description", "kind", "query", "media_type", "attachment_path", "before", "after", "field"):

@@ -82,7 +82,7 @@ try {
   assert.notEqual(author.session.getSessionId(), reader.session.getSessionId());
   assert.match(await reader.view(), /marble-8317/);
   assert.equal(await reader.tool("wiki_read", { ref: receipt.source_path }), source);
-  assert.ok(JSON.parse(await reader.tool("wiki_list")).includes(receipt.source_path));
+  assert.ok(JSON.parse(await reader.tool("wiki_list", {format:"refs"})).includes(receipt.source_path));
   assert.match(await reader.tool("wiki_search", { query: "标记" }), /marble-8317/);
 
   const png = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGN4ZyxIEmIY1TCqYfhqAACLizIQZbQGJAAAAABJRU5ErkJggg==";
@@ -90,6 +90,14 @@ try {
   const media = JSON.parse(await author.tool("wiki_create", {attachment_path:"preview.png"}));
   const imageRead = await reader.rawTool("wiki_read", {ref:media.ref});
   assert.deepEqual(imageRead.content[1], {type:"image", mimeType:"image/png", data:png});
+  const directory = JSON.parse(await reader.tool("wiki_list"));
+  assert.equal(directory.find(row => row.ref === media.ref).title, "preview.png");
+  const hits = JSON.parse(await reader.tool("wiki_search", {queries:["beta", "alpha"]}));
+  assert.deepEqual(hits.find(hit => hit.ref === page.ref).matched_queries, ["beta", "alpha"]);
+  const batch = await reader.rawTool("wiki_read", {refs:["INDEX.md", page.ref, media.ref]});
+  assert.deepEqual(JSON.parse(batch.content[0].text).directory, directory.slice(1));
+  assert.equal(JSON.parse(batch.content[1].text).text, "beta alpha");
+  assert.deepEqual(batch.content.at(-1), imageRead.content[1]);
   await author.tool("wiki_edit", {ref:media.ref, field:"description", before:"", after:"diagram"});
   assert.ok((await reader.view()).includes("updated: preview.png"));
 

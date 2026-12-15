@@ -29,7 +29,6 @@ def main():
                     continue
                 if isinstance(obj, dict) and obj.get("representation") in ("text", "original"):
                     op("delivered", ref=obj["ref"], revision=obj["revision"], title=obj["title"])
-                    break
 
     if name == "SessionStart":
         view = op("prepare", prompt="")
@@ -37,7 +36,7 @@ def main():
         context = f"Project notes (wiki-notes). Current-project snapshot for wiki_search, wiki_read, and wiki_list: {session}. For shared projects, follow the injected links or omit session when querying a peer.\n\n{view['index']}"
     else:
         state = op("context")
-        context = f"Editable INDEX: {state['ref']}\n{state['text']}" if state["index_changed"] else ""
+        context = f"Project navigation: {state['index_ref']} (edit text only).\n{state['text']}" if state["index_changed"] else ""
     for change in state["changes"]:
         context += f"\n{change['change']}: {change['title']} ({change['ref']})"
     if context:

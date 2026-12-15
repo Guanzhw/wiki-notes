@@ -12,6 +12,15 @@
 
 用 `wiki_create(text=...)` 建立可持续修订的知识页，用 `wiki_create(kind="source", text=...)` 原样归档依据。文本原件复用旧归档的索引、去重与读取路径，旧链接继续有效。归档返回的 `ref` 可以直接读取或删除。附件仍通过同一个创建工具保存。
 
+### 从目录到原文
+
+会话开始时先显示本项目的导航和目录预览，再显示配置为共享的项目。预览按标题排序，最多展示六个不同的页面或附件标题。归档原件另有来源入口。预览不全时可随时打开完整目录。
+
+- `wiki_list()` 返回标题、说明、类型和可读取的 `ref`。已有脚本可用 `wiki_list(format="refs")` 取得原来的引用数组。
+- `wiki_read(ref="INDEX.md")` 返回可编辑的 `text`、自动生成的 `directory`，以及有归档时的 `archive_index`。即使尚未编写导航，也可以从目录打开已有页面。
+- `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，`matched_queries` 列出命中的词。单词检索仍可用 `query`。
+- `wiki_read(refs=[ref1, ref2, ref3])` 按给定顺序返回各篇内容。失效引用在对应位置返回 `error`，其他有效条目仍可读取。可以混用不同项目的完整引用。
+
 ### 自动整理
 
 在 Codex CLI、OpenCode 或 Pi 中，直接告诉当前 agent「整理退款重试相关的笔记」。如果它在处理别的任务时碰到相互矛盾、重复或需要合起来理解的页面，也可以围绕那个问题整理。首次索引和压缩后的索引都附有一个说明入口，agent 通过 `wiki_read(ref="wiki-notes://guides/gardener")` 按需展开。也可以启用独立时钟。先在目标项目装好一个宿主集成，再运行下面的命令。示例选择每 60 分钟检查一次；启动时也会检查一次。开启后即使所有交互会话都已关闭，也能自己触发。
@@ -32,7 +41,7 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 
 1. `wiki_create(title="退款约定", text="重试复用幂等键。")` 返回稳定的 `ref`。
 2. `wiki_edit(ref=ref, before="复用幂等键", after="复用首次请求的幂等键")` 修改唯一匹配的文字。传 `field="title"` 可改名，已有链接仍有效。并发修改碰到同一处时，工具返回当前内容，供 agent 重读并决定如何合并。
-3. 对注入的 `Editable INDEX` 引用调用同一个编辑工具，把页面链接写进导航。初始空 INDEX 使用 `before=""`。会话再次组装上下文时更新本项目的可编辑 INDEX，读过的本项目对象有新版本或被删除时给出提示。
+3. 需要组织主题时，读取 `INDEX.md`，再用 `wiki_edit(ref="INDEX.md", before=..., after=...)` 修改 `text` 中的唯一片段。初次写入空导航时使用 `before=""`。目录跟随页面的增删、改名和说明变更，清空导航后仍可使用。读过的本项目对象有新版本或被删除时，宿主会给出提示。
 4. `wiki_create(attachment_path="docs/退款时序.png", description="客户端与网关的重试顺序")` 将原始文件存入本地库。另一个会话可用 `wiki_search(media_type="image/*", query="网关")` 找到引用，然后用 `wiki_read(ref=ref)` 取回。检索匹配标题、文件名、说明和文本正文。
 5. `wiki_read(ref=ref+"#xywh=0,0,100,80")` 返回原图与区域坐标。音视频可用 `#t=1,3`，文档可用 `#page=2`。插件保留原件及定位，不执行裁剪、转录或 OCR。文本引用支持 `#L2-L4` 行范围。
 

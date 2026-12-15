@@ -34,12 +34,16 @@ TOOLS = {t["name"]: t for t in (
          ["ref"]),
     tool("delete", "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.",
          {"ref": "Original source path or wiki link."}, ["ref"]),
-    tool("list", "List logical wiki pages and original source references.", {"session": SESSION}),
-    tool("read", "Read a complete wiki page or original source.",
-         {"part":"Media locator", "ref": "Logical path or [[wiki link]] from the index or search results.", "session": SESSION}, ["ref"]),
-    tool("search", "Find literal text in wiki pages and original sources.",
+    tool("list", "List titles, descriptions and refs. Read INDEX.md for project navigation.", {"format":"details (default) or refs", "session": SESSION}),
+    tool("read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.",
+         {"part":"Media locator", "ref": "Logical path or [[wiki link]] from the index or search results.", "session": SESSION}),
+    tool("search", "Find literal text with query or queries (any match, deduplicated by ref).",
          {"query": "Text to find.", "kind":"index, page or source", "media_type":"MIME pattern", "session": SESSION}),
 )}
+
+
+for name, field in (("wiki_read", "refs"), ("wiki_search", "queries")):
+    TOOLS[name]["inputSchema"]["properties"][field] = {"type": "array", "items": {"type": "string"}}
 
 
 TOOLS["wiki_edit"]["inputSchema"]["properties"]["edits"] = {
@@ -73,13 +77,17 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     for key, value in arguments.items():
         if key not in schema["properties"]:
             return tool_result(f"Unknown argument: {key}", error=True)
-        if key == "edits" and isinstance(value, list):
+        if schema["properties"][key]["type"] == "array":
+            if not isinstance(value, list):
+                return tool_result(f"Expected an array for {key}", error=True)
             continue
         if not isinstance(value, str) and not (key in ("part", "attachment") and isinstance(value, dict)):
             return tool_result(f"Expected a string for {key}", error=True)
 
     op = name[len("wiki_"):]
     request = {"op": op, **arguments}
+    if op == "list":
+        request.setdefault("format", "details")
     if op == "read" and image_only:
         request["delivery"] = "images"
     try:
@@ -88,6 +96,9 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         return tool_result(exc.strerror or type(exc).__name__, error=True)
     except (KeyError, ValueError, TypeError, sqlite3.Error) as exc:
         return tool_result(str(exc), error=True)
+    if op == "read" and "refs" in request:
+        return {"content": [block for row in result for block in tool_result(row)["content"]],
+                "isError": all("error" in row for row in result)}
     return tool_result(result)
 
 

@@ -54,10 +54,10 @@ export default function wikiMemory(pi) {
   const tools = [
     ["create", "Create an editable page (default), archive verbatim text with kind=source, or save an attachment from attachment_path or attachment_number (1-based in latest user message). Optional title, description and project."],
     ["edit", "Edit one field atomically: supply before/after or edits (an array of before/after pairs). Each passage must match uniquely without overlap in the original field."],
-    ["search", "Find literal text in the project memory for this task.", "query", "Literal search text."],
+    ["search", "Find literal text with query or queries (any match, deduplicated by ref).", "query", "Literal search text."],
     ["delete", "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.", "ref", "Original source reference."],
-    ["read", "Read an original or a page by the logical link shown in the project index.", "ref", "Logical link or relative page name."],
-    ["list", "List the project memory pages available for this task."],
+    ["read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.", "ref", "Logical link or relative page name."],
+    ["list", "List titles, descriptions and refs. Use format=refs for paths only."],
   ];
   for (const [op, description, field, fieldDescription] of tools) {
     pi.registerTool({
@@ -76,6 +76,7 @@ export default function wikiMemory(pi) {
       },
       async execute(_id, args, signal, _onUpdate, ctx) {
         const operation = { op, ...(op === "create" ? fromMessage(args, state(ctx).attachments) : args) };
+        if (op === "list") operation.format ??= "details";
         if (op === "read") operation.delivery = "images";
 
         if (["read", "list", "search"].includes(op)) {
@@ -83,7 +84,10 @@ export default function wikiMemory(pi) {
           operation.default_session = session(ctx);
         }
         const result = await request(ctx.cwd, operation, signal);
-        return { content: displayObject(result, true) ?? [{ type: "text", text: typeof result === "string" ? result : JSON.stringify(result) }], details: {} };
+        const items = operation.refs ? result : [result];
+        const content = items.flatMap(item => displayObject(item, true) ??
+          [{ type: "text", text: typeof item === "string" ? item : JSON.stringify(item) }]);
+        return { content, details: {} };
       },
     });
   }

@@ -273,7 +273,7 @@ class CodexIntegration(unittest.TestCase):
             self.assertIn(session, index)
             self.assertIn("Current-project snapshot", index)
             self.assertIn("omit session", index)
-            self.assertIn(shared['source_ref'], app.tool(reader, 'wiki_list', project='payments'))
+            self.assertIn(shared['source_ref'], app.tool(reader, 'wiki_list', project='payments', format='refs'))
             self.assertTrue(app.tool(reader, 'wiki_search', project='payments', query='refund'))
             blocks = provider_tool_turn(app, http, reader, 'wiki_read', {'ref': image['ref']}, raw=True)
             self.assertTrue(any(b.get('type') == 'input_image' and b.get('image_url') == 'data:image/png;base64,' + png
@@ -306,6 +306,18 @@ class CodexIntegration(unittest.TestCase):
                 self.assertEqual(context_count(other, "updated: " + title), 0)
                 # Provider may replay the preceding turn's notice in history. No second copy.
                 self.assertLessEqual(context_count(reader, "updated: " + title), 1)
+            pages = [app.tool(writer, 'wiki_create', title=uuid4().hex, text='batch alpha beta')
+                     for _ in range(2)]
+            listing = app.tool(reader, 'wiki_list')
+            self.assertTrue({p['title'] for p in pages}.issubset(row['title'] for row in listing))
+            hits = provider_tool_turn(app, http, reader, 'wiki_search', {'queries': ['alpha', 'beta']})
+            self.assertEqual([hit['matched_queries'] for hit in json.loads(hits)], [['alpha', 'beta']] * 2)
+            provider_tool_turn(app, http, reader, 'wiki_read', {'refs': [p['ref'] for p in pages]})
+            for page in pages:
+                app.tool(writer, 'wiki_edit', ref=page['ref'], before='alpha', after='gamma')
+            for page in pages:
+                self.assertEqual(context_count(reader, 'updated: ' + page['title']), 1)
+                self.assertEqual(context_count(other, 'updated: ' + page['title']), 0)
             headline = 'index change ' + uuid4().hex
             app.tool(writer, 'wiki_edit', ref='objects/index', before='', after=headline)
             for thread in (other, reader):

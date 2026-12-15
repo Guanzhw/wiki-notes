@@ -404,15 +404,18 @@ class WikiNotes:
         memory, _ = self._snapshot(session)
         return [p.relative_to(memory).as_posix() for p in sorted(memory.rglob("*")) if p.is_file()]
 
-    def search(self, query, session=None):
+    def documents(self, session=None):
         memory, view = self._snapshot(session)
-        folded = query.casefold()
-        hits = []
         for path in sorted(memory.rglob("*")):
             if path.is_file():
                 rel = path.relative_to(memory).as_posix()
-                body = self._visible_body(memory,path,view)
-                hits.extend([rel, n, line] for n,line in enumerate(body.splitlines(),1) if folded in line.casefold())
+                yield rel, self._visible_body(memory, path, view)
+
+    def search(self, query, session=None):
+        folded = query.casefold()
+        hits = []
+        for rel, body in self.documents(session):
+            hits.extend([rel, n, line] for n, line in enumerate(body.splitlines(), 1) if folded in line.casefold())
         return hits
 
 
@@ -471,12 +474,119 @@ def object_engine():
     return load_engine("objects.py").Objects
 
 
-def editorial(context):
-    return f"\nEditable INDEX: {context['ref']}\n{context['text']}\n"
+def project_navigation(objects, session):
+    context = objects.context(session)
+    heading = f"\nProject navigation: {context['index_ref']} (edit text only)."
+    count, titles = objects.overview()
+    if count:
+        heading += f"\nDirectory preview ({count} editable pages and attachments): {', '.join(titles)}"
+    heading += "\nUse wiki_list for the full directory including archived sources.\n"
+    context["navigation"] = heading + context["text"] + "\n"
+    return context
+
+
+def directory_rows(memory, objects, paths, project):
+    labels = memory.source_labels()
+    for path in paths:
+        if path in ("INDEX.md", PROJECT_INDEX):
+            continue
+        title, description = labels.get(path, (None, None))
+        if path == _archive.CATALOG:
+            title = "Source materials"
+        yield {"ref": qualified(project, path) if project else path,
+               "title": title or path, "description": description or "",
+               "kind": "source" if path.startswith(_archive.RECORDS + "/") else "page"}
+    yield from objects.catalog()
+
+
+def scoped_links(text, project, snapshot=None):
+    def link(match):
+        path, suffix = match.groups()
+        if path.startswith(("wiki://", "wiki-notes://")):
+            return match[0]
+        view = f"?view={snapshot}" if snapshot else ""
+        return f"[[{qualified(project, path)}{view}{suffix}]]"
+
+    return re.sub(r"\[\[([^#|\]\n]+)([^\]\n]*)\]\]", link, text)
+
+
+def line_range(text, fragment):
+    if not fragment or not re.fullmatch(r"L[1-9][0-9]*(?:-L?[1-9][0-9]*)?", fragment):
+        return text
+    bounds = [int(n) for n in re.findall(r"[0-9]+", fragment)]
+    return "\n".join(text.splitlines()[bounds[0]-1:bounds[-1]])
+
+
+def read_index(memory, objects, session, project):
+    # The editable text must round-trip verbatim, even when it contains relative links.
+    index = objects.read("objects/index", session)
+    archive = memory.read("INDEX.md", session)
+    rows = directory_rows(memory, objects, memory.list_files(session), project)
+    if project:
+        archive = scoped_links(archive, project, session)
+    if archive.strip() != "# Project INDEX":
+        index["archive_index"] = archive
+    return {**index, "directory": list(rows)}
+
+
+def batch_values(request, single, plural):
+    values = request[plural]
+    if not isinstance(values, list) or not values or not all(isinstance(v, str) for v in values):
+        raise ValueError(f"Supply {plural} as a nonempty array of strings")
+    if single in request:
+        if not isinstance(request[single], str):
+            raise ValueError(f"Expected text for {single}")
+        return [request[single], *values]
+    return values
+
+
+def read_many(store, current, request, engine):
+    refs = batch_values(request, "ref", "refs")
+    args = {key: value for key, value in request.items() if key != "refs"}
+    results = []
+    for ref in refs:
+        try:
+            reply = route_request(store, current, {**args, "ref": ref}, engine=engine)
+        except (ValueError, FileNotFoundError) as exc:
+            results.append({"ref": ref, "error": str(exc)})
+            continue
+        results.append({"ref": ref, "text": reply} if isinstance(reply, str) else reply)
+    return results
+
+
+def search_many(memory, objects, request, target):
+    # Match all terms against each document once, including title and body of the same source.
+    queries = batch_values(request, "query", "queries")
+    terms = {query: query.casefold() for query in queries}
+    hits = objects.search(request, terms)
+    if request.get("media_type") or request.get("kind") not in (None, "source"):
+        return hits
+    labels = memory.source_labels()
+    for path, body in memory.documents(request.get("session")):
+        source = path.startswith(_archive.RECORDS + "/")
+        if path == PROJECT_INDEX or (request.get("kind") == "source" and not source):
+            continue
+        title, description = labels.get(path, (None, None))
+        fields = [title or "", description or "", *body.splitlines()]
+        match = objects.match(fields, terms)
+        if not match:
+            continue
+        ref = qualified(target, path)
+        kind = "source" if source else "page"
+        if path == "INDEX.md":
+            kind = "index"
+            index = next((row for row in hits if row["ref"] == ref), None)
+            if index:
+                matched = set(index["matched_queries"]) | set(match["matched_queries"])
+                index["matched_queries"] = [q for q in terms if q in matched]
+                continue
+        hits.append({"ref": ref, "project": target, "kind": kind, "title": title or path,
+                     "description": description or "", **match})
+    return hits
 
 
 def shared_navigation(store, target, peers, prompt, engine):
-    sections = [f"\nProject: {target} (relative references belong to this project)."]
+    sections = ["\n## Shared projects"]
     for name, entry in peers.items():
         if name == target:
             continue
@@ -487,22 +597,17 @@ def shared_navigation(store, target, peers, prompt, engine):
         # Prepare only this project's own view. The receiver never traverses the peer graph.
         peer = open_project_memory(store, name, engine)
         snapshot, view = peer.shared_index(prompt)
-        curated = object_engine()(peer, name, qualified).context(snapshot)
-
-        def link(match):
-            path, suffix = match.groups()
-            if path.startswith(("wiki://", "wiki-notes://")):
-                return match[0]
-            return f"[[{qualified(name, path)}?view={snapshot}{suffix}]]"
-
-        body = view + "\n" + editorial(curated)
-        body = re.sub(r"\[\[([^#|\]\n]+)([^\]\n]*)\]\]", link, body)
+        peer_objects = object_engine()(peer, name, qualified)
+        curated = project_navigation(peer_objects, snapshot)
+        body = scoped_links(view + curated["navigation"], name, snapshot)
         sections.extend([f"### Shared INDEX — {name}", body])
     return "\n".join(sections) + "\n"
 
 
-def route_request(store, current, request, *, peers=None, engine=None):
+def route_request(store, current, request, *, peers=None, engine=None, pin_index=False):
     op = request["op"]
+    if op == "read" and "refs" in request:
+        return read_many(store, current, request, engine)
     if op == "read" and request.get("ref") == GARDENER_REF:
         return Path(__file__).with_name("gardener.md").read_text(encoding="utf-8")
     selected = request.get("project")
@@ -536,9 +641,13 @@ def route_request(store, current, request, *, peers=None, engine=None):
             return {**receipt, "kind": "source", "project": target, "ref": ref, "source_ref": ref}
         return objects.create(request)
     if op == "context":
+        if request.get("include_navigation"):
+            return project_navigation(objects, session)
         return objects.context(session)
     if op == "delivered":
-        if request["ref"].startswith(qualified(target, "objects/")):
+        if request["ref"] == qualified(target, "INDEX.md"):
+            objects.delivered(session, "objects/index", request["revision"], "INDEX")
+        elif request["ref"].startswith(qualified(target, "objects/")):
             objects.delivered(session, "objects/" + request["ref"].rsplit("/", 1)[-1],
                               request["revision"], request["title"])
         return True
@@ -547,6 +656,12 @@ def route_request(store, current, request, *, peers=None, engine=None):
         return True
     if op in ("read", "edit", "delete"):
         key = memory._reference(request["ref"])[0].as_posix()
+        if key in ("INDEX", "INDEX.md", PROJECT_INDEX):
+            if op == "read":
+                if (pin_index and session) or fragment:
+                    return line_range(memory.read("INDEX.md", session), fragment)
+                return read_index(memory, objects, session, selected)
+            key = "objects/index"
         if key.startswith("objects/"):
             if op == "edit":
                 return objects.edit(key, request)
@@ -556,6 +671,8 @@ def route_request(store, current, request, *, peers=None, engine=None):
         if op == "edit":
             raise ValueError("Edit a wiki_create object or the editable INDEX")
     if op == "search":
+        if "queries" in request:
+            return search_many(memory, objects, request, target)
         hits = objects.search(request)
         labels = memory.source_labels()
         if request.get("kind") or request.get("media_type") or "query" not in request:
@@ -578,20 +695,22 @@ def route_request(store, current, request, *, peers=None, engine=None):
                 if match and path in visible:
                     hits.append({"ref":qualified(target,path), "project":target, "kind":"source",
                                  "title":title or path, "description":description or "", "snippet":match})
-    if op == "read" and fragment and re.fullmatch(r"L[1-9][0-9]*(?:-L?[1-9][0-9]*)?", fragment):
-        lines = memory.read(request["ref"], session).splitlines()
-        bounds = [int(n) for n in re.findall(r"[0-9]+", fragment)]
-        return "\n".join(lines[bounds[0]-1:bounds[-1]])
+    if op == "read" and fragment:
+        return line_range(memory.read(request["ref"], session), fragment)
     if op == "prepare":
         peers = (peers or {}) if target == current else {}
-        navigation = ""
-        if peers or target != current:
-            navigation = shared_navigation(store, target, peers, request["prompt"], engine)
         files = {k: public_value(v) for k, v in request.get("public_inputs", {}).items()}
-        context = objects.context(session)
+        context = project_navigation(objects, session)
+        navigation = context["navigation"]
+        if peers:
+            navigation += shared_navigation(store, target, peers, request["prompt"], engine)
         navigation += "\nKeep knowledge useful to future work. Skip session recaps and action logs. When a fact changes, edit the existing entry to state the current fact. Skip change notes. Delete obsolete entries. If nothing reusable changed, write nothing.\n"
-        navigation += f"For a requested review or a cross-page issue encountered at work, wiki_read {GARDENER_REF}.\n" + editorial(context)
-        result = memory.prepare(request["session"], request["prompt"], files, navigation)
+        navigation += f"For a requested review or a cross-page issue encountered at work, wiki_read {GARDENER_REF}.\n"
+        # The standalone JSONL CLI promises the exact opening on pinned INDEX reads.
+        # Host sessions search the archive separately from their live navigation.
+        result = memory.prepare(request["session"], request["prompt"], files, navigation if pin_index else "")
+        if not pin_index:
+            result["index"] += navigation
         for anchor in result["anchors"]:
             if "source_path" in anchor:
                 anchor["source_ref"] = qualified(target, anchor["source_path"])
@@ -600,8 +719,12 @@ def route_request(store, current, request, *, peers=None, engine=None):
     if op in ("ingest", "delete"):
         return {**result, "source_ref": qualified(target, result["source_path"])}
     if op == "list":
+        if request.get("format") == "details":
+            index = {"ref": qualified(target, "INDEX.md") if selected else "INDEX.md",
+                     "kind": "index", "title": "Project INDEX", "description": "Navigation and directory"}
+            return [index, *directory_rows(memory, objects, result, selected)]
         legacy = [qualified(target, path) for path in result] if selected else result
-        return legacy + objects.list_refs()
+        return legacy + [row["ref"] for row in objects.catalog()]
     if op == "search":
         legacy = [[qualified(target, path), line, body] for path, line, body in result] if selected else result
         return legacy + hits
@@ -617,7 +740,7 @@ def main():
     opts = parser.parse_args()
     for line in sys.stdin:
         try:
-            result = {"ok": True, "result": route_request(opts.store, opts.project, json.loads(line), engine=opts.engine)}
+            result = {"ok": True, "result": route_request(opts.store, opts.project, json.loads(line), engine=opts.engine, pin_index=True)}
         except OSError as exc:
             result = {"ok": False, "error": exc.strerror or type(exc).__name__}
         except (KeyError,ValueError,TypeError,sqlite3.Error) as exc:

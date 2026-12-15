@@ -27,10 +27,10 @@ pi list
 |---|---|---|
 | `wiki_create` | 正文或附件 | 创建可编辑页面或保存附件原件 |
 | `wiki_edit` | `ref, before, after` | 修改正文、标题、说明或 INDEX |
-| `wiki_search` | `query` | 在当前会话的固定视图中搜索字面文本 |
+| `wiki_search` | `query` 或 `queries` | 搜索字面文本，批量命中按引用去重 |
 | `wiki_delete` | `ref` | 删除当前记忆中的来源并更新索引 |
-| `wiki_read` | `ref` | 打开逻辑链接或相对页名，核对原文 |
-| `wiki_list` | 无 | 列出当前视图可打开的文件 |
+| `wiki_read` | `ref` 或 `refs` | 读取一篇或按顺序打开多篇原文 |
+| `wiki_list` | 可选 `format` | 默认列出标题、说明、类型和引用，`refs` 只列引用 |
 
 Pi 提供当前目录和会话 ID，Python 桥接确定项目。每次新任务使用其提示生成索引，当前任务的工具调用共享这份视图。扩展在 Pi 的 `context` 钩子中向请求临时加入一份索引，原始会话记录保持原样。收到 `session_compact` 时，下一次模型请求或读取会重新准备索引。agent 用 `wiki_create(kind="source", text=...)` 归档原文，用 `wiki_create` 和 `wiki_edit` 维护页面。
 
