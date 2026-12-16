@@ -107,6 +107,8 @@ test("OpenCode installers and per-turn snapshots", async t => {
     assert.equal(listing.find(row => row.ref === media.ref).title, "preview.png");
     const hits = JSON.parse(await api.execute("wiki_search", { queries: ["port", "url", "port"] }));
     assert.deepEqual(hits.find(row => row.ref === page.ref).matched_queries, ["port", "url"]);
+    const best = await api.execute("wiki_search", { queries: ["ORCHID-42", "port", "url"], format: "refs", limit: 1 });
+    assert.deepEqual(JSON.parse(best), [page.ref]);
     const batch = await api.execute("wiki_read", { refs: ["INDEX.md", "objects/missing", page.ref, media.ref] });
     const items = version === 2 ? batch.filter(part => part.type === "text").map(part => JSON.parse(part.text)) : JSON.parse(batch);
     assert.deepEqual(items[0].directory, listing.slice(1));

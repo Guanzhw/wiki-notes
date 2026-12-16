@@ -312,6 +312,9 @@ class CodexIntegration(unittest.TestCase):
             self.assertTrue({p['title'] for p in pages}.issubset(row['title'] for row in listing))
             hits = provider_tool_turn(app, http, reader, 'wiki_search', {'queries': ['alpha', 'beta']})
             self.assertEqual([hit['matched_queries'] for hit in json.loads(hits)], [['alpha', 'beta']] * 2)
+            best = provider_tool_turn(app, http, reader, 'wiki_search',
+                                      {'queries': ['alpha', pages[1]['title']], 'format': 'refs', 'limit': 1})
+            self.assertEqual(json.loads(best), [pages[1]['ref']])
             provider_tool_turn(app, http, reader, 'wiki_read', {'refs': [p['ref'] for p in pages]})
             for page in pages:
                 app.tool(writer, 'wiki_edit', ref=page['ref'], before='alpha', after='gamma')

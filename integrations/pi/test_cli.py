@@ -48,6 +48,9 @@ class Fixture(BaseHTTPRequestHandler):
             latest = message_text(last)
             if latest == WRITE:
                 call = ("wiki_create", {"kind":"source","text": self.server.source})
+            elif latest == "fixture-search":
+                call = ("wiki_search", {"queries":["台架", "随机标记"], "kind":"source",
+                                        "limit":1, "format":"refs"})
             elif "fixture-upload" in latest:
                 call = ("wiki_create", {"attachment_number": 1})
             elif latest == "fixture-save-image":
@@ -179,7 +182,7 @@ def run(binary):
         def one_session(prompt, name, *attachments):
             before = len(fixture.requests)
             out = invoke("--mode", "json", "--model", "wiki-fixture/replay", "--thinking", "off",
-                         "--tools", "wiki_create,wiki_read", "--no-mcp", *attachments, prompt)
+                         "--tools", "wiki_create,wiki_read,wiki_search", "--no-mcp", *attachments, prompt)
             events = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
             session, = [event["id"] for event in events if event["type"] == "session"]
             tool_events = [event for event in events if event["type"] == "tool_execution_end"]
@@ -212,6 +215,9 @@ def run(binary):
         assert original == fixture.source
         print(f"Pi {version}: two CLI sessions {writer}, {reader}; four loopback requests; "
               f"wiki_create receipt {receipt['source_path']}, fresh dispatch index and wiki_read original verified.")
+        _, _, refs = one_session("fixture-search", "wiki_search")
+        assert json.loads(refs) == [receipt["ref"]]
+        print("Pi CLI: ranked search returned the original source ref.")
         scheduled = [sys.executable, "-B", str(HERE.parent / "gardener.py"),
                      "--project", str(project), "--host", "pi", "--executable", str(binary),
                      "--model", "wiki-fixture/replay"]

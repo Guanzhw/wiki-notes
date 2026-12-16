@@ -554,9 +554,36 @@ def read_many(store, current, request, engine):
     return results
 
 
+def search_rank(hit):
+    # A repeated spelling or a case variant must not outweigh a different term.
+    terms = {q.casefold() for q in hit["matched_queries"]}
+    names = (hit["title"].casefold(), hit.get("filename", "").casefold())
+    description = hit["description"].casefold()
+    return (len(terms), any(name in terms for name in names if name),
+            sum(any(term in name for name in names) for term in terms),
+            sum(term in description for term in terms))
+
+
+def format_search(hits, request):
+    if "limit" in request:
+        limit = request["limit"]
+        if type(limit) is not int or limit < 1:
+            raise ValueError("Expected a positive integer for limit")
+        hits = hits[:limit]
+    output = request.get("format", "compact")
+    if output == "refs":
+        return [hit["ref"] for hit in hits]
+    if output == "compact":
+        return [{"ref": hit["ref"], "title": hit["title"],
+                 "matched_queries": hit.get("matched_queries", [])} for hit in hits]
+    if output == "details":
+        return hits
+    raise ValueError("Expected compact, details or refs for search format")
+
+
 def search_many(memory, objects, request, target):
-    # Match all terms against each document once, including title and body of the same source.
-    queries = batch_values(request, "query", "queries")
+    # Match each document once, including title and body of the same source.
+    queries = batch_values(request, "query", "queries") if "queries" in request else [request["query"]]
     terms = {query: query.casefold() for query in queries}
     hits = objects.search(request, terms)
     if request.get("media_type") or request.get("kind") not in (None, "source"):
@@ -671,8 +698,12 @@ def route_request(store, current, request, *, peers=None, engine=None, pin_index
         if op == "edit":
             raise ValueError("Edit a wiki_create object or the editable INDEX")
     if op == "search":
-        if "queries" in request:
-            return search_many(memory, objects, request, target)
+        # Keep the original line-based single-query interface for existing scripts.
+        formatted = "format" in request or "limit" in request
+        if "queries" in request or (formatted and "query" in request):
+            hits = search_many(memory, objects, request, target)
+            hits.sort(key=search_rank, reverse=True)
+            return format_search(hits, request)
         hits = objects.search(request)
         labels = memory.source_labels()
         if request.get("kind") or request.get("media_type") or "query" not in request:
@@ -686,7 +717,7 @@ def route_request(store, current, request, *, peers=None, engine=None, pin_index
                         if line is not None:
                             hits.append({"ref": qualified(target, path), "project": target, "kind": "source",
                                          "title": title or path.rsplit("/", 1)[-1], "description":description or "", "snippet": line})
-            return hits
+            return format_search(hits, request) if formatted else hits
         if labels:
             visible = set(memory.list_files(session))
             query = request["query"].casefold()

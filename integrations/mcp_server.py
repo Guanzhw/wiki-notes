@@ -37,14 +37,17 @@ TOOLS = {t["name"]: t for t in (
     tool("list", "List titles, descriptions and refs. Read INDEX.md for project navigation.", {"format":"details (default) or refs", "session": SESSION}),
     tool("read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.",
          {"part":"Media locator", "ref": "Logical path or [[wiki link]] from the index or search results.", "session": SESSION}),
-    tool("search", "Find literal text with query or queries (any match, deduplicated by ref).",
-         {"query": "Text to find.", "kind":"index, page or source", "media_type":"MIME pattern", "session": SESSION}),
+    tool("search", "Find literal text. Use queries for ranked matches (any term, one hit per ref), or query for a single term.",
+         {"query": "Text to find.", "kind":"index, page or source", "media_type":"MIME pattern", "session": SESSION,
+          "format": "compact (titles, refs and matched terms), details (with snippets), or refs. Compact by default for queries."}),
 )}
 
 
 for name, field in (("wiki_read", "refs"), ("wiki_search", "queries")):
     TOOLS[name]["inputSchema"]["properties"][field] = {"type": "array", "items": {"type": "string"}}
 
+TOOLS["wiki_search"]["inputSchema"]["properties"]["limit"] = {
+    "type": "integer", "minimum": 1, "description": "Optional number of top matches. Omit for all."}
 
 TOOLS["wiki_edit"]["inputSchema"]["properties"]["edits"] = {
     "type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"],
@@ -77,7 +80,12 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     for key, value in arguments.items():
         if key not in schema["properties"]:
             return tool_result(f"Unknown argument: {key}", error=True)
-        if schema["properties"][key]["type"] == "array":
+        field_type = schema["properties"][key]["type"]
+        if field_type == "integer":
+            if type(value) is not int:
+                return tool_result(f"Expected an integer for {key}", error=True)
+            continue
+        if field_type == "array":
             if not isinstance(value, list):
                 return tool_result(f"Expected an array for {key}", error=True)
             continue

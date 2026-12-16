@@ -54,7 +54,7 @@ export default function wikiMemory(pi) {
   const tools = [
     ["create", "Create an editable page (default), archive verbatim text with kind=source, or save an attachment from attachment_path or attachment_number (1-based in latest user message). Optional title, description and project."],
     ["edit", "Edit one field atomically: supply before/after or edits (an array of before/after pairs). Each passage must match uniquely without overlap in the original field."],
-    ["search", "Find literal text with query or queries (any match, deduplicated by ref).", "query", "Literal search text."],
+    ["search", "Find literal text. Use queries for ranked matches (any term, one hit per ref), or query for a single term.", "query", "Literal search text."],
     ["delete", "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.", "ref", "Original source reference."],
     ["read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.", "ref", "Logical link or relative page name."],
     ["list", "List titles, descriptions and refs. Use format=refs for paths only."],

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 export const extraFields = {
   create: ["title", "text", "kind", "description", "attachment_path"],
   edit: ["ref", "before", "after", "field"],
-  search: ["kind", "media_type"],
+  search: ["kind", "media_type", "format"],
   read: ["part"],
   list: ["format"],
 };
@@ -12,7 +12,11 @@ export function properties(op) {
   const fields = Object.fromEntries((extraFields[op] ?? []).map(name => [name, { type: "string" }]));
   if (op === "list") fields.format.description = "details (default) or refs";
   if (op === "read") fields.refs = { type: "array", items: { type: "string" } };
-  if (op === "search") fields.queries = { type: "array", items: { type: "string" } };
+  if (op === "search") {
+    fields.queries = { type: "array", items: { type: "string" } };
+    fields.format.description = "compact (titles, refs and matched terms), details (with snippets), or refs. Compact by default for queries.";
+    fields.limit = { type: "integer", minimum: 1, description: "Optional number of top matches. Omit for all." };
+  }
   if (op === "create") fields.attachment_number = {type:"integer", minimum:1, description:"1-based attachment in the latest user message"};
   if (op === "edit") fields.edits = {type:"array", minItems:1, items:{type:"object",
     properties:{before:{type:"string"}, after:{type:"string"}}, required:["before","after"], additionalProperties:false}};

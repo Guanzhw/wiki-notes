@@ -94,6 +94,8 @@ try {
   assert.equal(directory.find(row => row.ref === media.ref).title, "preview.png");
   const hits = JSON.parse(await reader.tool("wiki_search", {queries:["beta", "alpha"]}));
   assert.deepEqual(hits.find(hit => hit.ref === page.ref).matched_queries, ["beta", "alpha"]);
+  const best = await reader.tool("wiki_search", {queries:["marble-8317", "beta", "alpha"], format:"refs", limit:1});
+  assert.deepEqual(JSON.parse(best), [page.ref]);
   const batch = await reader.rawTool("wiki_read", {refs:["INDEX.md", page.ref, media.ref]});
   assert.deepEqual(JSON.parse(batch.content[0].text).directory, directory.slice(1));
   assert.equal(JSON.parse(batch.content[1].text).text, "beta alpha");

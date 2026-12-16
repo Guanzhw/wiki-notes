@@ -7,7 +7,7 @@ const tools = [
   ["list", "List titles, descriptions and refs. Use format=refs for paths only."],
   ["delete", "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.", "ref"],
   ["read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.", "ref"],
-  ["search", "Find literal text with query or queries (any match, deduplicated by ref).", "query"],
+  ["search", "Find literal text with query or queries. Queries rank any match by term coverage, one per ref. Optional limit and format: compact, details (snippets), refs.", "query"],
 ];
 
 function snapshotFields(name) {
@@ -125,7 +125,7 @@ export function createPlugin(python, loadV1Tool) {
           description, args: { ...Object.fromEntries(Object.keys(properties(name)).map(k =>
             [k, k === "edits" ? tool.schema.array(tool.schema.object({before:tool.schema.string(), after:tool.schema.string()})).optional()
                 : ["refs", "queries"].includes(k) ? tool.schema.array(tool.schema.string()).optional()
-                : k === "attachment_number" ? tool.schema.number().int().positive().optional() : requiredFields[name]?.includes(k) ? tool.schema.string() : tool.schema.string().optional()])), project: tool.schema.string().optional(), ...Object.fromEntries(
+                : ["attachment_number", "limit"].includes(k) ? tool.schema.number().int().positive().optional() : requiredFields[name]?.includes(k) ? tool.schema.string() : tool.schema.string().optional()])), project: tool.schema.string().optional(), ...Object.fromEntries(
             Object.keys(snapshotFields(name)).map(k => [k, tool.schema.string().optional()])),
             ...(field ? { [field]: requiredFields[name]?.length === 0 ? tool.schema.string().optional() : tool.schema.string() } : {}) },
           execute: (input, ctx) => wiki.execute(ctx.directory, ctx.sessionID, name, field, input, ctx.abort),

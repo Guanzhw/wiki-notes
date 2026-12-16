@@ -18,7 +18,9 @@
 
 - `wiki_list()` 返回标题、说明、类型和可读取的 `ref`。已有脚本可用 `wiki_list(format="refs")` 取得原来的引用数组。
 - `wiki_read(ref="INDEX.md")` 返回可编辑的 `text`、自动生成的 `directory`，以及有归档时的 `archive_index`。即使尚未编写导航，也可以从目录打开已有页面。
-- `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，`matched_queries` 列出命中的词。单词检索仍可用 `query`。
+- `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。
+- `wiki_search(queries=["BF16", "loss spike"], limit=5, format="details")` 只看前五条，附带元数据和首个匹配片段。批量检索先按命中的不同词数降序排列。覆盖词数相同时，优先看标题或文件名是否精确匹配，再看标题或文件名、说明各命中多少词。重复关键词、大小写变体和正文中重复出现的词都不会提高排名。
+- `wiki_search(queries=["Peri-LN"], format="refs")` 只返回引用数组，可直接交给 `wiki_read(refs=...)`。不传 `limit` 就不截断。单词检索 `wiki_search(query="Peri-LN")` 保留旧返回格式，传入 `format` 或 `limit` 后使用同一排序和输出选项。批量检索的默认格式为 `compact`，需要原来的完整字段可用 `details`。
 - `wiki_read(refs=[ref1, ref2, ref3])` 按给定顺序返回各篇内容。失效引用在对应位置返回 `error`，其他有效条目仍可读取。可以混用不同项目的完整引用。
 
 ### 自动整理

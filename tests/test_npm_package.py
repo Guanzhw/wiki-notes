@@ -55,6 +55,8 @@ class NpmPackageTest(unittest.TestCase):
                 return result["result"]
             page = request(op="create", title="Tarball", text="port 7314")
             self.assertEqual(request(op="read", ref=page["ref"])["text"], "port 7314")
+            self.assertEqual(request(op="search", queries=["Tarball", "7314"], format="refs", limit=1),
+                             [page["ref"]])
             self.assertIn("wiki_edit", request(op="read", ref="wiki-notes://guides/gardener"))
 
 

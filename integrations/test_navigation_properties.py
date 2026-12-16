@@ -76,6 +76,72 @@ class NavigationProperties(unittest.TestCase):
             self.assertEqual(len(hits), len(expected))
             self.assertEqual({row["ref"]:row["matched_queries"] for row in hits}, expected)
 
+    def test_search_rank_is_independent_of_term_order_case_duplicates_and_format(self):
+        def create(title, body="", description=""):
+            return self.tool("create", title=title, text=body, description=description)["ref"]
+
+        body = create("Appendix", "BF16 " * 80)
+        description = create("Runbook", description="BF16 notes")
+        title = create("BF16 troubleshooting")
+        exact = create("bf16")
+        pair = create("Experiment", "Peri-LN and mHC")
+        all_terms = create("Results", "mHC\nBF16\nPeri-LN")
+        expected = [all_terms, pair, exact, title, description, body]
+        for queries in (["BF16", "Peri-LN", "mHC"], ["mhc", "bf16", "BF16", "bf16", "peri-ln"]):
+            args = dict(queries=queries, kind="page")
+            compact = self.tool("search", **args)
+            self.assertEqual([hit["ref"] for hit in compact], expected)
+            self.assertEqual(set(compact[0]), {"ref", "title", "matched_queries"})
+            details = self.tool("search", **args, format="details")
+            self.assertEqual([hit["ref"] for hit in details], expected)
+            self.assertIn("BF16", details[-1]["snippet"])
+            for n in (1, 2, len(expected), len(expected)+1):
+                self.assertEqual(self.tool("search", **args, format="refs", limit=n), expected[:n])
+                self.assertEqual(self.tool("search", **args, limit=n), compact[:n])
+        self.assertEqual(self.tool("search", query="BF16", format="refs", limit=1), [exact])
+
+    def test_rank_and_limit_apply_after_combining_shared_pages_sources_and_attachments(self):
+        for project in ("lab", "共享 lab"):
+            def create(**kwargs):
+                return self.tool("create", project=project, **kwargs)["ref"]
+
+            create(title="Controls", text="bf16")
+            media = create(attachment={"filename": "BF16.pdf", "media_type": "application/pdf",
+                                       "base64": "AA=="}, description="mHC")
+            source = create(kind="source", title="Peri-LN", text="mHC and BF16")
+            args = dict(project=project, queries=["BF16", "Peri-LN", "mHC"])
+            best, = self.tool("search", **args, limit=1)
+            self.assertEqual(best["ref"], source)
+            self.assertEqual(self.tool("search", **args, format="refs", kind="source"), [source, media])
+            self.assertEqual(self.tool("search", **args, media_type="application/*", format="refs"), [media])
+            evidence, = self.tool("read", refs=[best["ref"]])
+            self.assertEqual(evidence["text"], "mHC and BF16")
+
+    def test_batch_search_does_not_drop_rare_matches_in_a_large_catalog(self):
+        queries = ["mHC", "Peri-LN", "BF16", "loss spike"]
+        refs = []
+        for n in range(177):
+            terms = " ".join(queries) if n == 176 else queries[n % len(queries)]
+            refs.append(self.tool("create", title=f"实验 {n}", description="稳定性研究",
+                                  text=f"核对 {terms} 的测量条件。", project="training-stability")["ref"])
+        args = dict(queries=queries, project="training-stability")
+        hits = self.tool("search", **args)
+        self.assertEqual([hit["ref"] for hit in hits], [refs[-1], *refs[:-1]])
+        self.assertEqual(hits[0]["matched_queries"], queries)
+        self.assertEqual(self.tool("search", **args, limit=1, format="refs"), refs[-1:])
+
+    def test_filters_without_text_match_no_synthetic_terms(self):
+        for kind in ("page", "source"):
+            for n in range(3):
+                self.tool("create", title=f"{kind} {n}", text=f"evidence {n}", kind=kind)
+            rows = self.tool("search", kind=kind)
+            refs = [row["ref"] for row in rows]
+            self.assertEqual(self.tool("search", kind=kind, format="refs"), refs)
+            for size in range(1, 4):
+                hits = self.tool("search", kind=kind, limit=size)
+                self.assertEqual([hit["ref"] for hit in hits], refs[:size])
+                self.assertTrue(all(hit["matched_queries"] == [] for hit in hits))
+
     def test_mixed_read_keeps_order_and_errors_and_records_only_delivered_pages(self):
         refs = [self.tool("create", title=str(n), text=f"body {n}")["ref"] for n in range(5)]
         for size in range(1, 5):
