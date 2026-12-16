@@ -6,7 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from plugin.wiki_memory import object_engine, open_project_memory, route_request
+from plugin.wiki_notes import route_request
+from plugin.store import Project
 
 
 class SharedStorageTests(unittest.TestCase):
@@ -34,28 +35,23 @@ class SharedStorageTests(unittest.TestCase):
                 self.assertEqual(op("frontend", "read", ref=links["other"])["text"], "another project's rule")
                 op(peer, "delete", ref=source["ref"])
                 op("frontend", "prepare", session="A", prompt="lookup")
-                self.assertEqual(op("frontend", "read", ref=links["proof"]), "second")
+                with self.assertRaises(ValueError):
+                    op("frontend", "read", ref=links["proof"])
 
-    def test_equivalent_shared_reads_pin_one_view_and_keep_diverged_views(self):
-        for engine in ("r01", "r05", "r07"):
-            with self.subTest(engine=engine), tempfile.TemporaryDirectory() as store:
-                peer = open_project_memory(store, "shared", engine)
-                item = peer.ingest(b"original")
+    def test_concurrent_views_follow_live_edits_without_retaining_generations(self):
+        with tempfile.TemporaryDirectory() as store:
+            def op(name, **fields):
+                return route_request(store, "shared", dict(op=name, **fields))
+            for n in range(3):
+                item = op("create",kind="source",text=f"original {n}")
                 with ThreadPoolExecutor(max_workers=4) as workers:
-                    reads = list(workers.map(peer.shared_index, ["lookup"] * 8))
-                first, visible = reads[0]
-                self.assertEqual(reads, [(first, visible)] * len(reads))
-                with peer.connection() as db:
-                    self.assertEqual(db.execute("SELECT COUNT(*) FROM views").fetchone()[0], 1)
-                self.assertEqual(len(list(peer.generations.glob("view-*"))), int(engine == "r05"))
-                if engine != "r05":
-                    self.assertEqual(peer.shared_index("lookup again"), reads[0])
-                peer.delete(item["source_path"])
-                new, _ = peer.shared_index("lookup")
-                self.assertNotEqual(new, first)
-                self.assertEqual(peer.read(item["source_path"], first), "original")
-                with self.assertRaisesRegex(ValueError, "Unknown file reference"):
-                    peer.read(item["source_path"], new)
+                    views = list(workers.map(lambda i:op("prepare", session=str(i), prompt="")["index"], range(8)))
+                self.assertEqual(views,[views[0]]*8)
+                self.assertIn(f"original {n}",views[0])
+                op("delete",ref=item["ref"])
+                for i in range(8):
+                    self.assertFalse(op("search",query="original",session=str(i)))
+            self.assertFalse(list(Path(store).rglob("generations")))
 
     def test_list_returns_live_refs_without_loading_any_object_body(self):
         with tempfile.TemporaryDirectory() as store:
@@ -70,7 +66,7 @@ class SharedStorageTests(unittest.TestCase):
                 refs.append(asset["ref"])
             archived = op("create", kind="source", text="original")["ref"]
             op("delete", ref=refs.pop(2))
-            with patch.object(object_engine(), "body", side_effect=AssertionError("list read a body")):
+            with patch.object(Project, "body", side_effect=AssertionError("list read a body")):
                 listed = op("list", project="one")
                 self.assertEqual([ref for ref in listed if "/objects/" in ref], refs)
                 self.assertIn(archived, listed)

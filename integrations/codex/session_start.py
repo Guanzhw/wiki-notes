@@ -1,4 +1,5 @@
 """Codex SessionStart handler, including its post-compaction source."""
+
 import argparse
 import json
 from pathlib import Path
@@ -16,33 +17,34 @@ def main():
     project = project_override or Path(event.get("cwd") or Path.cwd())
     name = event["hook_event_name"]
     session = f"codex:{event['session_id']}"
+
     def op(operation, **fields):
         return run_request(project, {"op": operation, "session": session, **fields})
 
+    receipts = []
     if name == "PostToolUse" and event.get("tool_name", "").endswith("__wiki_read"):
         reply = event.get("tool_response", {})
         if isinstance(reply, dict):
-            for item in reply.get("content", []):
-                try:
-                    obj = json.loads(item.get("text", ""))
-                except ValueError:
-                    continue
-                if isinstance(obj, dict) and obj.get("representation") in ("text", "original"):
-                    op("delivered", ref=obj["ref"], revision=obj["revision"], title=obj["title"])
+            receipts = (reply.get("_meta") or {}).get("wiki-notes", [])
 
     if name == "SessionStart":
-        view = op("prepare", prompt="")
+        view = op("prepare")
         state = view["editable_index"]
-        context = f"Project notes (wiki-notes). Current-project snapshot for wiki_search, wiki_read, and wiki_list: {session}. For shared projects, follow the injected links or omit session when querying a peer.\n\n{view['index']}"
+        context = f"Project notes (wiki-notes). Tools always read the current project state.\n\n{view['index']}"
     else:
-        state = op("context")
-        context = f"Project navigation: {state['index_ref']} (edit text only).\n{state['text']}" if state["index_changed"] else ""
+        state = op("context", delivered=receipts)
+        context = (
+            f"Project navigation: {state['index_ref']} (edit text only).\n{state['text']}"
+            if state["index_changed"]
+            else ""
+        )
     for change in state["changes"]:
         context += f"\n{change['change']}: {change['title']} ({change['ref']})"
     if context:
-        print(json.dumps({"hookSpecificOutput": {"hookEventName": name, "additionalContext": context}}), flush=True)
-        op("delivered", ref=state["ref"], revision=state["revision"], title="INDEX")
-        op("ack", changes=state["changes"])
+        print(
+            json.dumps({"hookSpecificOutput": {"hookEventName": name, "additionalContext": context}}), flush=True
+        )
+        op("ack", index_revision=state["revision"], changes=state["changes"])
 
 
 if __name__ == "__main__":

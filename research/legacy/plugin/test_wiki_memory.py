@@ -38,10 +38,10 @@ def public_fields(value):
 
 def original(candidate="evidence_wiki"):
     # Load the historical MCP implementation directly from this release. The fixture never calls a model.
-    sys.path.insert(0,str(ROOT/"historical-harness"))
+    sys.path.insert(0,str(ROOT.parents[1]/"historical-harness"))
     import codex_tools
     import codex_adapter
-    directory=ROOT/"candidates"/candidate
+    directory=ROOT.parents[1]/"candidates"/candidate
     sys.path.insert(0,str(directory))
     spec=importlib.util.spec_from_file_location("ref_"+candidate,directory/"adapter.py")
     mod=importlib.util.module_from_spec(spec)

@@ -97,14 +97,14 @@ try {
   const best = await reader.tool("wiki_search", {queries:["marble-8317", "beta", "alpha"], format:"refs", limit:1});
   assert.deepEqual(JSON.parse(best), [page.ref]);
   const batch = await reader.rawTool("wiki_read", {refs:["INDEX.md", page.ref, media.ref]});
-  assert.deepEqual(JSON.parse(batch.content[0].text).directory, directory.slice(1));
+  assert.deepEqual(JSON.parse(batch.content[0].text).preview, directory.slice(1).reverse().map(row => row.title));
   assert.equal(JSON.parse(batch.content[1].text).text, "beta alpha");
   assert.deepEqual(batch.content.at(-1), imageRead.content[1]);
   await author.tool("wiki_edit", {ref:media.ref, field:"description", before:"", after:"diagram"});
   assert.ok((await reader.view()).includes("updated: preview.png"));
 
   await author.tool("wiki_create", { kind: "source", text: "The secondary marker is coral-9428." });
-  assert.doesNotMatch(await reader.view(), /coral-9428/);
+  assert.match(await reader.view(), /coral-9428/);
   const id = reader.session.appendCompaction("Synthetic summary", null, 1500);
   await reader.runner.emit({ type: "session_compact", compactionEntry: reader.session.getEntry(id),
     reason: "manual", fromExtension: false, willRetry: false });

@@ -67,7 +67,7 @@ class StdioTests(unittest.TestCase):
 
 @unittest.skipIf(ClientSession is None, "optional MCP Python SDK is unavailable")
 class SDKTests(unittest.IsolatedAsyncioTestCase):
-    async def test_multiple_clients_snapshots_and_separate_projects(self):
+    async def test_multiple_clients_live_reads_and_separate_projects(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             bindings = {"WIKI_NOTES_STORE": str(root / "private store"), "WIKI_NOTES_PROJECT": ""}
@@ -119,14 +119,14 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotEqual(outputs[0]["source_path"], outputs[1]["source_path"])
                 self.assertIn("蓝色", str(await call(first, "search", query="蓝色")))
                 self.assertIn("red notebook", str(await call(second, "search", query="red notebook")))
-                self.assertEqual(await call(first, "search", query="蓝色", session=snapshot), [])
+                self.assertTrue(await call(first, "search", query="蓝色", session=snapshot))
                 self.assertEqual(await call(other, "search", query="8317"), [])
                 self.assertIn(saved["source_path"], await call(second, "list", format="refs"))
                 independent = host_prepare("another-reader", "Latest?")
                 self.assertNotEqual(snapshot, independent["session"])
                 self.assertTrue((await call(first, "delete", ref=saved["source_path"]))["deleted"])
                 self.assertEqual(await call(second, "search", query="8317"), [])
-                self.assertIn("8317", await call(second, "read", ref=saved["source_path"], session=snapshot))
+                self.assertTrue((await second.call_tool("wiki_read", {"ref":saved["source_path"], "session":snapshot})).isError)
 
 
 if __name__ == "__main__":

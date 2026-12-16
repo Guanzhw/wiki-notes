@@ -7,55 +7,17 @@ import sys
 from integrations.bridge import run_request
 
 
+VERSION = json.loads((Path(__file__).resolve().parents[1] / "package.json").read_text(encoding="utf-8"))["version"]
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
-SESSION = "Optional host-provided snapshot key. Omit to read the latest project state."
+TOOLS = {}
+for op, spec in json.loads(Path(__file__).with_name("tools.json").read_text(encoding="utf-8")).items():
+    name = "wiki_" + op
+    TOOLS[name] = {"name":name, "description":spec.pop("description"),
+                   "inputSchema":{"type":"object", "additionalProperties":False, **spec}}
 
-
-def tool(name, description, fields, required=()):
-    return {
-        "name": "wiki_" + name,
-        "description": description,
-        "inputSchema": {
-            "type": "object",
-            "properties": {k: {"type": "string", "description": v} for k, v in {**fields, "project": "Optional project name. Defaults to the current project."}.items()},
-            "required": list(required),
-            "additionalProperties": False,
-        },
-    }
-
-
-TOOLS = {t["name"]: t for t in (
-    tool("create", "Create an editable page (default), archive verbatim text with kind=source, or save an attachment.", {
-        "text":"Page body", "title":"Display title", "description":"Description", "kind":"page or source",
-        "attachment_path":"Attachment file path on the MCP host, relative to project directory or absolute",
-        "attachment":"Inline attachment"}),
-    tool("edit", "Edit one field atomically: supply before/after or edits (an array of before/after pairs). Each passage must match uniquely without overlap in the original field.",
-         {"ref":"Object or editable INDEX ref","before":"Old passage","after":"Replacement","field":"text, title or description"},
-         ["ref"]),
-    tool("delete", "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.",
-         {"ref": "Original source path or wiki link."}, ["ref"]),
-    tool("list", "List titles, descriptions and refs. Read INDEX.md for project navigation.", {"format":"details (default) or refs", "session": SESSION}),
-    tool("read", "Read one ref or an ordered array of refs. INDEX.md has editable text and an automatic directory.",
-         {"part":"Media locator", "ref": "Logical path or [[wiki link]] from the index or search results.", "session": SESSION}),
-    tool("search", "Find literal text. Use queries for ranked matches (any term, one hit per ref), or query for a single term.",
-         {"query": "Text to find.", "kind":"index, page or source", "media_type":"MIME pattern", "session": SESSION,
-          "format": "compact (titles, refs and matched terms), details (with snippets), or refs. Compact by default for queries."}),
-)}
-
-
-for name, field in (("wiki_read", "refs"), ("wiki_search", "queries")):
-    TOOLS[name]["inputSchema"]["properties"][field] = {"type": "array", "items": {"type": "string"}}
-
-TOOLS["wiki_search"]["inputSchema"]["properties"]["limit"] = {
-    "type": "integer", "minimum": 1, "description": "Optional number of top matches. Omit for all."}
-
-TOOLS["wiki_edit"]["inputSchema"]["properties"]["edits"] = {
-    "type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"],
-    "properties": {"before": {"type": "string"}, "after": {"type": "string"}}, "additionalProperties": False}}
 TOOLS["wiki_create"]["inputSchema"]["properties"]["attachment"] = {
     "type": "object", "properties": {k: {"type": "string"} for k in ("base64","filename","media_type")},
     "required": ["base64", "filename"]}
-TOOLS["wiki_read"]["inputSchema"]["properties"]["part"] = {"type": ["string","object"]}
 
 
 def tool_result(value, error=False):
@@ -96,6 +58,8 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     request = {"op": op, **arguments}
     if op == "list":
         request.setdefault("format", "details")
+    if op == "read":
+        request["structured"] = True
     if op == "read" and image_only:
         request["delivery"] = "images"
     try:
@@ -104,10 +68,22 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         return tool_result(exc.strerror or type(exc).__name__, error=True)
     except (KeyError, ValueError, TypeError, sqlite3.Error) as exc:
         return tool_result(str(exc), error=True)
-    if op == "read" and "refs" in request:
-        return {"content": [block for row in result for block in tool_result(row)["content"]],
-                "isError": all("error" in row for row in result)}
-    return tool_result(result)
+    if op != "read":
+        return tool_result(result)
+    if "refs" in request:
+        rows = result
+        reply = {"content": [block for row in rows for block in tool_result(row)["content"]],
+                 "isError": all("error" in row for row in rows)}
+    else:
+        rows = [result]
+        # An original text must reach the model verbatim, even if it looks like JSON.
+        plain = isinstance(result, dict) and result.get("kind") == "source" and "text" in result
+        reply = tool_result(result["text"] if plain else result)
+    receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
+                if isinstance(row,dict) and row.get("representation") in ("text", "original")]
+    if receipts:
+        reply["_meta"] = {"wiki-notes": receipts}
+    return reply
 
 
 def rpc_error(request_id, code, message):
@@ -140,7 +116,7 @@ class Connection:
             result = {
                 "protocolVersion": offered if offered in PROTOCOLS else PROTOCOLS[0],
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "wiki-notes", "version": "r07"},
+                "serverInfo": {"name": "wiki-notes", "version": VERSION},
             }
         elif method == "ping":
             result = {}

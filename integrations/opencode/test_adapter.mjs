@@ -32,7 +32,7 @@ async function host(version, directory) {
       return event.system[0].text;
     };
     execute = async (name, args) => (await tools[name].execute(args, { sessionID: id })).content;
-    compact = () => hooks.compaction({ sessionID: id });
+    compact = () => hooks.compaction?.({ sessionID: id });
   } else {
     const tool = Object.assign(spec => spec, { schema: { object: () => ({}), array: () => ({optional: () => ({})}), number: () => ({int: () => ({positive: () => ({optional: () => ({})})})}), string: () => ({ optional: () => ({}) }) } });
     const hooks = await createPlugin(python, async () => tool).server({ directory });
@@ -43,7 +43,7 @@ async function host(version, directory) {
       return message.parts[0].text;
     };
     execute = (name, args) => hooks.tool[name].execute(args, { directory, sessionID: id });
-    compact = () => hooks["experimental.session.compacting"]({ sessionID: id }, { context: [] });
+    compact = () => hooks["experimental.session.compacting"]?.({ sessionID: id }, { context: [] });
   }
   return { index, execute, compact };
 }
@@ -61,7 +61,7 @@ function bindStore(t, store) {
   });
 }
 
-test("OpenCode installers and per-turn snapshots", async t => {
+test("OpenCode installers and current project reads", async t => {
   const root = await mkdtemp(join(tmpdir(), "wiki memory opencode "));
   bindStore(t, join(root, "store"));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -87,8 +87,8 @@ test("OpenCode installers and per-turn snapshots", async t => {
     const note = "The synthetic marker is ORCHID-42.";
     assert.ok(!(await api.index()).includes(note));
     const stored = JSON.parse(await api.execute("wiki_create", { kind: "source", text: note }));
-    assert.ok(!(await api.index()).includes(note));
-    assert.deepEqual(JSON.parse(await api.execute("wiki_search", { query: "ORCHID-42" })), []);
+    assert.ok((await api.index()).includes(note));
+    assert.equal(JSON.parse(await api.execute("wiki_search", { query: "ORCHID-42" }))[0].ref, stored.ref);
     await api.compact();
     assert.ok((await api.index()).includes(note));
     assert.ok((await api.execute("wiki_read", { ref: stored.source_path })).includes(note));
@@ -111,7 +111,7 @@ test("OpenCode installers and per-turn snapshots", async t => {
     assert.deepEqual(JSON.parse(best), [page.ref]);
     const batch = await api.execute("wiki_read", { refs: ["INDEX.md", "objects/missing", page.ref, media.ref] });
     const items = version === 2 ? batch.filter(part => part.type === "text").map(part => JSON.parse(part.text)) : JSON.parse(batch);
-    assert.deepEqual(items[0].directory, listing.slice(1));
+    assert.deepEqual(items[0].preview, listing.slice(1).reverse().map(row => row.title));
     assert.ok(items[1].error);
     assert.equal(items[2].text, "port=2; url=:2");
     if (version === 2) assert.equal(batch.at(-1).uri, "data:image/png;base64," + png);

@@ -40,7 +40,7 @@ async function pi() {
   });
   const ctx = { cwd, sessionManager: { getSessionId: () => "transfer" } };
   const prompt = "核对工作台告警阈值，记录复核结果。";
-  await hooks.get("before_agent_start")({ prompt }, ctx);
+  await hooks.get("before_agent_start")?.({ prompt }, ctx);
   const { messages } = await hooks.get("context")({ messages: [{ role: "user", content: prompt }] }, ctx);
   const index = messages.find(m => m.role === "custom" && m.customType === "wiki-notes-index").content;
   async function execute(name, args) {

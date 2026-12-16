@@ -1,11 +1,287 @@
-"""Canonical wiki-notes API and JSONL entry point."""
-if __package__:
-    from .wiki_memory import GARDENER_REF, WikiNotes, main, open_project_memory, route_request
-else:
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from wiki_memory import GARDENER_REF, WikiNotes, main, open_project_memory, route_request
+"""One project, one current state, shared by all hosts."""
+
+import argparse
+import json
+import re
+import sqlite3
+import sys
+from pathlib import Path, PurePosixPath, PureWindowsPath
+from urllib.parse import unquote
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from plugin.migration import CATALOG, INDEX
+from plugin.store import Project, qualified
+
+GARDENER_REF = "wiki-notes://guides/gardener"
+GUIDANCE = (
+    """
+Keep knowledge useful to future work. Skip session recaps and action logs. When a fact changes,
+edit the existing entry to state the current fact. Delete obsolete entries. If nothing reusable
+changed, write nothing. For a requested review or a cross-page issue, wiki_read """
+    + GARDENER_REF
+    + "."
+)
+
+
+def logical(name):
+    path = PureWindowsPath(name)
+    if path.anchor or "\x00" in name:
+        raise ValueError("Expected a project-relative logical file name")
+    parts = []
+    for part in path.parts:
+        if part == "..":
+            if not parts:
+                raise ValueError("Reference leaves the project")
+            parts.pop()
+        elif PureWindowsPath(part).drive:
+            raise ValueError("Expected a project-relative logical file name")
+        else:
+            parts.append(part)
+    if not parts:
+        raise ValueError("Expected a file reference")
+    return PurePosixPath(*parts)
+
+
+def resolve(ref, current, selected=None):
+    if not isinstance(ref, str):
+        raise TypeError("Expected a wiki reference")
+    if ref.startswith("[[") and ref.endswith("]]"):
+        ref = ref[2:-2].split("|", 1)[0]
+    ref, _, fragment = ref.partition("#")
+    ref = ref.partition("?view=")[0]  # Legacy citations now follow the live original.
+    if ref.startswith("wiki://"):
+        project, _, path = ref[7:].partition("/")
+        project = unquote(project)
+        if selected and selected != project:
+            raise ValueError("Project and source reference name different projects")
+        selected, ref = project, unquote(path)
+    key = logical(ref).as_posix().removeprefix("memory/")
+    if key in ("INDEX", "INDEX.md", "10-Projects/evaluation/INDEX.md"):
+        key = INDEX
+    if key.startswith("source-archive/") and not key.endswith(".md"):
+        key += ".md"
+    return selected or current, key, fragment or None
+
+
+def values(req, single, plural):
+    items = req.get(plural, [])
+    if (
+        not isinstance(items, list)
+        or (plural in req and not items)
+        or not all(isinstance(x, str) for x in items)
+    ):
+        raise ValueError(f"Supply {plural} as a nonempty array of strings")
+    if single in req:
+        if not isinstance(req[single], str):
+            raise ValueError(f"Expected text for {single}")
+        return [req[single], *items]
+    return items
+
+
+def navigation(project, session, shared=False):
+    with project.transaction() as db:
+        state = project.context(db, session)
+        preview = project.catalog(db, preview=True)
+    text = state["text"]
+    if shared:
+
+        def scope(match):
+            ref, suffix = match.groups()
+            if ref.startswith(("wiki://", "wiki-notes://")):
+                return match[0]
+            return "[[" + qualified(project.project, ref) + suffix + "]]"
+
+        text = re.sub(r"\[\[([^#|\]\n]+)([^\]\n]*)\]\]", scope, text)
+    lines = [f"# Project INDEX · {state['index_ref']}", text, "Directory preview (wiki_list for all):"]
+    for item in preview:
+        ref = item["ref"]
+        if "/source-archive/" not in ref:
+            lines.append(f"- {item['title']}")
+            continue
+        if not shared:
+            ref = unquote(ref.split("/", 3)[3])
+        lines.append(f"- [[{ref}|{item['title']}]]")
+    return state, "\n".join(lines)
+
+
+def prepare(store, target, req, peers):
+    project = Project(store, target)
+    state, index = navigation(project, req.get("session"))
+    sections = [index]
+    for name, entry in peers.items():
+        if name == target:
+            continue
+        purpose = entry if isinstance(entry, str) else entry["description"]
+        sections.append(f"- {name} — {purpose} (project={json.dumps(name, ensure_ascii=False)})")
+        if isinstance(entry, dict) and entry.get("mode") == "index":
+            _, shared = navigation(Project(store, name), None, shared=True)
+            sections.extend([f"### Shared INDEX — {name}", shared])
+    sections.append(GUIDANCE)
+    return {
+        "index": "\n".join(sections),
+        "editable_index": state,
+        "project": target,
+        "session": req.get("session"),
+    }
+
+
+def read(store, current, req):
+    refs = values(req, "ref", "refs")
+    if not refs:
+        raise ValueError("Supply ref or refs")
+    batch = "refs" in req
+    result = [None] * len(refs)
+    groups = {}
+
+    def fail(i, exc):
+        if not batch:
+            raise exc
+        result[i] = {"ref": refs[i], "error": str(exc)}
+
+    for i, ref in enumerate(refs):
+        if ref == GARDENER_REF:
+            text = Path(__file__).with_name("gardener.md").read_text(encoding="utf-8")
+            result[i] = {"ref": ref, "text": text} if batch else text
+            continue
+        try:
+            target, key, fragment = resolve(ref, current, req.get("project"))
+            groups.setdefault(target, []).append((i, key, fragment))
+        except (TypeError, ValueError) as exc:
+            fail(i, exc)
+    for target, items in groups.items():
+        project = Project(store, target)
+        session = req.get("session") or (req.get("default_session") if target == current else None)
+        with project.transaction(write=bool(session)) as db:
+            for i, key, fragment in items:
+                try:
+                    if key == CATALOG:
+                        rows = project.catalog(db)
+                        text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for r in rows if r["kind"] == "source")
+                        row = {"text": text, "ref": project.ref(key)}
+                    else:
+                        row = project.read_row(
+                            db, key, session, req.get("part") or fragment, req.get("delivery")
+                        )
+                    if key == INDEX and not fragment and not req.get("part"):
+                        row["preview"] = [r["title"] for r in project.catalog(db, preview=True)]
+                    plain = (
+                        key == CATALOG
+                        or (key == INDEX and fragment)
+                        or (row.get("kind") == "source" and "text" in row and not req.get("structured"))
+                    )
+                    result[i] = row["text"] if not batch and plain else row
+                except (ValueError, FileNotFoundError) as exc:
+                    fail(i, exc)
+    return result if batch else result[0]
+
+
+def route_request(store, current, request, *, peers=None):
+    op = request["op"]
+    selected = request.get("project")
+    if selected is not None and (not isinstance(selected, str) or not selected):
+        raise ValueError("Expected a project name")
+    target = selected or current
+    if op == "read":
+        return read(store, current, request)
+    if op == "prepare":
+        return prepare(store, target, request, (peers or {}) if target == current else {})
+    if op in ("edit", "delete"):
+        target, key, _ = resolve(request["ref"], current, selected)
+    project = Project(store, target)
+    if op == "create":
+        return project.create(request)
+    if op == "ingest":
+        return project.create({"kind": "source", "text": request["source"]})
+    if op == "edit":
+        return project.edit(key, request)
+    if op == "delete":
+        return project.delete(key)
+    if op == "search":
+        return project.search(request, values(request, "query", "queries"))
+    if op == "list":
+        with project.transaction() as db:
+            rows = project.catalog(db)
+        if request.get("format") == "details":
+            return [
+                {
+                    "ref": project.ref(INDEX),
+                    "kind": "index",
+                    "title": "Project INDEX",
+                    "description": "Navigation",
+                },
+                *rows,
+            ]
+        refs = [project.ref(INDEX), *[row["ref"] for row in rows]]
+        if not selected:
+            refs = [
+                unquote(r.split("/", 3)[3]) if "/source-archive/" in r or r.endswith("/INDEX.md") else r
+                for r in refs
+            ]
+        return refs
+    session = request.get("session")
+    if op == "context":
+        receipts = request.get("delivered", [])
+        with project.transaction(write=bool(receipts)) as db:
+            for item in receipts:
+                owner, key, _ = resolve(item["ref"], current)
+                if owner == target:
+                    project.delivered(db, session, key, item["revision"], item["title"])
+            return project.context(db, session)
+    if op == "ack":
+        with project.transaction(write=True) as db:
+            if "index_revision" in request:
+                project.delivered(db, session, INDEX, request["index_revision"], "INDEX")
+            for change in request["changes"]:
+                _, key, _ = resolve(change["ref"], current)
+                db.execute(
+                    "UPDATE observations SET notified=? WHERE session=? AND id=? AND seen=?",
+                    (change["revision"], session, key, change["seen"]),
+                )
+        return True
+    raise ValueError("Unknown operation")
+
+
+class WikiNotes:
+    """Python convenience API and the same request interface used by the hosts."""
+
+    def __init__(self, store, project):
+        self.store, self.project = store, project
+
+    def request(self, op, **fields):
+        return route_request(self.store, self.project, {"op": op, **fields})
+
+    def ingest(self, source):
+        return self.request("ingest", source=source.decode() if isinstance(source, bytes) else source)
+
+    def prepare(self, session, prompt=""):
+        return self.request("prepare", session=session, prompt=prompt)
+
+    def read(self, ref, session=None):
+        return self.request("read", ref=ref, session=session)
+
+    def search(self, query, session=None):
+        return self.request("search", query=query, session=session)
+
+    def list_files(self, session=None):
+        return self.request("list", session=session, format="refs")
+
+    def delete(self, ref):
+        return self.request("delete", ref=ref)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--store", type=Path, required=True)
+    parser.add_argument("--project", required=True)
+    opts = parser.parse_args()
+    for line in sys.stdin:
+        try:
+            result = {"ok": True, "result": route_request(opts.store, opts.project, json.loads(line))}
+        except (OSError, KeyError, ValueError, TypeError, sqlite3.Error) as exc:
+            result = {"ok": False, "error": str(exc)}
+        print(json.dumps(result, ensure_ascii=False), flush=True)
+
 
 if __name__ == "__main__":
     main()

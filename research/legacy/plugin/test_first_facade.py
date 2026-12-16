@@ -151,7 +151,7 @@ class FirstFacadeTests(SwitchingFixture, unittest.TestCase):
         both, _ = self.compare_first("two", {})
         self.assertNotIn("first_wiki",both)
         self.assertEqual(self.wiki.read("INDEX.md","one"),before["index"])
-        self.assertEqual(hashlib.sha256((ROOT/"candidates/first_wiki/adapter.py").read_bytes()).hexdigest(),
+        self.assertEqual(hashlib.sha256((ROOT.parents[1]/"candidates/first_wiki/adapter.py").read_bytes()).hexdigest(),
                          "4417ebc4b08a6b043ff063dddc7bcf66ab838a9254b6e5d8e040dc9aa7883eb4")
         base = self.root / "relocated"
         for name in ("plugin/wiki_memory.py", "plugin/__init__.py","plugin/engines/objects.py", "plugin/engines/first.py",

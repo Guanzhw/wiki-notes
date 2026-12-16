@@ -1,0 +1,68 @@
+{
+  "create": {
+    "description": "Create a page, store original text with kind=source, or attach a file.",
+    "required": [],
+    "properties": {
+      "text": {"type": "string", "description": "Page body"},
+      "title": {"type": "string", "description": "Display title"},
+      "description": {"type": "string", "description": "Description"},
+      "kind": {"type": "string", "description": "page or source"},
+      "attachment_path": {"type": "string", "description": "Attachment file path on the MCP host, relative to project directory or absolute"},
+      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
+    }
+  },
+  "edit": {
+    "description": "Edit one field atomically: supply before/after or edits (an array of before/after pairs). Each passage must match uniquely without overlap in the original field.",
+    "required": ["ref"],
+    "properties": {
+      "ref": {"type": "string", "description": "Object or editable INDEX ref"},
+      "before": {"type": "string", "description": "Old passage"},
+      "after": {"type": "string", "description": "Replacement"},
+      "field": {"type": "string", "description": "text, title or description"},
+      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
+      "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}}, "additionalProperties": false}}
+    }
+  },
+  "delete": {
+    "description": "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.",
+    "required": ["ref"],
+    "properties": {
+      "ref": {"type": "string", "description": "Page or source ref."},
+      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
+    }
+  },
+  "list": {
+    "description": "List titles, descriptions and refs. Read INDEX.md for project navigation.",
+    "required": [],
+    "properties": {
+      "format": {"type": "string", "description": "details (default) or refs"},
+      "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
+      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
+    }
+  },
+  "read": {
+    "description": "Read a ref or ordered refs. INDEX.md has editable text and a title preview. Use wiki_list for the entire directory.",
+    "required": [],
+    "properties": {
+      "part": {"type": ["string", "object"]},
+      "ref": {"type": "string", "description": "Logical path or [[wiki link]] from the index or search results."},
+      "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
+      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
+      "refs": {"type": "array", "items": {"type": "string"}}
+    }
+  },
+  "search": {
+    "description": "Find any literal query or queries, ranked by coverage and title, once per ref. Optional limit and format: compact (default), details (snippets), refs.",
+    "required": [],
+    "properties": {
+      "query": {"type": "string", "description": "Text to find."},
+      "kind": {"type": "string", "description": "index, page or source"},
+      "media_type": {"type": "string", "description": "MIME pattern"},
+      "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
+      "format": {"type": "string", "description": "compact, details or refs"},
+      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
+      "queries": {"type": "array", "items": {"type": "string"}},
+      "limit": {"type": "integer", "minimum": 1, "description": "Optional number of top matches. Omit for all."}
+    }
+  }
+}

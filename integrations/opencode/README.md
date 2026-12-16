@@ -27,11 +27,11 @@ opencode
 1. 在第一场会话说「请调用 `wiki_create(kind="source", text=...)` 保存原文：测试服务监听 8317 端口。」确认工具写入成功。
 2. 在相同项目新开会话问「这个项目的测试服务监听什么端口？请用 `wiki_search` 找到依据。」检查答复和工具返回的逻辑来源。
 3. 要删除一条记忆，让 agent 对来源引用调用 `wiki_delete`。
-4. 要看当时的完整原文，让 agent 用 `wiki_read` 打开来源链接。`wiki_list` 列出快照内可读的页面。
+4. 要看完整原文，让 agent 用 `wiki_read` 打开来源链接。`wiki_list` 列出当前可读的页面。
 
-OpenCode 2 在主模型请求的 system 中加入索引；OpenCode 1.19 在即将发出的用户消息中附上一段独立的项目记忆。索引依据当前任务生成，工具连续调用期间维持同一份快照；同一回合中刚写入的内容，会在下一条用户任务或压缩后的下一次上下文组装时进入新索引。agent 自行选择需要保存的观察。
+OpenCode 2 在主模型请求的 system 中加入索引。OpenCode 1.19 在即将发出的用户消息中附上导航。每次组装上下文时读取当前导航，工具可以在同一回合读到刚写入的笔记。
 
-两个版本使用同一个 Python R07 引擎。使用同一个操作系统用户、项目和存储设置时，其他支持的宿主也能读取这些原件。`WIKI_NOTES_STORE` 可指定存储目录，`WIKI_NOTES_PROJECT` 可显式绑定项目。OpenCode 连接远端 server 时，安装器要在运行该 server 的机器和 checkout 中执行。[OpenCode 官方插件文档](https://opencode.ai/docs/plugins/) · [官方宿主钩子](https://opencode.ai/docs/build/plugins/server/)
+两个版本使用同一个 Python 存储实现。使用同一个操作系统用户、项目和存储设置时，其他支持的宿主也能读取这些原件。`WIKI_NOTES_STORE` 可指定存储目录，`WIKI_NOTES_PROJECT` 可显式绑定项目。OpenCode 连接远端 server 时，安装器要在运行该 server 的机器和 checkout 中执行。[OpenCode 官方插件文档](https://opencode.ai/docs/plugins/) · [官方宿主钩子](https://opencode.ai/docs/build/plugins/server/)
 
 ## 离线验证
 

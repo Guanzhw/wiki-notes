@@ -10,6 +10,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 
 @unittest.skipUnless(shutil.which("npm"), "requires npm")
@@ -28,7 +29,7 @@ class NpmPackageTest(unittest.TestCase):
                 tarball = Path(run(sys.executable, str(ROOT/"scripts/pack.py"), tmp).strip())
             with tarfile.open(tarball) as archive:
                 for member in archive.getmembers():
-                    self.assertFalse(member.name.startswith(("package/validation/", "package/research/", "package/results/")))
+                    self.assertFalse(member.name.startswith(("package/validation/", "package/research/", "package/results/", "package/plugin/engines/")))
                     if member.isfile():
                         self.assertEqual(member.mode & 0o005, 0o005 if member.name=="package/bin/wiki-notes.mjs" else 0o004)
             prefix = work / "prefix"
@@ -53,7 +54,15 @@ class NpmPackageTest(unittest.TestCase):
                 result = json.loads(run(*op, data=json.dumps(fields)+"\n"))
                 self.assertTrue(result["ok"], result)
                 return result["result"]
+            # Build the old library outside the installed package, just like a user upgrade.
+            from research.legacy.plugin import wiki_memory as old
+            legacy = old.route_request(env["WIKI_NOTES_STORE"], "smoke",
+                                       {"op":"create", "kind":"source", "text":"original"}, engine="r07")
+            self.assertIn("pending", run(cli, "migrate", "--check"))
+            self.assertIn("imported", run(cli, "migrate"))
+            self.assertEqual(request(op="read", ref=legacy["ref"]), "original")
             page = request(op="create", title="Tarball", text="port 7314")
+            self.assertIn("unchanged", run(cli, "migrate"))
             self.assertEqual(request(op="read", ref=page["ref"])["text"], "port 7314")
             self.assertEqual(request(op="search", queries=["Tarball", "7314"], format="refs", limit=1),
                              [page["ref"]])

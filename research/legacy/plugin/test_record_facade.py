@@ -93,7 +93,7 @@ class RecordFacadeTests(SwitchingFixture, unittest.TestCase):
 
     def test_tagged_adapter_and_relocated_cli_without_host_path_mutation(self):
         pin = "9bec5c26a4a18b2dada8403bed0f2dfc27d03b36407405ce93d6d0d6805887a2"
-        self.assertEqual(hashlib.sha256((ROOT/"candidates/record_wiki/adapter.py").read_bytes()).hexdigest(), pin)
+        self.assertEqual(hashlib.sha256((ROOT.parents[1]/"candidates/record_wiki/adapter.py").read_bytes()).hexdigest(), pin)
         moved = self.root / "package"
         for f in ("plugin/__init__.py","plugin/engines/objects.py","plugin/wiki_memory.py","plugin/engines/records.py",
                   "plugin/engines/evidence.py","plugin/engines/source_wiki.py"):

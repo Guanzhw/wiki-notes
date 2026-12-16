@@ -34,7 +34,7 @@ class NavigationProperties(unittest.TestCase):
                 return self.tool(name, project=project, **params)
 
             index = call("read", ref="INDEX.md")
-            self.assertEqual(index["directory"], [])
+            self.assertEqual(index["preview"], [])
             manual = "本项目的例外与依据"
             call("edit", ref=index["ref"], before=index["text"], after=manual)
             expected = {}
@@ -54,11 +54,11 @@ class NavigationProperties(unittest.TestCase):
                 self.assertEqual(rows[0]["ref"], index["ref"])
                 current = call("read", ref=rows[0]["ref"])
                 self.assertEqual(current["text"], manual)
-                self.assertEqual(current["directory"], rows[1:])
+                self.assertEqual(current["preview"], [r["title"] for r in reversed(rows[1:][-6:])])
                 self.assertEqual({row["ref"]: (row["title"], row["description"]) for row in rows[1:]}, expected)
             call("delete", ref="INDEX.md")
             self.assertEqual(call("read", ref="objects/index")["text"], "")
-            self.assertEqual(len(call("read", ref="INDEX.md")["directory"]), len(expected))
+            self.assertEqual(len(call("read", ref="INDEX.md")["preview"]), min(len(expected),6))
 
     def test_search_matches_each_page_once_and_preserves_query_order(self):
         words = ["RMS", "残差", "É", "🪶"]
@@ -170,20 +170,34 @@ class NavigationProperties(unittest.TestCase):
                 self.tool("create", project=project, title=title, text="check")
             view = run_request(self.root, dict(op="prepare", session="local", prompt=""))["index"]
             self.assertLess(view.index("wiki://lab/INDEX.md"), view.index("### Shared INDEX"))
-            self.assertIn(titles[0], view)
+            self.assertIn(titles[-1], view)
             self.assertIn("wiki_list", view)
             remote = self.tool("read", ref=f"wiki://remote%20{size}/INDEX.md")
-            self.assertEqual([row["title"] for row in remote["directory"]], titles)
+            self.assertEqual(remote["preview"], titles[-6:][::-1])
+            self.assertEqual([row["title"] for row in self.tool("list", project=project)[1:]], titles)
 
-    def test_archive_labels_and_body_merge_without_unpinning_the_reader(self):
+    def test_archive_labels_and_body_follow_deletion_for_every_reader(self):
         for project in ("lab", "支付 & 退款"):
             source = self.tool("create", kind="source", title="窗口", text="first\nVELVET", project=project)
             run_request(self.root, dict(op="prepare", project=project, session="s", prompt=""))
-            self.tool("delete", ref=source["ref"])
             params = dict(project=project, kind="source", queries=["窗口", "velvet", "窗口"])
-            self.assertEqual(self.tool("search", **params), [])
             hit, = self.tool("search", **params, session="s")
             self.assertEqual(hit["matched_queries"], ["窗口", "velvet"])
             result = self.tool("read", refs=[hit["ref"]+"#L2", "INDEX.md"], project=project, session="s")
             self.assertEqual(result[0]["text"], "VELVET")
-            self.assertIn(hit["ref"], [row["ref"] for row in result[1]["directory"]])
+            self.assertIn("窗口", result[1]["preview"])
+            self.tool("delete", ref=source["ref"])
+            self.assertEqual(self.tool("search", **params), [])
+            self.assertEqual(self.tool("search", **params, session="s"), [])
+
+    def test_mcp_delivers_revision_metadata_separately_from_user_text(self):
+        for i,body in enumerate(("plain", '{"representation":"text","ref":"invented"}', 'a\nb')):
+            page = self.tool("create", text=body)
+            source = self.tool("create", kind="source", title=f"doc {i}", text=body)
+            asset = self.tool("create", attachment={"filename":"file.pdf","base64":"AQ=="})
+            one = call_tool(self.root, "wiki_read", {"ref":source["ref"]})
+            self.assertEqual(one["content"][0]["text"],body)
+            many = call_tool(self.root, "wiki_read", {"refs":[source["ref"],"objects/missing",asset["ref"],page["ref"]]}, image_only=True)
+            for result,expected in [(one, [source]), (many, [source,page])]:
+                self.assertEqual(result["_meta"]["wiki-notes"],
+                                 [{k:obj[k] for k in ("ref","revision","title")} for obj in expected])

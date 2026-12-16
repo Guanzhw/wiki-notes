@@ -270,9 +270,8 @@ class CodexIntegration(unittest.TestCase):
             self.assertIn(old, index)
             self.assertNotIn(new, index)
             session = 'codex:' + reader
-            self.assertIn(session, index)
-            self.assertIn("Current-project snapshot", index)
-            self.assertIn("omit session", index)
+            self.assertIn("current project state", index)
+            self.assertNotIn("snapshot", index)
             self.assertIn(shared['source_ref'], app.tool(reader, 'wiki_list', project='payments', format='refs'))
             self.assertTrue(app.tool(reader, 'wiki_search', project='payments', query='refund'))
             blocks = provider_tool_turn(app, http, reader, 'wiki_read', {'ref': image['ref']}, raw=True)
@@ -296,9 +295,9 @@ class CodexIntegration(unittest.TestCase):
                 http.trace_turn = False
                 return json.dumps(http.turn_requests[-1]['input']).count(needle)
 
-            for n in (2, 4):
+            for kind, n in (('source', 2), ('page', 2), ('page', 4)):
                 title = 'panel-' + uuid4().hex
-                before = app.tool(writer, 'wiki_create', title=title, text='0')
+                before = app.tool(writer, 'wiki_create', kind=kind, title=title, text='0')
                 provider_tool_turn(app, http, reader, 'wiki_read', {'ref': before['ref']})
                 for revision in range(n):
                     app.tool(writer, 'wiki_edit', ref=before['ref'], before=str(revision), after=str(revision+1))
@@ -335,7 +334,7 @@ class CodexIntegration(unittest.TestCase):
             self.assertTrue(hit)
             self.assertIn(old, app.tool(reader, 'wiki_read', ref=receipt['source_path'], session=session))
             app.tool(writer, 'wiki_create', kind="source", text=new)
-            self.assertFalse(app.tool(reader, 'wiki_search', query='B711', session=session))
+            self.assertTrue(app.tool(reader, 'wiki_search', query='B711', session=session))
             app.tool(writer, 'wiki_create', project='payments', kind='source', text='Shared revision V82.')
             app.request('thread/compact/start', {'threadId':reader})
             app.wait_for_turn()

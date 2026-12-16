@@ -1,6 +1,6 @@
 # Codex CLI 接入 wiki-notes
 
-在要使用记忆的项目里安装一次。安装器把本地 MCP 服务和 `SessionStart`、`UserPromptSubmit`、`PostToolUse` 钩子添加到该项目的 `.codex/config.toml`。Codex 在新会话、恢复和上下文压缩后自动注入项目索引，agent 可通过六个 MCP 工具查阅和写入。记忆内容和索引由 R07 引擎生成。
+在要使用记忆的项目里安装一次。安装器把本地 MCP 服务和 `SessionStart`、`UserPromptSubmit`、`PostToolUse` 钩子添加到该项目的 `.codex/config.toml`。Codex 在新会话、恢复和上下文压缩后自动注入项目索引，agent 可通过六个 MCP 工具查阅和写入。
 
 页面编辑、INDEX、媒体和各宿主能够返回的内容见[统一工具示例](../../docs/usage.md#维护页面和媒体)。升级 Codex 钩子时需重新运行其安装器。
 
@@ -35,7 +35,7 @@ codex
 | `wiki_delete` | 按来源引用删除当前记忆，已有会话刷新后可见 |
 | `wiki_list`、`wiki_search`、`wiki_read` | 列出、查找及打开归档来源或阅读页 |
 
-首次注入时 Codex 尚未提供任务文本，钩子使用空查询生成项目索引，同时传入 `codex:<session_id>` 作为该会话的快照键。在当前项目将此键传给查询工具可阅读当时注入的视图。查询共享项目时，沿注入的共享链接回读，或省略会话键查询该项目的当前资料。收到 `compact` 事件后，钩子在同一键上刷新视图。钩子和 MCP 服务使用同一个项目绑定，也支持宿主设置的 `WIKI_NOTES_STORE` 与 `WIKI_NOTES_PROJECT`。由 agent 调用 `wiki_create` 选择要留存的内容。
+钩子用 `codex:<session_id>` 区分会话，按已读条目的版本提示变更。工具读取当前内容。上下文压缩后重新注入项目导航和已配置的共享索引。钩子和 MCP 服务共用同一个项目绑定，支持宿主设置的 `WIKI_NOTES_STORE` 与 `WIKI_NOTES_PROJECT`。
 
 ## 移除与测试
 
@@ -49,6 +49,6 @@ python3 "$HOME/wiki-notes/integrations/codex/install.py" --project "$PWD" --remo
 python3 -B -m unittest discover -s integrations/codex -p 'test_*.py' -v
 ```
 
-真实宿主测试覆盖两条工具路径。它先通过 app-server 的 `mcpServer/tool/call` 核对固定快照和压缩。随后用两个独立线程运行普通 agent 回合：本机 Responses 应答发出 `function_call`，Codex 调度 `wiki_create` 或 `wiki_read`，并把带相同 `call_id` 的工具结果发回。读线程在第一次出站、尚无任何工具结果时，开发者上下文已包含写线程保存的随机标记。
+真实宿主测试覆盖两条工具路径。它先通过 app-server 的 `mcpServer/tool/call` 核对当前内容和压缩后导航。随后用两个独立线程运行普通 agent 回合：本机 Responses 应答发出 `function_call`，Codex 调度 `wiki_create` 或 `wiki_read`，并把带相同 `call_id` 的工具结果发回。读线程在第一次出站、尚无任何工具结果时，开发者上下文已包含写线程保存的随机标记。
 
 已用三个独立 Codex 会话核对定向通知。一个会话实际调用 MCP 读取对象，另一会话连续修订其正文；下一次读者请求携带一条更新提示，从未读过的会话收到零条。普通 MCP 调用支持内联附件或宿主路径；Codex 的 UserPromptSubmit 钩子只给插件提示文本，没有暴露聊天附件句柄。

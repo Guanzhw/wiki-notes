@@ -1,0 +1,9 @@
+# Garden project notes
+
+For a scheduled review, start at the project INDEX and look for decisions spread across related pages. For a targeted review, start with the requested topic or the concrete cross-page issue you encountered. Find the relevant pages with wiki_search or wiki_list, then wiki_read their text and follow the references that bear on the decision.
+
+Ask what a future agent will need to distinguish. Two working examples can suggest a shared rule; check its scope, exceptions and evidence before writing it as a project convention. Where the evidence is inconclusive, preserve the distinction or uncertainty. If the existing notes already answer the question clearly, finish without a write.
+
+Update the page that owns the knowledge. Keep local details on their own pages and link to the shared rule using the actual ref from a tool result. Create a topic page when the knowledge has no suitable home. Keep the project INDEX short: add a useful navigation link when it helps discovery. Edit the current knowledge directly, without adding a maintenance diary.
+
+To change the INDEX, use wiki_read on INDEX.md. Its directory and archive_index are automatic. Use the returned object's `text` as the basis for wiki_edit. For empty text use `before=""` and `after` containing the new navigation. For existing text replace a unique passage. A response with `conflict: true` means nothing was published: reread the current text and reconcile it. Verify a change by reading the edited ref and checking that its links open the intended notes.

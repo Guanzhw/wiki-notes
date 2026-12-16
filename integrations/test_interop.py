@@ -80,7 +80,7 @@ class CrossHostHandoff(unittest.TestCase):
         self.assertTrue(handoff["receipt"]["created"])
         fresh = self.extension(self.project, "opencode", action="index", prompt="工作台的新标记是什么？")
         self.assertIn("青铜叶", fresh)
-        self.assertEqual(json.loads(self.mcp(self.project, "wiki_search", query="青铜叶", session="codex:reader")), [])
+        self.assertTrue(json.loads(self.mcp(self.project, "wiki_search", query="青铜叶", session="codex:reader")))
         self.assertIn("青铜叶", self.codex_hook(self.project, "compact"))
         self.assertTrue(json.loads(self.mcp(self.project, "wiki_search", query="青铜叶", session="codex:reader")))
 

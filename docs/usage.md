@@ -4,23 +4,23 @@
 
 宿主具体版本、索引何时重新注入、安装验证与卸载方式见 [OpenCode](../integrations/opencode/README.md)、[Codex CLI](../integrations/codex/README.md)、[Pi](../integrations/pi/README.md)。引擎接口见 [Python 与 JSONL](../plugin/README.md)，评测依据见 [七轮实验结果](https://github.com/Guanzhw/wiki-notes/blob/main/RESULTS.md)。
 
-对新旧接口归档的文本，使用 `wiki_delete(ref)` 可以删除写入回执或索引链接指向的原始条目。当前项目和新准备的索引会移除它；已固定的旧会话快照保留当时的记录，刷新后生效。这是逻辑删除，历史文件仍保留。读写逻辑引用可以使用反斜杠以及库内的 `.`、`..`。
+升级旧库前可[预览迁移和回退步骤](../plugin/README.md)。页面、原件和附件共用当前状态。调用 `wiki_delete(ref)` 删除条目后，所有会话的下一次工具读取都反映删除结果。已经进入模型上下文的文字仍然存在。读写逻辑引用可以使用反斜杠以及库内的 `.`、`..`。
 
 ### Agent 工具
 
 三个宿主都提供 `wiki_list`、`wiki_search`、`wiki_read`、`wiki_create`、`wiki_edit` 和 `wiki_delete`。宿主在会话启动及压缩后自动准备 INDEX，并在后续请求中提供已变更的可编辑 INDEX。
 
-用 `wiki_create(text=...)` 建立可持续修订的知识页，用 `wiki_create(kind="source", text=...)` 原样归档依据。文本原件复用旧归档的索引、去重与读取路径，旧链接继续有效。归档返回的 `ref` 可以直接读取或删除。附件仍通过同一个创建工具保存。
+用 `wiki_create(text=...)` 建立可持续修订的知识页，用 `wiki_create(kind="source", text=...)` 原样归档依据。相同字节的文本原件复用已有引用。旧来源链接可以继续读取、编辑和删除。附件通过同一个创建工具保存。
 
 ### 从目录到原文
 
-会话开始时先显示本项目的导航和目录预览，再显示配置为共享的项目。预览按标题排序，最多展示六个不同的页面或附件标题。归档原件另有来源入口。预览不全时可随时打开完整目录。
+会话开始时先显示本项目的导航和最近添加的六个条目标题，再显示配置为共享的项目。可随时打开完整目录。
 
 - `wiki_list()` 返回标题、说明、类型和可读取的 `ref`。已有脚本可用 `wiki_list(format="refs")` 取得原来的引用数组。
-- `wiki_read(ref="INDEX.md")` 返回可编辑的 `text`、自动生成的 `directory`，以及有归档时的 `archive_index`。即使尚未编写导航，也可以从目录打开已有页面。
+- `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，完整目录请用 `wiki_list()`。
 - `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。
 - `wiki_search(queries=["BF16", "loss spike"], limit=5, format="details")` 只看前五条，附带元数据和首个匹配片段。批量检索先按命中的不同词数降序排列。覆盖词数相同时，优先看标题或文件名是否精确匹配，再看标题或文件名、说明各命中多少词。重复关键词、大小写变体和正文中重复出现的词都不会提高排名。
-- `wiki_search(queries=["Peri-LN"], format="refs")` 只返回引用数组，可直接交给 `wiki_read(refs=...)`。不传 `limit` 就不截断。单词检索 `wiki_search(query="Peri-LN")` 保留旧返回格式，传入 `format` 或 `limit` 后使用同一排序和输出选项。批量检索的默认格式为 `compact`，需要原来的完整字段可用 `details`。
+- `wiki_search(queries=["Peri-LN"], format="refs")` 只返回引用数组，可直接交给 `wiki_read(refs=...)`。不传 `limit` 就不截断。单词检索 `wiki_search(query="Peri-LN")` 和多词检索使用相同的排序、去重和输出格式。默认 `compact`，需要片段和元数据可用 `details`。
 - `wiki_read(refs=[ref1, ref2, ref3])` 按给定顺序返回各篇内容。失效引用在对应位置返回 `error`，其他有效条目仍可读取。可以混用不同项目的完整引用。
 
 ### 自动整理
@@ -31,7 +31,7 @@
 python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi --every-minutes 60
 ```
 
-保持这个进程运行，或把去掉 `--every-minutes 60` 的单次命令交给系统定时器。用于无人值守时采用绝对路径，并提供同一用户的宿主登录、工具授权、项目和存储配置。可选 `--host codex`、`--host opencode`，以及 `--executable`、`--model`。本地检查已更改的项目才启动新的宿主会话，模型调用使用该宿主的账户；无变化时仅做本地查询。同一库同时只运行一个 gardener。保留上次成功检查时的输入版本，整理期间的并发写入和园丁自己的修改会在下一次检查时复核；宿主失败则下个周期再试。停止时钟会阻止新的检查，已经启动的整理会话持锁直至结束。宿主退出后，调度器还会核对 wiki 查询和写入回执，再推进检查点。常驻进程退出后停止检查，需要跨重启运行时交给系统服务。
+保持这个进程运行，或把去掉 `--every-minutes 60` 的单次命令交给系统定时器。用于无人值守时采用绝对路径，并提供同一用户的宿主登录、工具授权、项目和存储配置。可选 `--host codex`、`--host opencode`，以及 `--executable`、`--model`。本地检查已更改的项目才启动新的宿主会话，模型调用使用该宿主的账户；无变化时仅做本地查询。同一库同时只运行一个 gardener。保留上次成功检查时的输入版本，整理期间的并发写入和园丁自己的修改会在下一次检查时复核；宿主失败则下个周期再试。停止时钟会阻止新的检查，已经启动的整理会话持锁直至结束。宿主退出后，调度器还会核对 wiki 查询和写入回执，再推进检查点。任何写入失败或冲突都会让本轮留待下次复核。常驻进程退出后停止检查，需要跨重启运行时交给系统服务。
 
 使用无人值守的 Codex 时，需要先信任该项目并为 wiki 工具配置非交互式批准。若希望自动批准该 MCP 服务的所有笔记工具，可在项目 `.codex/config.toml` 已有的 `[mcp_servers.wiki_notes]` 段内设置 `default_tools_approval_mode = "approve"`。重新运行安装器会重建该段。若同一用户希望所有使用此服务名的项目信任这些工具，也可将该选项放在用户的 Codex 配置中。
 
@@ -75,7 +75,7 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 - `wiki_create(text="本地复现先启动 mock 网关")` 写入当前项目。
 - `wiki_create(project="payments", text="退款重试复用同一个幂等键")` 写入共享库，回执的 `ref` 可直接保存或转发。
 - 在 web 中调用 `wiki_search(project="payments", query="幂等键")`，再把结果的 `wiki://…` 引用传给 `wiki_read(ref=...)`。删除同样支持完整引用。
-- 六个工具都接受可选的 `project`。显式选择项目的 list、search 返回带项目的引用；原有相对路径仍可在来源项目内使用。宿主在注入共享索引时自动固定相应视图。直接跨项目读取默认打开最新版本。
+- 六个工具都接受可选的 `project`。显式选择项目的 list、search 返回带项目的引用。相对路径可在来源项目内使用。所有工具读取当前版本。
 
 `WIKI_NOTES_PROJECT` 仍可设置当前项目的名字。默认按仓库定位的项目使用 `repo-` 加 64 位十六进制摘要作为可转发的逻辑地址；该格式保留给仓库地址。
 
@@ -85,7 +85,7 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 {"shared_projects":{"payments":{"description":"支付协议、退款约定","mode":"index"},"observability":"跨服务追踪字段"}}
 ```
 
-字符串和 `mode: "link"` 保留导航。设为 `index` 后，首次注入及压缩后刷新会附上 payments 自己的任务索引，链接指向当次共享视图。双方分别配置即可互相注入，仅展开直接配置的一层。默认写入仍归当前项目。
+字符串和 `mode: "link"` 保留导航。设为 `index` 后，首次注入及压缩后刷新会附上 payments 的手写导航和预览，相对链接会补上来源项目。双方分别配置即可互相注入，仅展开直接配置的一层。默认写入仍归当前项目。
 
 ### 从 wiki-memory 升级
 

@@ -128,7 +128,7 @@ class RefFacadeTests(SwitchingFixture, unittest.TestCase):
         raw = ('{"past_task":"Old action","own_submission":"done","past_inputs":{"x":'+value+',"x":'+value+'}}').encode()
         self.ingest(raw)
         self.check("ambiguous",{"current":self.large},"r01")
-        self.assertEqual(digest((ROOT/"candidates/ref_wiki/adapter.py").read_bytes()),
+        self.assertEqual(digest((ROOT.parents[1]/"candidates/ref_wiki/adapter.py").read_bytes()),
                          "4351663a4d2249ca84a1f195b80eb33721091c2386229f227e3aded03ee56aff")
         moved = self.root / "package"
         for name in ("plugin/__init__.py","plugin/engines/objects.py","plugin/wiki_memory.py","plugin/engines/refs.py",

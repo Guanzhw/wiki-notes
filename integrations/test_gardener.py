@@ -40,33 +40,22 @@ class GardenerTests(unittest.TestCase):
                         checked_review(events)
                 checked_review(read + edit)
                 checked_review(calls(host, "wiki_search", {"query":"absent"}, []))
-                checked_review(read + calls(host, "wiki_edit", {"ref":"[[objects/p|topic]]"}, "failed", False)
-                               + calls(host, "wiki_edit", {"ref":"wiki://current/objects/p"}, {"ref":"wiki://current/objects/p"}),
-                               project="current")
                 checked_review(guide + read)
-                checked_review(read + failed + conflict + edit + read)
+                for refs in ([GARDENER_REF], [GARDENER_REF, GARDENER_REF]):
+                    with self.assertRaisesRegex(ValueError, "no successful project lookup"):
+                        checked_review(calls(host, "wiki_read", {"refs":refs}, "guide"))
+                checked_review(calls(host, "wiki_read", {"refs":[GARDENER_REF, "page"]}, "ok"))
 
-    def test_failed_batch_needs_the_matching_field_and_passages(self):
+    def test_reported_write_failure_keeps_review_pending_without_guessing_from_later_text(self):
         for host in ("pi", "codex", "opencode"):
-            with self.subTest(host=host):
-                def edit(field, changes, conflict=False):
-                    return calls(host, "wiki_edit", {"ref":"p", "field":field,
-                                 "edits":[{"before":a, "after":b} for a,b in changes]},
-                                 {"ref":"p", "conflict":conflict})
-                read = calls(host, "wiki_read", {"ref":"p"}, "project")
-                receipt = read + edit("text", [("old A","new A"), ("old B","new B")], True)
-                receipt += edit("title", [("old A","new A"), ("old B","new B")])
-                receipt += edit("text", [("old C","new C")])
-                with self.assertRaises(ValueError):
-                    checked_review(receipt)
-                receipt += edit("text", [("corrected A","new A")])
-                with self.assertRaises(ValueError):
-                    checked_review(receipt)
-                checked_review(receipt + edit("text",[("old B","better B")]))
-                # One revised hunk cannot discharge two failed writes with the same replacement.
-                ambiguous = read + edit("text",[("old A","x"),("old B","x")], True)
-                with self.assertRaises(ValueError):
-                    checked_review(ambiguous + edit("text",[("other","x")]))
+            read = calls(host, "wiki_read", {"ref":"page"}, "project")
+            for count in (1, 2, 5):
+                hunks = [{"before":str(i), "after":"new"} for i in range(count)]
+                failed = calls(host, "wiki_edit", {"ref":"p", "edits":hunks}, {"conflict":True})
+                other = calls(host, "wiki_edit", {"ref":"q", "edits":hunks}, {"ref":"q"})
+                with self.assertRaisesRegex(ValueError, "unresolved write"):
+                    checked_review(read + failed + other)
+                checked_review(read + other)
 
     @unittest.skipIf(os.name == "nt", "uses an executable fixture script")
     def test_clock_stop_and_restart_never_runs_two_hosts(self):

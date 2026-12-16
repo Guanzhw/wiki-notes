@@ -49,7 +49,7 @@ class HostBridgeTest(unittest.TestCase):
                 self.assertTrue(page["result"]["project"].startswith("repo-"))
                 self.assertEqual(shared["result"]["project"], "peer")
 
-    def test_projects_cross_process_and_pinned_views(self):
+    def test_projects_cross_process_and_current_views(self):
         subprocess.run(["git", "init", "-q", str(self.project)], check=True)
         subdir = self.project / "src"
         subdir.mkdir()
@@ -61,7 +61,7 @@ class HostBridgeTest(unittest.TestCase):
         self.call(subdir, {"op": "ingest", "source": "新的端口是 8461。"})
         old, latest = self.call(self.project,
             {"op": "search", "query": "8461", "session": "pi:one"}, {"op": "search", "query": "8461"})
-        self.assertEqual(old["result"], [])
+        self.assertEqual(old["result"], latest["result"])
         self.assertTrue(latest["result"])
         other = self.root / "other"
         other.mkdir()
@@ -90,13 +90,13 @@ class HostBridgeTest(unittest.TestCase):
         self.assertNotIn("idempotency", view["index"])
         self.assertEqual(call(web, "search", query="mock gateway"), [])
         hits = call(web, "search", query="idempotency", project="payments", default_session="web")
-        self.assertIn(shared["source_ref"], [row[0] for row in hits])
+        self.assertIn(shared["source_ref"], [row["ref"] for row in hits])
         self.assertEqual(call(web, "read", ref=shared["source_ref"], default_session="web"), "reuse the idempotency key")
         self.assertEqual(call(web, "read", ref=local["source_ref"]), "start mock gateway")
         call(web, "prepare", project="payments", session="pinned", prompt="")
         call(web, "delete", ref=shared["source_ref"])
         self.assertEqual(call(self.project, "search", project="payments", query="idempotency"), [])
-        self.assertIn(shared["source_ref"], call(web, "list", project="payments", session="pinned"))
+        self.assertNotIn(shared["source_ref"], call(web, "list", project="payments", session="pinned"))
 
     def test_mutual_index_and_local_writes(self):
         peer = self.root / "peer"
@@ -124,7 +124,7 @@ class HostBridgeTest(unittest.TestCase):
             self.assertTrue(original.startswith("[[wiki://" + other + "/"))
             self.assertEqual(call(directory, name, "read", ref=original), text)
         call(peer, "payments", "delete", ref=shared["source_ref"])
-        self.assertEqual(call(self.project, "web", "read", ref=original), "repeat with same key")
+        self.assertFalse(self.call(self.project, {"op":"read", "ref":original}, WIKI_NOTES_PROJECT="web")[0]["ok"])
         refreshed = call(self.project, "web", "prepare", session="s", prompt="routing")["index"]
         self.assertNotIn("repeat with same key", refreshed)
         self.assertEqual(call(self.project, "web", "read", ref=local["source_ref"]), "mock gateway")

@@ -1,27 +1,11 @@
-// Object fields shared by the two JavaScript host adapters.
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-export const extraFields = {
-  create: ["title", "text", "kind", "description", "attachment_path"],
-  edit: ["ref", "before", "after", "field"],
-  search: ["kind", "media_type", "format"],
-  read: ["part"],
-  list: ["format"],
-};
-export const requiredFields = { create: [], edit: ["ref"], search: [], read: [] };
-export function properties(op) {
-  const fields = Object.fromEntries((extraFields[op] ?? []).map(name => [name, { type: "string" }]));
-  if (op === "list") fields.format.description = "details (default) or refs";
-  if (op === "read") fields.refs = { type: "array", items: { type: "string" } };
-  if (op === "search") {
-    fields.queries = { type: "array", items: { type: "string" } };
-    fields.format.description = "compact (titles, refs and matched terms), details (with snippets), or refs. Compact by default for queries.";
-    fields.limit = { type: "integer", minimum: 1, description: "Optional number of top matches. Omit for all." };
-  }
-  if (op === "create") fields.attachment_number = {type:"integer", minimum:1, description:"1-based attachment in the latest user message"};
-  if (op === "edit") fields.edits = {type:"array", minItems:1, items:{type:"object",
-    properties:{before:{type:"string"}, after:{type:"string"}}, required:["before","after"], additionalProperties:false}};
-  return fields;
-}
+
+const spec = JSON.parse(readFileSync(new URL("./tools.json", import.meta.url), "utf8"));
+spec.create.properties.attachment_number = { type:"integer", minimum:1, description:"1-based attachment in the latest user message" };
+export const tools = Object.entries(spec).map(([name, {description, properties, required}]) =>
+  [name, description, {type:"object", properties, required, additionalProperties:false}]);
+
 export function fromMessage(args, parts) {
   if (args.attachment_number === undefined) return args;
   if (args.attachment_path !== undefined || args.attachment !== undefined) throw new Error("Select one attachment source");
@@ -49,14 +33,9 @@ export function displayObject(result, images) {
   return [{ type: "text", text: JSON.stringify({ ...meta, representation: "description" }) }];
 }
 
-export async function liveIndex(view, ctx, send) {
-  if (ctx.pending?.length) {
-    await send({ op: "ack", changes: ctx.pending });
-    ctx.pending = [];
-  }
-  const current = await send({ op: "context", include_navigation: true });
-  const body = view.index.replace(view.editable_index.navigation, () => current.navigation);
-  ctx.pending = current.changes;
-  const notices = current.changes.map(c => `${c.change}: ${c.title} (${c.ref})`);
-  return [body, ...notices].join("\n");
+export async function liveIndex(ctx, send) {
+  if (ctx.pending?.length) await send({op:"ack", changes:ctx.pending});
+  const view = await send({ op: "prepare" });
+  ctx.pending = view.editable_index.changes;
+  return [view.index, ...ctx.pending.map(c => `${c.change}: ${c.title} (${c.ref})`)].join("\n");
 }

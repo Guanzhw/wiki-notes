@@ -15,7 +15,7 @@ pi list
 
 重新打开 Pi，或在现有会话运行 `/reload`。Pi 会在受信任的项目里加载项目级配置。希望所有项目都能使用时，运行 `pi install "/absolute/path/to/wiki-notes/integrations/pi"`。个人安装仍按工作项目分别保存记忆。只试用一次也可以运行 `pi -e "/absolute/path/to/wiki-notes/integrations/pi/index.js"`。[Pi 官方包管理说明](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/packages.md) · [扩展说明](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md)
 
-扩展会调用 `python3`，在 Windows 上尝试 `python` 或 `py -3`。需要指定解释器时，设置 `WIKI_NOTES_PYTHON` 为可执行文件路径。Python 桥接和冻结引擎只使用标准库，扩展使用 Node 内置模块。
+扩展会调用 `python3`，在 Windows 上尝试 `python` 或 `py -3`。需要指定解释器时，设置 `WIKI_NOTES_PYTHON` 为可执行文件路径。Python 桥接和笔记存储只使用标准库，扩展使用 Node 内置模块。
 
 ## 验证
 
@@ -32,7 +32,7 @@ pi list
 | `wiki_read` | `ref` 或 `refs` | 读取一篇或按顺序打开多篇原文 |
 | `wiki_list` | 可选 `format` | 默认列出标题、说明、类型和引用，`refs` 只列引用 |
 
-Pi 提供当前目录和会话 ID，Python 桥接确定项目。每次新任务使用其提示生成索引，当前任务的工具调用共享这份视图。扩展在 Pi 的 `context` 钩子中向请求临时加入一份索引，原始会话记录保持原样。收到 `session_compact` 时，下一次模型请求或读取会重新准备索引。agent 用 `wiki_create(kind="source", text=...)` 归档原文，用 `wiki_create` 和 `wiki_edit` 维护页面。
+Pi 提供当前目录和会话 ID，Python 桥接确定项目。扩展在 Pi 的 `context` 钩子中为当前请求临时加入最新索引，原始会话记录保持原样。压缩后的下一次请求会重新准备索引。工具直接读取当前笔记。
 
 ## 离线宿主回归
 
