@@ -34,6 +34,22 @@ python3 integrations/migrate.py
 
 可先把某一版导入独立目录，例如 `wiki-notes migrate --from-engine r01 --destination "D:\notes-r01"`。在测试宿主将 `WIKI_NOTES_STORE` 指向这个新目录即可核对。已存在的新版项目不会被另一版覆盖。
 
+### 升级后的磁盘位置
+
+升级前，旧库通常位于 store 下的 `engines/r07/projects/<项目标识>/`（其他版本使用 `engines/r01` 等目录）。迁移后，新版项目统一位于 `<store>/notes/<项目标识>/`：
+
+```text
+<store>/
+├── config.json                  # 可选的用户级 shared_projects
+├── engines/r07/projects/<id>/   # 旧库，迁移后保留
+└── notes/<id>/
+    ├── notes.sqlite3            # 引用、标题、版本和会话读取状态
+    ├── pages/                   # 页面和文本原件
+    └── attachments/             # 二进制和 PDF 附件
+```
+
+默认 `<store>` 在 Windows 为 `%LOCALAPPDATA%\wiki-notes`；如果宿主设置了 `WIKI_NOTES_STORE`，则以该绝对路径为 `<store>`。迁移工具 `--store` 也必须指向同一个目录。旧目录和新目录不是双向同步的：新版写入只更新 `notes/<id>`；回退到旧代码时继续读取旧目录，旧代码看不到迁移后的新写入。
+
 ### 保留范围和回退
 
 - 读取旧库当前发布的原件和可编辑对象，保留页面、手写 INDEX、来源标签、说明、附件文件名和媒体类型。若手写归档 INDEX 与工具编辑的 INDEX 同时存在，前者保留为单独的 `Legacy INDEX` 页面。旧项目地址和来源路径继续有效。

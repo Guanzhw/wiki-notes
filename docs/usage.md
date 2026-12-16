@@ -64,6 +64,16 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 
 ### 子项目与共享记忆
 
+要让当前用户的所有项目看到同一组共享项目，在 wiki-notes store 根目录放置 `config.json`：
+
+```json
+{"shared_projects":{"training-stability":{"description":"训练稳定性参考","mode":"link"}}}
+```
+
+项目内的 `.wiki-notes.json` 可选；同名条目覆盖用户级配置，其余用户级条目继续生效。修改后新开会话或压缩上下文即可刷新导航。
+
+这里的“store 根目录”就是 `WIKI_NOTES_STORE`（未设置时为各平台的 wiki-notes 数据目录）；不要把它和迁移后的 `<store>/notes/<项目标识>/` 混淆。迁移和退出的磁盘路径见 [Python 与 JSONL](../plugin/README.md#升级后的磁盘位置)。
+
 在需要参与协作的仓库根目录放置 `.wiki-notes.json`。例如在 api 和 web 仓库各放一份：
 
 ```json
