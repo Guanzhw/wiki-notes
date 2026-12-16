@@ -36,7 +36,7 @@ python3 integrations/migrate.py
 
 ### 升级后的磁盘位置
 
-升级前，旧库通常位于 store 下的 `engines/r07/projects/<项目标识>/`（其他版本使用 `engines/r01` 等目录）。迁移后，新版项目统一位于 `<store>/notes/<项目标识>/`：
+升级前，R01 使用 `<store>/projects/<项目标识>/`，R02 至 R07 使用各自的引擎目录，例如 `<store>/engines/r07/projects/<项目标识>/`。迁移后，新版项目统一位于 `<store>/notes/<项目标识>/`。
 
 ```text
 <store>/
@@ -48,7 +48,9 @@ python3 integrations/migrate.py
     └── attachments/             # 二进制和 PDF 附件
 ```
 
-默认 `<store>` 在 Windows 为 `%LOCALAPPDATA%\wiki-notes`；如果宿主设置了 `WIKI_NOTES_STORE`，则以该绝对路径为 `<store>`。迁移工具 `--store` 也必须指向同一个目录。旧目录和新目录不是双向同步的：新版写入只更新 `notes/<id>`；回退到旧代码时继续读取旧目录，旧代码看不到迁移后的新写入。
+Windows 新安装默认使用 `%LOCALAPPDATA%\wiki-notes`。只有旧的 `wiki-memory` 目录存在时，插件会继续使用旧目录。若宿主单独设置了 `WIKI_NOTES_STORE`，请将迁移工具的 `--store` 指向同一目录。
+
+如果旧项目目录通过 Windows 目录联接（junction）放在其他磁盘，迁移会将内容复制到新版的 `notes/<id>/`。旧目录的联接不会自动应用到新目录。
 
 ### 保留范围和回退
 
