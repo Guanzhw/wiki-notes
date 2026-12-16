@@ -19,16 +19,35 @@ class HostBridgeTest(unittest.TestCase):
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
-        self.env = dict(os.environ, WIKI_MEMORY_STORE=str(self.root / "memory"), WIKI_MEMORY_PROJECT="")
+        self.store = self.root / "memory"
         self.project = self.root / "project with spaces"
         self.project.mkdir()
 
     def call(self, directory, *requests, **overrides):
         data = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in requests)
+        env = dict(os.environ, WIKI_NOTES_STORE=str(self.store), WIKI_NOTES_PROJECT="")
         child = subprocess.run([sys.executable, "-B", str(BRIDGE), "--project-dir", str(directory)],
                                input=data, encoding="utf-8", capture_output=True, check=True,
-                               env={**self.env, **overrides})
+                               env={**env, **overrides})
         return [json.loads(line) for line in child.stdout.splitlines()]
+
+    def test_fixture_writes_stay_local_under_inherited_user_bindings(self):
+        for prefixes in (("NOTES",), ("MEMORY",), ("NOTES", "MEMORY")):
+            user = self.root / "simulated user"
+            with self.subTest(prefixes=prefixes), patch.dict(os.environ):
+                for prefix in ("NOTES", "MEMORY"):
+                    for key, value in (("STORE", str(user / prefix)), ("PROJECT", "personal")):
+                        name = f"WIKI_{prefix}_{key}"
+                        if prefix in prefixes:
+                            os.environ[name] = value
+                        else:
+                            os.environ.pop(name, None)
+                page, shared = self.call(self.project, {"op": "create", "text": "local"},
+                                         {"op": "create", "project": "peer", "text": "shared"})
+                self.assertFalse(user.exists())
+                self.assertTrue(self.store.is_dir())
+                self.assertTrue(page["result"]["project"].startswith("repo-"))
+                self.assertEqual(shared["result"]["project"], "peer")
 
     def test_projects_cross_process_and_pinned_views(self):
         subprocess.run(["git", "init", "-q", str(self.project)], check=True)
@@ -89,7 +108,7 @@ class HostBridgeTest(unittest.TestCase):
                 "archive": "historical notes"}}))
 
         def call(directory, name, op, **args):
-            response, = self.call(directory, {"op": op, **args}, WIKI_MEMORY_PROJECT=name)
+            response, = self.call(directory, {"op": op, **args}, WIKI_NOTES_PROJECT=name)
             self.assertTrue(response["ok"], response)
             return response["result"]
 
@@ -118,13 +137,13 @@ class HostBridgeTest(unittest.TestCase):
         linked = self.root / "worktree"
         subprocess.run(["git", "-C", str(self.project), "worktree", "add", "--quiet",
                         "--detach", str(linked)], check=True)
-        with patch.dict(os.environ, {"WIKI_MEMORY_PROJECT": ""}):
+        with patch.dict(os.environ, {"WIKI_NOTES_PROJECT": ""}):
             self.assertEqual(project_key(linked), project_key(self.project))
 
     def test_explicit_key_across_unversioned_projects(self):
         sibling = self.root / "independent"
         sibling.mkdir()
-        env = {"WIKI_MEMORY_PROJECT": "shared-demo"}
+        env = {"WIKI_NOTES_PROJECT": "shared-demo"}
         self.call(self.project, {"op": "ingest", "source": "跨宿主通用"}, **env)
         error, malformed, hits = self.call(sibling, {"op": "not-a-tool"}, {"op": "search", "query": 42},
                                 {"op": "search", "query": "跨宿主"}, **env)

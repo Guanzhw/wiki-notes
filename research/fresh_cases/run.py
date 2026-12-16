@@ -40,7 +40,7 @@ def stage(project, arm, case, rng):
     def call(op, **args):
         return run_request(project, dict(op=op, **args))
     store = project.parent / "store"
-    env = dict(WIKI_MEMORY_STORE=str(store), WIKI_MEMORY_PROJECT=name)
+    env = dict(WIKI_NOTES_STORE=str(store), WIKI_NOTES_PROJECT=name)
     with patch.dict(os.environ, env):
         if arm == "original":
             cmd = [sys.executable, str(BASE), "--vault", str(project)]
@@ -80,7 +80,7 @@ def run_case(project, arm, env, prompt):
     if arm != "original":
         cmd += ["-c",'mcp_servers.wiki_memory.command='+json.dumps(sys.executable),
                 "-c","mcp_servers.wiki_memory.args="+json.dumps([str(ROOT/"integrations/bridge.py"),"mcp","--project-dir",str(project)]),
-                "-c",'mcp_servers.wiki_memory.env_vars=["WIKI_MEMORY_STORE","WIKI_MEMORY_PROJECT"]']
+                "-c",'mcp_servers.wiki_memory.env_vars=["WIKI_NOTES_STORE","WIKI_NOTES_PROJECT"]']
     child_env = {**os.environ, **env}
     for key in ("OPENAI_API_KEY","OPENCODE_API_KEY"):
         child_env.pop(key,None)

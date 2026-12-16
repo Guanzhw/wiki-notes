@@ -41,8 +41,8 @@ def stage(repo, store, mode, question, relay_url, token):
         arg = next(i for i, s in enumerate(cmd) if s.startswith("mcp_servers.episode.args="))
         cmd[arg] = "mcp_servers.episode.args=" + json.dumps(
             ["-IB", str(ROOT / "integrations/bridge.py"), "mcp", "--project-dir", str(repo)])
-        cmd[-1:-1] = ["-c", "mcp_servers.episode.env={WIKI_MEMORY_STORE=" + json.dumps(str(store))
-                       + ',WIKI_MEMORY_PROJECT="kiosk"}', "-o", str(root / "answer")]
+        cmd[-1:-1] = ["-c", "mcp_servers.episode.env={WIKI_NOTES_STORE=" + json.dumps(str(store))
+                       + ',WIKI_NOTES_PROJECT="kiosk"}', "-o", str(root / "answer")]
         env = {"HOME": str(root / "home"), "CODEX_HOME": str(root / "runtime"),
                "TMPDIR": str(root / "tmp"), "PATH": os.defpath, "LANG": "C.UTF-8",
                "WIKI_EVAL_LOCAL_TOKEN": token}
@@ -80,7 +80,7 @@ def main():
                 folder = out / f"case-{number}-{mode}"
                 folder.mkdir()
                 store = folder / "store"
-                os.environ.update(WIKI_MEMORY_STORE=str(store), WIKI_MEMORY_PROJECT="kiosk")
+                os.environ.update(WIKI_NOTES_STORE=str(store), WIKI_NOTES_PROJECT="kiosk")
                 (folder / ".wiki-memory.json").write_text(json.dumps({"shared_projects": {
                     "dispatch": {"description": "Invoice routing and header contracts", "mode": mode}}}))
                 for project, source in [

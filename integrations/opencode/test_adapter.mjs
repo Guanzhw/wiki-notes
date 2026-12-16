@@ -48,18 +48,23 @@ async function host(version, directory) {
   return { index, execute, compact };
 }
 
+function bindStore(t, store) {
+  const old = process.env.WIKI_NOTES_STORE;
+  const oldProject = process.env.WIKI_NOTES_PROJECT;
+  process.env.WIKI_NOTES_STORE = store;
+  process.env.WIKI_NOTES_PROJECT = "";
+  t.after(() => {
+    if (old === undefined) delete process.env.WIKI_NOTES_STORE;
+    else process.env.WIKI_NOTES_STORE = old;
+    if (oldProject === undefined) delete process.env.WIKI_NOTES_PROJECT;
+    else process.env.WIKI_NOTES_PROJECT = oldProject;
+  });
+}
+
 test("OpenCode installers and per-turn snapshots", async t => {
   const root = await mkdtemp(join(tmpdir(), "wiki memory opencode "));
-  const old = process.env.WIKI_MEMORY_STORE;
-  const oldProject = process.env.WIKI_MEMORY_PROJECT;
-  process.env.WIKI_MEMORY_STORE = join(root, "store");
-  delete process.env.WIKI_MEMORY_PROJECT;
-  t.after(async () => {
-    if (old === undefined) delete process.env.WIKI_MEMORY_STORE;
-    else process.env.WIKI_MEMORY_STORE = old;
-    if (oldProject !== undefined) process.env.WIKI_MEMORY_PROJECT = oldProject;
-    await rm(root, { recursive: true, force: true });
-  });
+  bindStore(t, join(root, "store"));
+  t.after(() => rm(root, { recursive: true, force: true }));
   const installer = fileURLToPath(new URL("./install.py", import.meta.url));
   function install() {
     const proc = spawnSync(python, [installer, "--project", root], { encoding: "utf8" });
@@ -140,13 +145,8 @@ test("extensionless host files retain the same image, filename and MIME as inlin
   const {requestMemory} = await import("../node_bridge.mjs");
   const {pathToFileURL} = await import("node:url");
   const project = await mkdtemp(join(tmpdir(), "wiki-notes attachments "));
-  const old = process.env.WIKI_NOTES_STORE;
-  process.env.WIKI_NOTES_STORE = join(project, "library");
-  t.after(async () => {
-    if (old === undefined) delete process.env.WIKI_NOTES_STORE;
-    else process.env.WIKI_NOTES_STORE = old;
-    await rm(project, {recursive:true, force:true});
-  });
+  bindStore(t, join(project, "library"));
+  t.after(() => rm(project, {recursive:true, force:true}));
   for (const mime of ["image/png","image/jpeg"]) {
     const ext = mime.split("/")[1];
     const bytes = Buffer.from("fixture-" + ext);

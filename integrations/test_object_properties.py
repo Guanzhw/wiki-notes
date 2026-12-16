@@ -12,8 +12,8 @@ from integrations.bridge import run_request
 
 class MemoryProperties(unittest.TestCase):
     def test_references_edits_and_media_round_trips(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, WIKI_MEMORY_STORE=tmp,
-                                                               WIKI_MEMORY_PROJECT="fixture"):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, WIKI_NOTES_STORE=tmp,
+                                                               WIKI_NOTES_PROJECT="fixture"):
             def request(op, **fields):
                 return run_request(Path(tmp), {"op": op, **fields})
 

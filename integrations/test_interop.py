@@ -22,9 +22,8 @@ class CrossHostHandoff(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.env = dict(os.environ, WIKI_MEMORY_PYTHON=sys.executable,
-                        WIKI_MEMORY_STORE=str(self.root / "shared store"))
-        self.env.pop("WIKI_MEMORY_PROJECT", None)
+        self.env = dict(os.environ, WIKI_NOTES_PYTHON=sys.executable,
+                        WIKI_NOTES_STORE=str(self.root / "shared store"), WIKI_NOTES_PROJECT="")
         self.project = self.root / "工作台 A"
         self.other = self.root / "工作台 B"
         for project in (self.project, self.other):

@@ -14,8 +14,8 @@ const temp = await mkdtemp(path.join(tmpdir(), "wiki-pi "));
 try {
   const agentDir = path.join(temp, "pi settings");
   process.env.PI_CODING_AGENT_DIR = agentDir;
-  process.env.WIKI_MEMORY_STORE = path.join(temp, "memory");
-  delete process.env.WIKI_MEMORY_PROJECT;
+  process.env.WIKI_NOTES_STORE = path.join(temp, "memory");
+  process.env.WIKI_NOTES_PROJECT = "";
   process.env.PI_OFFLINE = "1";
   const projects = [path.join(temp, "project A"), path.join(temp, "project B")];
   for (const project of projects) {
@@ -64,7 +64,7 @@ try {
         const sent = convertToLlm(messages).find(m =>
           m.role === "user" && Array.isArray(m.content) && m.content.some(b => b.text === copies[0].content));
         assert.ok(sent, "Pi includes the index in the actual model message representation");
-        assert.ok(!copies[0].content.includes(process.env.WIKI_MEMORY_STORE));
+        assert.ok(!copies[0].content.includes(process.env.WIKI_NOTES_STORE));
         return copies[0].content;
       },
     };

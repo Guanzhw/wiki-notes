@@ -21,7 +21,7 @@ class ObjectTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        env = patch.dict(os.environ, WIKI_MEMORY_STORE=str(self.root / "library"), WIKI_MEMORY_PROJECT="api")
+        env = patch.dict(os.environ, WIKI_NOTES_STORE=str(self.root / "library"), WIKI_NOTES_PROJECT="api")
         env.start()
         self.addCleanup(env.stop)
 

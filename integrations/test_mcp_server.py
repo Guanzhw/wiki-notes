@@ -34,8 +34,7 @@ def initialization(version):
 class StdioTests(unittest.TestCase):
     def test_public_entrypoint_framing_and_tool_errors(self):
         with tempfile.TemporaryDirectory() as tmp:
-            env = dict(os.environ, WIKI_MEMORY_STORE=str(Path(tmp) / "store"))
-            env.pop("WIKI_MEMORY_PROJECT", None)
+            env = dict(os.environ, WIKI_NOTES_STORE=str(Path(tmp) / "store"), WIKI_NOTES_PROJECT="")
             project = Path(tmp) / "explicit project"
             project.mkdir()
             process = subprocess.run(
@@ -71,6 +70,7 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
     async def test_multiple_clients_snapshots_and_separate_projects(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            bindings = {"WIKI_NOTES_STORE": str(root / "private store"), "WIKI_NOTES_PROJECT": ""}
             project = root / "shared"
             unrelated = root / "unrelated"
             for directory in (project, unrelated):
@@ -82,7 +82,7 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
                     if explicit:
                         args += ["--project-dir", str(directory)]
                     server = StdioServerParameters(command=sys.executable, cwd=directory, args=args,
-                                                    env={"WIKI_MEMORY_STORE": str(root / "private store")})
+                                                    env=bindings)
                     streams = await stack.enter_async_context(stdio_client(server))
                     client = await stack.enter_async_context(ClientSession(*streams))
                     result = await client.initialize()
@@ -106,7 +106,7 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
                     req = {"op":"prepare", "session":session, "prompt":prompt}
                     proc = subprocess.run([sys.executable, str(BRIDGE), "--project-dir", str(project)],
                                           input=json.dumps(req), text=True, capture_output=True, check=True,
-                                          env=dict(os.environ, WIKI_MEMORY_STORE=str(root / "private store")))
+                                          env={**os.environ, **bindings})
                     return json.loads(proc.stdout)["result"]
                 view = host_prepare("reader", "Which port?")
                 self.assertIn("8317", view["index"])
