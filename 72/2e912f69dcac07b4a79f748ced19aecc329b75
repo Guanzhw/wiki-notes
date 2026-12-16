@@ -1,0 +1,32 @@
+plugin/README.md
+  s_f20dd75d5106b4::t_5e85c73cc5958a 37-52
+integrations/interop_fixture.mjs
+  s_f20dd75d5106b4::t_96d832c9b2220b 32,47
+  s_f20dd75d5106b4::t_4970358b5ef016 31,43
+docs/usage.md
+  s_f20dd75d5106b4::t_5e85c73cc5958a 67-76
+integrations/bridge.py
+  s_f20dd75d5106b4::t_32d6bfbd22b7df 61-76,83-86,89
+integrations/test_user_shared_projects.py
+  s_f20dd75d5106b4::t_380bcffa167268 1-9,11,13-40,42-93,95-98,101-108,115-118,120-125
+  s_f20dd75d5106b4::t_c3c10355806c0d 114
+  s_f20dd75d5106b4::t_96d832c9b2220b 41
+  s_f20dd75d5106b4::t_52169d36f3de39 94
+  s_f20dd75d5106b4::t_5e85c73cc5958a 10,12,99-100,109-113,119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.40.1",
+  "base_commit_sha": "722e912f69dcac07b4a79f748ced19aecc329b75",
+  "prompts": {},
+  "sessions": {
+    "s_f20dd75d5106b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27905-3208-7a60-8503-0381367a0610",
+        "model": "deepseek-flash-1m"
+      },
+      "human_author": "g00943418 <guanzhaowei@huawei.com>"
+    }
+  }
+}
