@@ -28,7 +28,8 @@ async function openCode() {
     messages: [{ id: "question", role: "user", content: [{ type: "text", text: input.prompt }] }],
   };
   await hooks.get("context")(context);
-  return context.system.map(block => block.text).join("\n");
+  const index = context.system.map(block => block.text).join("\n");
+  return input.action === "index_only" ? { index } : index;
 }
 
 async function pi() {
@@ -39,10 +40,11 @@ async function pi() {
     registerTool: spec => tools.set(spec.name, spec),
   });
   const ctx = { cwd, sessionManager: { getSessionId: () => "transfer" } };
-  const prompt = "核对工作台告警阈值，记录复核结果。";
+  const prompt = input.prompt ?? "核对工作台告警阈值，记录复核结果。";
   await hooks.get("before_agent_start")?.({ prompt }, ctx);
   const { messages } = await hooks.get("context")({ messages: [{ role: "user", content: prompt }] }, ctx);
   const index = messages.find(m => m.role === "custom" && m.customType === "wiki-notes-index").content;
+  if (input.action === "index_only") return { index };
   async function execute(name, args) {
     const result = await tools.get(name).execute("test-call", args, undefined, undefined, ctx);
     return result.content[0].text;

@@ -58,25 +58,35 @@ def bound_project(directory):
     return setting("PROJECT") or "repo-" + hashlib.sha256(project_key(directory).encode()).hexdigest()
 
 
-def shared_projects(directory):
+def shared_projects(directory, store=None):
+    def validate(links):
+        if not isinstance(links, dict):
+            raise ValueError("Expected a shared_projects object")
+        for name, entry in links.items():
+            if not name or not (isinstance(entry, str) or
+                                isinstance(entry, dict) and isinstance(entry.get("description"), str)
+                                and entry.get("mode", "link") in ("link", "index")):
+                raise ValueError("Expected a project description or {description, mode: link|index}")
+
+    links = {}
+    global_config = Path(store_path() if store is None else store) / "config.json"
+    if global_config.is_file():
+        global_links = json.loads(global_config.read_text(encoding="utf-8")).get("shared_projects", {})
+        validate(global_links)
+        links.update(global_links)
     directory = Path(directory).resolve()
     for root in (directory, *directory.parents):
         config = root / ".wiki-notes.json"
         if not config.exists():
             config = root / ".wiki-memory.json"
         if config.is_file():
-            links = json.loads(config.read_text(encoding="utf-8")).get("shared_projects", {})
-            if not isinstance(links, dict):
-                raise ValueError("Expected a shared_projects object")
-            for name, entry in links.items():
-                if not name or not (isinstance(entry, str) or
-                                    isinstance(entry, dict) and isinstance(entry.get("description"), str)
-                                    and entry.get("mode", "link") in ("link", "index")):
-                    raise ValueError("Expected a project description or {description, mode: link|index}")
-            return links
+            project_links = json.loads(config.read_text(encoding="utf-8")).get("shared_projects", {})
+            validate(project_links)
+            links.update(project_links)
+            break
         if (root / ".git").exists():
             break
-    return {}
+    return links
 
 
 def run_request(project_dir, request):
