@@ -91,6 +91,31 @@ class UserSharedProjectsTest(unittest.TestCase):
         self.assertIn("training-stability — global description", index)
         self.assertIn("shared-archive — global archive", index)
 
+    def test_shared_links_are_grouped_before_any_shared_previews(self):
+        from integrations.bridge import bound_project
+        from unittest.mock import patch
+
+        with patch.dict(os.environ, self.env):
+            current = bound_project(self.project)
+        for project in (current, "docs", "papers"):
+            route_request(self.store, project, {"op": "create", "title": f"title-{project}", "text": "test"})
+        for mode in ("index", "link"):
+            for order in (("docs", "papers"), ("papers", "docs")):
+                entries = {name: {"description": "guide", "mode": mode} if name == "docs" else "archive"
+                           for name in order}
+                (self.store / "config.json").write_text(json.dumps({"shared_projects": entries}))
+                local, peers = self.prepare(self.project).split("\n## Shared projects\n")
+                self.assertIn(f"title-{current}", local)
+                self.assertNotIn("guide (project=", local)
+                links = peers.partition("### Shared INDEX")[0]
+                self.assertIn(f'docs — guide (project="docs", mode={mode})', links)
+                self.assertIn('papers — archive (project="papers", mode=link)', links)
+                self.assertEqual("title-docs" in peers, mode == "index")
+                self.assertNotIn("title-papers", peers)
+        for entries in ({}, {current: "self"}):
+            (self.store / "config.json").write_text(json.dumps({"shared_projects": entries}))
+            self.assertNotIn("## Shared projects", self.prepare(self.project))
+
     @unittest.skipUnless(shutil.which("node"), "Node is required for the OpenCode and Pi extensions")
     def test_user_shared_navigation_is_consistent_across_hosts_and_subdirectories(self):
         shared = self.store / "config.json"
@@ -104,7 +129,11 @@ class UserSharedProjectsTest(unittest.TestCase):
         for directory in (self.project, subdir):
             for host in ("codex", "opencode", "pi"):
                 index = self.codex_index(directory) if host == "codex" else self.extension(directory, host)
-                self.assertIn("training-stability — 训练稳定性参考", index)
+                local, peers = index.split("\n## Shared projects\n")
+                self.assertIn("Directory preview", local)
+                self.assertNotIn("training-stability", local)
+                self.assertIn("training-stability — 训练稳定性参考", peers)
+                self.assertIn("mode=link", peers)
                 self.assertNotIn(str(self.root), index)
                 self.assertNotIn("共享正文标记", index)
 

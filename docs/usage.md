@@ -14,7 +14,7 @@
 
 ### 从目录到原文
 
-会话开始时先显示本项目的导航和最近添加的六个条目标题，再显示配置为共享的项目。可随时打开完整目录。
+会话开始时先显示本项目的导航和最近添加的六个条目标题。`Shared projects` 单独列出共享项目的名称、用途和模式，随后展开设为 `index` 的项目导航。
 
 - `wiki_list()` 返回标题、说明、类型和可读取的 `ref`。已有脚本可用 `wiki_list(format="refs")` 取得原来的引用数组。
 - `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，完整目录请用 `wiki_list()`。

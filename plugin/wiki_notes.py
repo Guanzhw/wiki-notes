@@ -93,7 +93,8 @@ def navigation(project, session, shared=False):
             return "[[" + qualified(project.project, ref) + suffix + "]]"
 
         text = re.sub(r"\[\[([^#|\]\n]+)([^\]\n]*)\]\]", scope, text)
-    lines = [f"# Project INDEX · {state['index_ref']}", text, "Directory preview (wiki_list for all):"]
+    heading = f"### Shared INDEX — {project.project}" if shared else "# Project INDEX"
+    lines = [f"{heading} · {state['index_ref']}", text, "Directory preview (wiki_list for all):"]
     for item in preview:
         ref = item["ref"]
         if "/source-archive/" not in ref:
@@ -108,15 +109,19 @@ def navigation(project, session, shared=False):
 def prepare(store, target, req, peers):
     project = Project(store, target)
     state, index = navigation(project, req.get("session"))
-    sections = [index]
+    links, indexes = [], []
     for name, entry in peers.items():
         if name == target:
             continue
         purpose = entry if isinstance(entry, str) else entry["description"]
-        sections.append(f"- {name} — {purpose} (project={json.dumps(name, ensure_ascii=False)})")
-        if isinstance(entry, dict) and entry.get("mode") == "index":
+        mode = entry.get("mode", "link") if isinstance(entry, dict) else "link"
+        links.append(f"- {name} — {purpose} (project={json.dumps(name, ensure_ascii=False)}, mode={mode})")
+        if mode == "index":
             _, shared = navigation(Project(store, name), None, shared=True)
-            sections.extend([f"### Shared INDEX — {name}", shared])
+            indexes.append(shared)
+    sections = [index]
+    if links:
+        sections.extend(["\n## Shared projects", *links, *indexes])
     sections.append(GUIDANCE)
     return {
         "index": "\n".join(sections),
