@@ -50,7 +50,9 @@ python3 integrations/migrate.py
 
 Windows 新安装默认使用 `%LOCALAPPDATA%\wiki-notes`。只有旧的 `wiki-memory` 目录存在时，插件会继续使用旧目录。若宿主单独设置了 `WIKI_NOTES_STORE`，请将迁移工具的 `--store` 指向同一目录。
 
-如果旧项目目录通过 Windows 目录联接（junction）放在其他磁盘，迁移会将内容复制到新版的 `notes/<id>/`。旧目录的联接不会自动应用到新目录。
+如果旧项目目录通过 Windows 目录联接（junction）放在其他磁盘，迁移会将内容复制到新版的 `notes/<id>/`。旧目录的联接不会自动应用到新目录。`migrate --check` 和正式迁移命令都会在复制联接目录或跨卷复制前显示真实源路径、目标路径、卷标识和待复制的字节数。警告不会暂停迁移。
+
+要把新数据留在另一块盘，请在首次启动新版宿主之前用 `--destination` 指定那块盘上的新 store。先加 `--check` 核对，再去掉它运行。将宿主的 `WIKI_NOTES_STORE` 指向新 store，并按需复制根目录的 `config.json`。已在新版写入数据的项目应搬迁当前的 `notes/<id>/`，重新导入旧库会漏掉这些写入。
 
 ### 保留范围和回退
 

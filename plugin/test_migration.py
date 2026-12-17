@@ -1,6 +1,7 @@
 """Upgrade actual on-disk fixtures produced by the frozen pre-upgrade implementation."""
 
 import base64
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -163,3 +164,34 @@ class MigrationProperties(TestCase):
                 old.route_request(tmp, "lab", {"op": "delete", "ref": source["ref"]}, engine="r07")
                 self.assertEqual(WikiNotes(tmp, "lab").list_files(), ["INDEX.md"])
                 self.assertFalse(WikiNotes(tmp, "lab").search("superseded"))
+
+    def test_linked_project_or_parent_warns_before_copy_but_preserves_original_bytes(self):
+        for ancestor in (False, True):
+            with self.subTest(ancestor=ancestor), TemporaryDirectory() as tmp:
+                store = Path(tmp).resolve() / "store"
+                page, *_ = fixture(store, "linked", "r07")
+                directory = next(store.rglob("sessions.sqlite3")).parent
+                link = directory.parent if ancestor else directory
+                physical = store.parent / "external volume"
+                link.rename(physical)
+                if os.name == "nt":
+                    subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(physical)],
+                                   check=True, capture_output=True)
+                else:
+                    link.symlink_to(physical, target_is_directory=True)
+                before = contents(physical)
+                cmd = [sys.executable, "-IB", str(Path(__file__).resolve().parents[1] / "integrations/migrate.py"),
+                       "--store", str(store)]
+                destination = store / "notes" / directory.name
+                for mode, status in [(["--check"], "pending"), ([], "imported")]:
+                    output = subprocess.check_output([*cmd, *mode], text=True)
+                    self.assertLess(output.index("WARNING"), output.index(status))
+                    self.assertIn(str(directory.resolve()), output)
+                    self.assertIn(str(destination), output)
+                    self.assertIn(f"volume {physical.stat().st_dev}", output)
+                    self.assertIn(f"volume {store.stat().st_dev}", output)
+                    self.assertEqual(contents(physical), before)
+                    self.assertTrue(link.samefile(physical))
+                    self.assertEqual(destination.exists(), not mode)
+                self.assertEqual(WikiNotes(store, "linked").read(page["ref"])["text"], "port 8443")
+                self.assertNotIn("WARNING", subprocess.check_output(cmd, text=True))
