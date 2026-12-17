@@ -30,7 +30,7 @@ pi list
 | `wiki_search` | `query` 或 `queries` | 搜索字面文本，批量命中按引用去重 |
 | `wiki_delete` | `ref` | 删除当前记忆中的来源并更新索引 |
 | `wiki_read` | `ref` 或 `refs` | 读取一篇或按顺序打开多篇原文 |
-| `wiki_list` | 可选 `format` | 默认列出标题、说明、类型和引用，`refs` 只列引用 |
+| `wiki_list` | 可选 `format`、`limit`、`cursor` | 默认列出 25 项，`refs` 只列引用，按 `next_cursor` 翻页 |
 
 Pi 提供当前目录和会话 ID，Python 桥接确定项目。扩展在 Pi 的 `context` 钩子中为当前请求临时加入最新索引，原始会话记录保持原样。压缩后的下一次请求会重新准备索引。工具直接读取当前笔记。
 

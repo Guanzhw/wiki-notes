@@ -201,3 +201,50 @@ class NavigationProperties(unittest.TestCase):
             for result,expected in [(one, [source]), (many, [source,page])]:
                 self.assertEqual(result["_meta"]["wiki-notes"],
                                  [{k:obj[k] for k in ("ref","revision","title")} for obj in expected])
+
+    def test_directory_paging_traverses_all_717_objects_in_both_formats(self):
+        from plugin import WikiNotes
+
+        peer = "shared"
+        refs = ["wiki://shared/INDEX.md"]
+        for i in range(716):
+            body = {"text": str(i)} if i % 2 else {"attachment": {"filename": f"{i}.pdf", "base64": "AA=="}}
+            refs.append(self.tool("create", project=peer, title=f"item {i}", **body)["ref"])
+        for fmt, size in (("details", None), ("refs", 17), ("details", 239), ("refs", 900)):
+            args = {"project":peer, "format":fmt}
+            if size:
+                args["limit"] = size
+            seen = []
+            while True:
+                page = self.tool("list", **args)
+                self.assertLessEqual(len(page["items"]), size or 25)
+                self.assertTrue(page["items"])
+                seen.extend(item["ref"] if fmt == "details" else item for item in page["items"])
+                self.assertEqual(seen, refs[:len(seen)])
+                if page["next_cursor"] is None:
+                    break
+                args["cursor"] = page["next_cursor"]
+            self.assertEqual(seen, refs)
+        self.assertEqual(WikiNotes(self.root, peer).list_files(), ["INDEX.md", *refs[1:]])
+
+    def test_paging_keeps_unread_rows_after_deletes_and_title_changes(self):
+        for size in (1, 2, 5, 25):
+            peer = f"library-{size}"
+            def listing(**kw):
+                return self.tool("list", project=peer, limit=size, **kw)
+            self.assertIsNone(listing()["next_cursor"])
+            notes = [self.tool("create", project=peer, text=str(i), title="same")["ref"] for i in range(40)]
+            first = listing()
+            self.assertEqual(first["items"][0]["kind"], "index")
+            if size > 1:
+                self.tool("delete", ref=notes[size-2])  # exact cursor row
+            self.tool("delete", ref=notes[size])
+            self.tool("edit", ref=notes[size-1], field="title", before="same", after="zzz")
+            cursor = first["next_cursor"]
+            unread = []
+            while cursor is not None:
+                page = listing(cursor=cursor)
+                unread.extend(page["items"])
+                cursor = page["next_cursor"]
+            self.assertEqual(unread[0]["title"], "zzz")
+            self.assertEqual([item["ref"] for item in unread], [notes[size-1], *notes[size+1:]])

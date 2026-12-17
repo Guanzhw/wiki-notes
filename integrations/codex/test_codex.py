@@ -308,6 +308,10 @@ class CodexIntegration(unittest.TestCase):
             pages = [app.tool(writer, 'wiki_create', title=uuid4().hex, text='batch alpha beta')
                      for _ in range(2)]
             listing = app.tool(reader, 'wiki_list')
+            start = app.tool(reader, 'wiki_list', limit=1)
+            rest = app.tool(reader, 'wiki_list', cursor=start['next_cursor'])
+            self.assertIsNone(rest['next_cursor'])
+            self.assertEqual(start['items'] + rest['items'], listing)
             self.assertTrue({p['title'] for p in pages}.issubset(row['title'] for row in listing))
             hits = provider_tool_turn(app, http, reader, 'wiki_search', {'queries': ['alpha', 'beta']})
             self.assertEqual([hit['matched_queries'] for hit in json.loads(hits)], [['alpha', 'beta']] * 2)

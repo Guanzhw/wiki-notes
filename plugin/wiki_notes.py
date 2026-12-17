@@ -82,7 +82,7 @@ def values(req, single, plural):
 def navigation(project, session, shared=False):
     with project.transaction() as db:
         state = project.context(db, session)
-        preview = project.catalog(db, preview=True)
+        preview = project.preview(db)
     text = state["text"]
     if shared:
 
@@ -94,7 +94,7 @@ def navigation(project, session, shared=False):
 
         text = re.sub(r"\[\[([^#|\]\n]+)([^\]\n]*)\]\]", scope, text)
     heading = f"### Shared INDEX — {project.project}" if shared else "# Project INDEX"
-    lines = [f"{heading} · {state['index_ref']}", text, "Directory preview (wiki_list for all):"]
+    lines = [f"{heading} · {state['index_ref']}", text, "Directory preview (wiki_list to browse):"]
     for item in preview:
         ref = item["ref"]
         if "/source-archive/" not in ref:
@@ -162,14 +162,14 @@ def read(store, current, req):
                 try:
                     if key == CATALOG:
                         rows = project.catalog(db)
-                        text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for r in rows if r["kind"] == "source")
+                        text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for _, r in rows if r["kind"] == "source")
                         row = {"text": text, "ref": project.ref(key)}
                     else:
                         row = project.read_row(
                             db, key, session, req.get("part") or fragment, req.get("delivery")
                         )
                     if key == INDEX and not fragment and not req.get("part"):
-                        row["preview"] = [r["title"] for r in project.catalog(db, preview=True)]
+                        row["preview"] = [r["title"] for r in project.preview(db)]
                     plain = (
                         key == CATALOG
                         or (key == INDEX and fragment)
@@ -205,25 +205,18 @@ def route_request(store, current, request, *, peers=None):
     if op == "search":
         return project.search(request, values(request, "query", "queries"))
     if op == "list":
-        with project.transaction() as db:
-            rows = project.catalog(db)
-        if request.get("format") == "details":
-            return [
-                {
-                    "ref": project.ref(INDEX),
-                    "kind": "index",
-                    "title": "Project INDEX",
-                    "description": "Navigation",
-                },
-                *rows,
-            ]
-        refs = [project.ref(INDEX), *[row["ref"] for row in rows]]
-        if not selected:
-            refs = [
-                unquote(r.split("/", 3)[3]) if "/source-archive/" in r or r.endswith("/INDEX.md") else r
-                for r in refs
-            ]
-        return refs
+        items, next_cursor = project.list_page(request.get("limit", 25), request.get("cursor"))
+        if request.get("format") != "details":
+            items = [row["ref"] for row in items]
+            if not selected:
+                items = [
+                    unquote(r.split("/", 3)[3]) if "/source-archive/" in r or r.endswith("/INDEX.md") else r
+                    for r in items
+                ]
+        # Preserve the original array for complete, unpaged listings of small projects.
+        if next_cursor is None and "limit" not in request and "cursor" not in request:
+            return items
+        return {"items": items, "next_cursor": next_cursor}
     session = request.get("session")
     if op == "context":
         receipts = request.get("delivered", [])
@@ -269,7 +262,13 @@ class WikiNotes:
         return self.request("search", query=query, session=session)
 
     def list_files(self, session=None):
-        return self.request("list", session=session, format="refs")
+        refs, cursor = [], None
+        while True:
+            page = self.request("list", session=session, format="refs", cursor=cursor)
+            refs.extend(page["items"])
+            cursor = page["next_cursor"]
+            if cursor is None:
+                return refs
 
     def delete(self, ref):
         return self.request("delete", ref=ref)

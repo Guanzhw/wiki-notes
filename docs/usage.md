@@ -16,12 +16,18 @@
 
 会话开始时先显示本项目的导航和最近添加的六个条目标题。`Shared projects` 单独列出共享项目的名称、用途和模式，随后展开设为 `index` 的项目导航。
 
-- `wiki_list()` 返回标题、说明、类型和可读取的 `ref`。已有脚本可用 `wiki_list(format="refs")` 取得原来的引用数组。
-- `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，完整目录请用 `wiki_list()`。
+- `wiki_list()` 默认按创建顺序列出最多 25 项，首页第一项为 INDEX。默认的 `details` 提供标题、说明、类型和引用，`format="refs"` 只列引用。大型库优先用 INDEX 和 `wiki_search` 定位内容。
+- `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，浏览完整目录请用 `wiki_list` 翻页。
 - `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。
 - `wiki_search(queries=["BF16", "loss spike"], limit=5, format="details")` 只看前五条，附带元数据和首个匹配片段。批量检索先按命中的不同词数降序排列。覆盖词数相同时，优先看标题或文件名是否精确匹配，再看标题或文件名、说明各命中多少词。重复关键词、大小写变体和正文中重复出现的词都不会提高排名。
 - `wiki_search(queries=["Peri-LN"], format="refs")` 只返回引用数组，可直接交给 `wiki_read(refs=...)`。不传 `limit` 就不截断。单词检索 `wiki_search(query="Peri-LN")` 和多词检索使用相同的排序、去重和输出格式。默认 `compact`，需要片段和元数据可用 `details`。
 - `wiki_read(refs=[ref1, ref2, ref3])` 按给定顺序返回各篇内容。失效引用在对应位置返回 `error`，其他有效条目仍可读取。可以混用不同项目的完整引用。
+
+### 浏览大目录
+
+先调用 `wiki_list(project="payments", limit=25)`。响应中的 `items` 是本页条目。把 `next_cursor` 原样传给下一次调用的 `cursor`，保持项目和格式不变，直到 `next_cursor` 为 `null`。可按需调大或调小 `limit`。
+
+指定 `limit` 或 `cursor` 时始终返回上述对象，适合脚本使用。两个参数都省略时，能在一页内列完的小库仍返回原数组，大库返回分页对象。翻页读取当前目录，改名不会改变顺序，删除已读条目不会跳过下一条。
 
 ### 自动整理
 

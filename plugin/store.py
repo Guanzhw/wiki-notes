@@ -289,13 +289,30 @@ class Project:
             (self.root / row["file"]).unlink(missing_ok=True)
         return {"ref": self.ref(key), "deleted": True}
 
-    def catalog(self, db, preview=False):
-        sql = "SELECT id, kind, title, description FROM objects WHERE id!=?"
-        sql += " ORDER BY rowid DESC LIMIT 6" if preview else " ORDER BY rowid"
-        return [
-            {"ref": self.ref(key), "kind": kind, "title": title, "description": desc}
-            for key, kind, title, desc in db.execute(sql, (INDEX,))
-        ]
+    def catalog(self, db, *, after=0, limit=-1, newest=False):
+        # Insertion order is independent of titles. A deleted cursor row need not exist.
+        query = "SELECT rowid,id,kind,title,description FROM objects WHERE id!=? AND rowid>? ORDER BY rowid"
+        query += " DESC LIMIT ?" if newest else " LIMIT ?"
+        for pos, key, kind, title, desc in db.execute(query, (INDEX, after, limit)):
+            yield pos, {"ref": self.ref(key), "kind": kind, "title": title, "description": desc}
+
+    def preview(self, db):
+        return [item for _, item in self.catalog(db, limit=6, newest=True)]
+
+    def list_page(self, limit, cursor):
+        if type(limit) is not int or limit < 1:
+            raise ValueError("Expected a positive integer for limit")
+        if cursor is not None and (not isinstance(cursor, str) or not cursor.isdecimal()):
+            raise ValueError("Use the next_cursor returned by wiki_list")
+        # INDEX has a logical position before all notes, regardless of migration order.
+        rows = []
+        if cursor is None:
+            rows.append((0, {"ref": self.ref(INDEX), "kind": "index",
+                             "title": "Project INDEX", "description": "Navigation"}))
+        with self.transaction() as db:
+            rows.extend(self.catalog(db, after=int(cursor or 0), limit=limit + 1 - len(rows)))
+        more = len(rows) > limit
+        return [item for _, item in rows[:limit]], str(rows[limit-1][0]) if more else None
 
     def search(self, req, queries):
         terms = {query: query.casefold() for query in queries}

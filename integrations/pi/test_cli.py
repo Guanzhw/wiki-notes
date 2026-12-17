@@ -48,6 +48,8 @@ class Fixture(BaseHTTPRequestHandler):
             latest = message_text(last)
             if latest == WRITE:
                 call = ("wiki_create", {"kind":"source","text": self.server.source})
+            elif latest == "fixture-directory":
+                call = ("wiki_list", self.server.page_args)
             elif latest == "fixture-search":
                 call = ("wiki_search", {"queries":["台架", "随机标记"], "kind":"source",
                                         "limit":1, "format":"refs"})
@@ -182,7 +184,7 @@ def run(binary):
         def one_session(prompt, name, *attachments):
             before = len(fixture.requests)
             out = invoke("--mode", "json", "--model", "wiki-fixture/replay", "--thinking", "off",
-                         "--tools", "wiki_create,wiki_read,wiki_search", "--no-mcp", *attachments, prompt)
+                         "--tools", "wiki_create,wiki_read,wiki_search,wiki_list", "--no-mcp", *attachments, prompt)
             events = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
             session, = [event["id"] for event in events if event["type"] == "session"]
             tool_events = [event for event in events if event["type"] == "tool_execution_end"]
@@ -218,6 +220,13 @@ def run(binary):
         _, _, refs = one_session("fixture-search", "wiki_search")
         assert json.loads(refs) == [receipt["ref"]]
         print("Pi CLI: ranked search returned the original source ref.")
+        fixture.page_args = {"limit": 1, "format": "refs"}
+        _, _, page = one_session("fixture-directory", "wiki_list")
+        assert json.loads(page)["items"] == ["INDEX.md"]
+        fixture.page_args["cursor"] = json.loads(page)["next_cursor"]
+        _, _, page = one_session("fixture-directory", "wiki_list")
+        assert json.loads(page) == {"items": [receipt["source_path"]], "next_cursor": None}
+        print("Pi CLI: followed the directory cursor from INDEX to the original source.")
         scheduled = [sys.executable, "-B", str(HERE.parent / "gardener.py"),
                      "--project", str(project), "--host", "pi", "--executable", str(binary),
                      "--model", "wiki-fixture/replay"]

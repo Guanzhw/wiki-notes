@@ -32,16 +32,18 @@
     }
   },
   "list": {
-    "description": "List titles, descriptions and refs. Read INDEX.md for project navigation.",
+    "description": "Browse in creation order, INDEX first. Returns an array if it fits. More results or explicit paging return {items, next_cursor}. Pass next_cursor as cursor with the same project and format until null. Prefer INDEX.md or wiki_search for discovery.",
     "required": [],
     "properties": {
       "format": {"type": "string", "description": "details (default) or refs"},
+      "limit": {"type": "integer", "minimum": 1, "description": "Page size, default 25. Supply for consistent paged output."},
+      "cursor": {"type": "string", "description": "Continuation from next_cursor. Omit on the first page."},
       "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
       "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
     }
   },
   "read": {
-    "description": "Read a ref or ordered refs. INDEX.md has editable text and a title preview. Use wiki_list for the entire directory.",
+    "description": "Read a ref or ordered refs. INDEX.md has editable text and a title preview. Use wiki_list to browse pages of results.",
     "required": [],
     "properties": {
       "part": {"type": ["string", "object"]},

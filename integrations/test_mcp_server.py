@@ -101,6 +101,22 @@ class SDKTests(unittest.IsolatedAsyncioTestCase):
                     self.assertNotIn(str(root), text)
                     return text if name == "read" else json.loads(text)
 
+                for size in (1, 2, 4):
+                    peer = f"library-{size}"
+                    refs = [(await call(first, "create", project=peer, text=str(i), title="sample"))["ref"]
+                            for i in range(7)]
+                    page = await call(first, "list", project=peer, limit=size)
+                    self.assertEqual(page["items"][0]["kind"], "index")
+                    if size > 1:
+                        await call(second, "delete", ref=refs[size-2])
+                    await call(second, "edit", ref=refs[size-1], field="title", before="sample", after="new")
+                    rest = []
+                    while page["next_cursor"] is not None:
+                        page = await call(first, "list", project=peer, limit=size, cursor=page["next_cursor"])
+                        rest.extend(page["items"])
+                    self.assertEqual(rest[0]["title"], "new")
+                    self.assertEqual([r["ref"] for r in rest], refs[size-1:])
+
                 saved = await call(first, "create", kind="source", text="Use port 8317.")
                 def host_prepare(session, prompt):
                     req = {"op":"prepare", "session":session, "prompt":prompt}

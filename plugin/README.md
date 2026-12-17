@@ -80,4 +80,4 @@ print(notes.read(page["ref"])["text"])
 {"op":"read","ref":"INDEX.md"}
 ```
 
-`WikiMemory` 仍为兼容导入名。旧版的 `engine=` 和 `--engine` 只在仓库的 `research/legacy` 中使用。新版单词和多词检索都默认返回精简结果，需要片段时请传 `format="details"`。INDEX 的 `text` 可以编辑，`preview` 给出最近添加的六个标题。完整目录用 `wiki_list()` 或 `request("list", format="details")` 取得。详见[工具、共享项目与媒体](../docs/usage.md)。
+`WikiMemory` 仍为兼容导入名。旧版的 `engine=` 和 `--engine` 只在仓库的 `research/legacy` 中使用。新版单词和多词检索都默认返回精简结果，需要片段时请传 `format="details"`。INDEX 的 `text` 可以编辑，`preview` 给出最近添加的六个标题。工具和 JSONL 的目录默认每页 25 项，传 `limit` 可稳定获得 `items` 和 `next_cursor`，用 `cursor` 续读。[分页示例](../docs/usage.md#浏览大目录)。Python 的 `list_files()` 自动遍历所有页并返回引用数组。详见[工具、共享项目与媒体](../docs/usage.md)。

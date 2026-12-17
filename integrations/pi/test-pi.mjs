@@ -91,6 +91,10 @@ try {
   const imageRead = await reader.rawTool("wiki_read", {ref:media.ref});
   assert.deepEqual(imageRead.content[1], {type:"image", mimeType:"image/png", data:png});
   const directory = JSON.parse(await reader.tool("wiki_list"));
+  const firstPage = JSON.parse(await reader.tool("wiki_list", {limit: 1}));
+  const rest = JSON.parse(await reader.tool("wiki_list", {cursor: firstPage.next_cursor}));
+  assert.equal(rest.next_cursor, null);
+  assert.deepEqual([...firstPage.items, ...rest.items], directory);
   assert.equal(directory.find(row => row.ref === media.ref).title, "preview.png");
   const hits = JSON.parse(await reader.tool("wiki_search", {queries:["beta", "alpha"]}));
   assert.deepEqual(hits.find(hit => hit.ref === page.ref).matched_queries, ["beta", "alpha"]);

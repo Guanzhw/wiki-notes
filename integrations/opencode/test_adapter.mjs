@@ -103,6 +103,10 @@ test("OpenCode installers and current project reads", async t => {
     if (version === 2) assert.equal(response[1].uri, "data:image/png;base64," + png);
     else assert.equal(JSON.parse(response).representation, "description");
     const listing = JSON.parse(await api.execute("wiki_list", {}));
+    const firstPage = JSON.parse(await api.execute("wiki_list", {limit: 1}));
+    const rest = JSON.parse(await api.execute("wiki_list", {cursor: firstPage.next_cursor}));
+    assert.equal(rest.next_cursor, null);
+    assert.deepEqual([...firstPage.items, ...rest.items], listing);
     assert.equal(listing.filter(row => row.kind === "index").length, 1);
     assert.equal(listing.find(row => row.ref === media.ref).title, "preview.png");
     const hits = JSON.parse(await api.execute("wiki_search", { queries: ["port", "url", "port"] }));
