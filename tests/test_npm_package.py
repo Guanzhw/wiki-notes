@@ -45,6 +45,11 @@ class NpmPackageTest(unittest.TestCase):
             self.assertTrue((project / ".codex/config.toml").exists())
             self.assertTrue((project / ".opencode/plugins/wiki-notes.js").exists())
             run(cli, "gardener", "--help")
+            report = json.loads(run(cli, "doctor", "--project", str(project)))
+            self.assertIsNone(report["runtime"]["checkout_commit"])
+            self.assertEqual(report["runtime"]["root"], str(package.resolve()))
+            self.assertEqual(report["project"]["state"], "empty")
+            self.assertFalse((work / "notes").exists())
             entry, = json.loads((package / "package.json").read_text())["pi"]["extensions"]
             run("node", "--input-type=module", "-e",
                 "const p=await import(process.argv[1]); if(typeof p.default!=='function')process.exit(1)",

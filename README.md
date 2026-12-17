@@ -36,6 +36,8 @@ git clone https://github.com/Guanzhw/wiki-notes.git "$HOME/wiki-notes"
 
 重新打开宿主。Codex 用户还需在 `/hooks` 中核对并信任 wiki-notes 的钩子，然后新开会话。安装器会引用上面的源码目录，移动源码后需要重新安装。已有用户可以直接更新原 checkout。
 
+不确定宿主用的是哪个库时，在目标项目中运行 `wiki-notes doctor`。Git 安装可用 `python3 -B "$HOME/wiki-notes/integrations/doctor.py"`。[查看项目绑定和共享配置](docs/usage.md#检查项目绑定)
+
 ## 验证跨会话记忆
 
 在一个测试项目里试一次交接：

@@ -12,8 +12,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from plugin.wiki_notes import route_request
 
 
+def setting_source(name):
+    key = "WIKI_NOTES_" + name
+    if key not in os.environ:
+        key = "WIKI_MEMORY_" + name
+    return key if os.environ.get(key) else None
+
+
 def setting(name):
-    return os.environ.get("WIKI_NOTES_" + name, os.environ.get("WIKI_MEMORY_" + name))
+    key = setting_source(name)
+    return os.environ[key] if key else None
 
 
 def store_path():
@@ -58,35 +66,35 @@ def bound_project(directory):
     return setting("PROJECT") or "repo-" + hashlib.sha256(project_key(directory).encode()).hexdigest()
 
 
-def shared_projects(directory, store=None):
-    def validate(links):
-        if not isinstance(links, dict):
-            raise ValueError("Expected a shared_projects object")
-        for name, entry in links.items():
-            if not name or not (isinstance(entry, str) or
-                                isinstance(entry, dict) and isinstance(entry.get("description"), str)
-                                and entry.get("mode", "link") in ("link", "index")):
-                raise ValueError("Expected a project description or {description, mode: link|index}")
-
-    links = {}
-    global_config = Path(store_path() if store is None else store) / "config.json"
-    if global_config.is_file():
-        global_links = json.loads(global_config.read_text(encoding="utf-8")).get("shared_projects", {})
-        validate(global_links)
-        links.update(global_links)
+def project_config(directory):
     directory = Path(directory).resolve()
     for root in (directory, *directory.parents):
-        config = root / ".wiki-notes.json"
-        if not config.exists():
-            config = root / ".wiki-memory.json"
-        if config.is_file():
-            project_links = json.loads(config.read_text(encoding="utf-8")).get("shared_projects", {})
-            validate(project_links)
-            links.update(project_links)
-            break
+        for name in (".wiki-notes.json", ".wiki-memory.json"):
+            if (root / name).is_file():
+                return root / name
         if (root / ".git").exists():
             break
+    return None
+
+
+def shared_entries(config):
+    if config is None or not config.is_file():
+        return {}
+    data = json.loads(config.read_text(encoding="utf-8"))
+    links = data.get("shared_projects", {}) if isinstance(data, dict) else None
+    if not isinstance(links, dict):
+        raise ValueError("Expected a shared_projects object")
+    for name, entry in links.items():
+        if not name or not (isinstance(entry, str) or
+                            isinstance(entry, dict) and isinstance(entry.get("description"), str)
+                            and entry.get("mode", "link") in ("link", "index")):
+            raise ValueError("Expected a project description or {description, mode: link|index}")
     return links
+
+
+def shared_projects(directory, store=None):
+    root = store_path() if store is None else Path(store)
+    return shared_entries(root / "config.json") | shared_entries(project_config(directory))
 
 
 def run_request(project_dir, request):
@@ -109,8 +117,9 @@ def run_request(project_dir, request):
                    "media_type": request.get("media_type") or mimetypes.guess_type(filename)[0] or mimetypes.guess_type(source.name)[0],
                    "base64": base64.b64encode(source.read_bytes()).decode()}}
     current = bound_project(project_dir)
-    peers = shared_projects(project_dir) if op == "prepare" else {}
-    return route_request(store_path(), current, request, peers=peers)
+    store = store_path()
+    peers = shared_projects(project_dir, store) if op == "prepare" else {}
+    return route_request(store, current, request, peers=peers)
 
 
 def main():

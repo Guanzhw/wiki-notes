@@ -73,15 +73,17 @@ def search_rank(hit):
     )
 
 
+def project_digest(project):
+    if re.fullmatch("repo-[0-9a-f]{64}", project):
+        return project[5:]
+    return hashlib.sha256(project.encode()).hexdigest()
+
+
 class Project:
     def __init__(self, store, project):
         self.project = project
         store = Path(store).resolve()
-        digest = (
-            project[5:]
-            if re.fullmatch("repo-[0-9a-f]{64}", project)
-            else hashlib.sha256(project.encode()).hexdigest()
-        )
+        digest = project_digest(project)
         self.root = native(store) / "notes" / digest
         self.db = self.root / "notes.sqlite3"
         if not self.db.is_file():

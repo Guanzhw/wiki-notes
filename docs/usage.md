@@ -103,6 +103,21 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 
 字符串和 `mode: "link"` 保留导航。设为 `index` 后，首次注入及压缩后刷新会附上 payments 的手写导航和预览，相对链接会补上来源项目。双方分别配置即可互相注入，仅展开直接配置的一层。默认写入仍归当前项目。
 
+### 检查项目绑定
+
+在实际工作目录运行 `wiki-notes doctor`，也可以用 `--project` 指定项目目录。命令只读取路径和配置，输出 JSON。不会打开笔记数据库、创建目录或触发迁移。它只在本地命令行提供，不会把磁盘路径注入 agent。
+
+Windows 上用 Git 安装的用户可以在工作项目目录运行以下命令，按实际安装位置替换脚本路径。
+
+```powershell
+py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
+```
+
+- `store.path` 与 `store.source` 显示存储目录及其来源。如果宿主单独设置了环境变量，诊断时也应使用相同设置。
+- `project.key` 与 `project.directory` 标识当前项目和磁盘位置。`state` 为 `empty` 表示没有找到项目数据库，`legacy_only` 表示只找到旧库，`current` 表示已有新版库。`legacy` 列出仍存在的旧库路径。
+- `shared_projects` 列出两级配置文件、各项目的模式和最终采用的配置来源。当前项目自身不进入 `effective`。
+- `runtime.root` 和 `version` 属于这次执行的诊断程序。`checkout_commit` 是磁盘上 Git checkout 的 HEAD，无法读取时为 `null`。`running_host: not_inspected` 表示命令没有连接其他进程，不能据此断定已打开的宿主加载了最新代码。
+
 ### 从 wiki-memory 升级
 
 重新运行本项目的宿主安装命令，再开新会话。安装器更新自己生成的旧 Codex 配置块和 OpenCode 入口。新设置使用 `WIKI_NOTES_STORE`、`WIKI_NOTES_PROJECT`、`WIKI_NOTES_PYTHON` 和 `.wiki-notes.json`，旧名继续作为回退。新安装默认使用 `wiki-notes` 数据目录；只有旧库存在时继续使用旧目录。两个库都存在时可用 `WIKI_NOTES_STORE` 显式选择。Python 推荐 `from plugin import WikiNotes`，原导入与脚本仍可用。
