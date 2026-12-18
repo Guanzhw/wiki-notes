@@ -43,7 +43,7 @@ python3 integrations/migrate.py
 ├── config.json                  # 可选的用户级 shared_projects
 ├── engines/r07/projects/<id>/   # 旧库，迁移后保留
 └── notes/<id>/
-    ├── notes.sqlite3            # 引用、标题、版本和会话读取状态
+    ├── notes.sqlite3            # 引用、标题、版本、会话读取状态和可重建的 PDF 文本缓存
     ├── pages/                   # 页面和文本原件
     └── attachments/             # 二进制和 PDF 附件
 ```

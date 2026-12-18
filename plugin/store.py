@@ -12,6 +12,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 from .documents import decode_text, document_kind, read_pdf
+from .document_search import find_body, pdf_body, prepare_pdfs
 from .migration import (
     INDEX,
     ORIGINALS,
@@ -327,6 +328,12 @@ class Project:
 
     def search(self, req, queries):
         terms = {query: query.casefold() for query in queries}
+        attachments = req.get("attachments", "include")
+        if attachments not in ("include", "metadata", "refresh"):
+            raise ValueError("Expected include, metadata or refresh for attachments")
+        scan = bool(terms) and attachments != "metadata" and req.get("kind") in (None, "source")
+        stamps = prepare_pdfs(self, req.get("media_type"), attachments == "refresh") if scan else {}
+        warnings = []
         hits = []
         with self.transaction() as db:
             for row in db.execute("SELECT * FROM objects ORDER BY rowid"):
@@ -349,12 +356,31 @@ class Project:
                                 snippet = field
                     if len(matched) == len(terms):
                         break
+                evidence = {}
+                if scan and row["media_type"]:
+                    doc = document_kind(row["media_type"], row["filename"])
+                    issues = []
+                    if doc == "pdf":
+                        body, issues = pdf_body(db, row["file"], stamps)
+                    elif doc == "text":
+                        try:
+                            body = decode_text(self.body(row), row["media_type"])
+                        except (ValueError, OSError):
+                            body, issues = "", ["Cannot read or decode the text attachment."]
+                    if doc:
+                        ref = self.ref(row["id"])
+                        extra, evidence = find_body(body, terms, doc == "pdf", ref)
+                        matched.update(extra)
+                        if issues:
+                            warnings.append({"ref": ref, "title": row["title"], "warnings": issues})
+                            evidence["warnings"] = issues
                 if matched or not terms:
                     hits.append(
                         {
                             **self.info(row),
                             "snippet": snippet,
                             "matched_queries": [q for q in terms if q in matched],
+                            **evidence,
                         }
                     )
         if terms:
@@ -368,10 +394,13 @@ class Project:
         if output == "refs":
             return [hit["ref"] for hit in hits]
         if output == "compact":
-            return [{k: hit[k] for k in ("ref", "title", "matched_queries")} for hit in hits]
+            keys = ("ref", "title", "matched_queries", "match_ref", "warnings")
+            return [{k: hit[k] for k in keys if k in hit} for hit in hits]
         if output == "details":
             return hits
-        raise ValueError("Expected compact, details or refs for search format")
+        if output == "report":
+            return {"items": hits, "warnings": warnings}
+        raise ValueError("Expected compact, details, refs or report for search format")
 
     def context(self, db, session):
         index = self.get(db, INDEX)

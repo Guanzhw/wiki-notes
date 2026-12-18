@@ -1,6 +1,7 @@
 """Exercise the installer and real Codex app-server with a loopback reply fixture."""
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
@@ -298,6 +299,16 @@ class CodexIntegration(unittest.TestCase):
                     img, = [b for b in blocks if b['type'] == 'input_image']
                     self.assertTrue(img['image_url'].startswith('data:image/png;base64,iVBOR'))
                     self.assertNotIn('iVBOR', texts)
+                if find_spec("pymupdf"):
+                    shutil.copy(HERE.parent / "fixtures" / "missing-tounicode.pdf", project / "依据.pdf")
+                    saved = app.tool(writer, "wiki_create", project="payments", attachment_path="依据.pdf")
+                    (project / "依据.pdf").unlink()
+                    hit, = json.loads(provider_tool_turn(app, http, reader, "wiki_search",
+                                                         {"project": "payments", "query": "幂等键"}))
+                    self.assertEqual(hit["match_ref"], saved["ref"] + "#page=1")
+                    blocks = provider_tool_turn(app, http, reader, "wiki_read", {"ref": hit["match_ref"]}, raw=True)
+                    self.assertTrue(any("退款重试必须复用同一个幂等键" in b.get("text", "") for b in blocks))
+                    self.assertTrue(any(b["type"] == "input_image" for b in blocks))
             # Probe the exact outgoing Responses representation for non-image media.
             for mime, filename in [('audio/wav','tone.wav'), ('video/mp4','red.mp4')]:
                 import base64

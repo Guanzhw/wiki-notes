@@ -54,14 +54,15 @@
     }
   },
   "search": {
-    "description": "Find any literal query or queries, ranked by coverage and title, once per ref. Optional limit and format: compact (default), details (snippets), refs.",
+    "description": "Find literal terms in notes, text attachments and extracted PDF text, once per ref. Read match_ref for the first matching page or line. For missing results use format=report to check extraction warnings.",
     "required": [],
     "properties": {
       "query": {"type": "string", "description": "Text to find."},
       "kind": {"type": "string", "description": "index, page or source"},
       "media_type": {"type": "string", "description": "MIME pattern"},
       "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
-      "format": {"type": "string", "description": "compact, details or refs"},
+      "format": {"type": "string", "description": "compact, details (snippet and matching PDF pages), refs or report (items and warnings, even for nonmatches)"},
+      "attachments": {"type": "string", "description": "include (default), metadata (skip attachment bodies), or refresh (re-extract PDFs)"},
       "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
       "queries": {"type": "array", "items": {"type": "string"}},
       "limit": {"type": "integer", "minimum": 1, "description": "Optional number of top matches. Omit for all."}

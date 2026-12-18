@@ -18,7 +18,7 @@
 
 - `wiki_list()` 默认按创建顺序列出最多 25 项，首页第一项为 INDEX。默认的 `details` 提供标题、说明、类型和引用，`format="refs"` 只列引用。大型库优先用 INDEX 和 `wiki_search` 定位内容。
 - `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，浏览完整目录请用 `wiki_list` 翻页。
-- `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。
+- `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。命中附件正文时，用 `wiki_read(ref=hit.match_ref)` 直达首个匹配页或行。原件引用仍为 `hit.ref`。
 - `wiki_search(queries=["BF16", "loss spike"], limit=5, format="details")` 只看前五条，附带元数据和首个匹配片段。批量检索先按命中的不同词数降序排列。覆盖词数相同时，优先看标题或文件名是否精确匹配，再看标题或文件名、说明各命中多少词。重复关键词、大小写变体和正文中重复出现的词都不会提高排名。
 - `wiki_search(queries=["Peri-LN"], format="refs")` 只返回引用数组，可直接交给 `wiki_read(refs=...)`。不传 `limit` 就不截断。单词检索 `wiki_search(query="Peri-LN")` 和多词检索使用相同的排序、去重和输出格式。默认 `compact`，需要片段和元数据可用 `details`。
 - `wiki_read(refs=[ref1, ref2, ref3])` 按给定顺序返回各篇内容。失效引用在对应位置返回 `error`，其他有效条目仍可读取。可以混用不同项目的完整引用。
@@ -50,7 +50,7 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 1. `wiki_create(title="退款约定", text="重试复用幂等键。")` 返回稳定的 `ref`。
 2. `wiki_edit(ref=ref, before="复用幂等键", after="复用首次请求的幂等键")` 修改唯一匹配的文字。传 `field="title"` 可改名，已有链接仍有效。并发修改碰到同一处时，工具返回当前内容，供 agent 重读并决定如何合并。
 3. 需要组织主题时，读取 `INDEX.md`，再用 `wiki_edit(ref="INDEX.md", before=..., after=...)` 修改 `text` 中的唯一片段。初次写入空导航时使用 `before=""`。目录跟随页面的增删、改名和说明变更，清空导航后仍可使用。读过的本项目对象有新版本或被删除时，宿主会给出提示。
-4. `wiki_create(attachment_path="docs/退款时序.png", description="客户端与网关的重试顺序")` 将原始文件存入本地库。另一个会话可用 `wiki_search(media_type="image/*", query="网关")` 找到引用，然后用 `wiki_read(ref=ref)` 取回。检索匹配页面和文本来源的正文，以及附件的标题、文件名和说明。附件内容在读取时解析，不加入全文检索。
+4. `wiki_create(attachment_path="docs/退款时序.png", description="客户端与网关的重试顺序")` 将原始文件存入本地库。另一个会话可用 `wiki_search(media_type="image/*", query="网关")` 找到引用，然后用 `wiki_read(ref=ref)` 取回。图片、音视频按标题、文件名和说明搜索。文本附件和 PDF 还可搜索正文。
 5. `wiki_read(ref=ref+"#xywh=0,0,100,80")` 返回原图与区域坐标。音视频可用 `#t=1,3` 标注时间范围。插件不执行裁剪或转录。
 
 通用 MCP 可传图片、音频及二进制资源。Codex CLI 和 Pi 支持图片，音视频返回说明。OpenCode 2 交付文件块，实测 OpenAI-compatible 路径对 WAV 与 MP4 只送达文本。OpenCode 1 只交付文字。模型能否理解图片取决于宿主和模型。
@@ -72,9 +72,20 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 
 只有 `pdftotext` 时可以提取文字，只有 `pdftoppm` 时可指定页码看图。部分成功会说明缺少的工具。扫描件可按页看图，插件不做 OCR。文本附件默认按 UTF-8 解码，也识别 UTF-16/32 的 BOM 和媒体类型声明的字符集。需要原始字节时，Python 的 `WikiNotes.read(ref)` 和未指定 `delivery` 的 JSONL 读取仍返回原件。
 
-**PDF 有文字返回也可能漏字。** 若提取器报告字体或 CMap 异常，`wiki_read` 会在 `warnings` 提示。机器上已有 `pdffonts` 时，插件还会检查所读范围的字体映射。缺少显式 ToUnicode 表的标准字体仍可能正常提取。没有警告也不能保证文字完整。
+### 中文 PDF 缺字与乱码
 
-遇到乱码或只剩英文页眉时，可以用 `wiki_read(refs=[pdf_ref+"#page=1", pdf_ref+"#page=2"])` 对照原图。把核对过的结论写在主题页，链接到原件页码，方便后续检索和复查。PDF 文字不会自动变成可搜索的全文来源。
+在运行插件的 Python 环境中安装可选的 PyMuPDF，可启用本地文字恢复。Codex 使用配置中 `[mcp_servers.wiki_notes]` 的 `command` 指定的解释器。若用 `py -3` 安装了插件且仍使用同一个 Python，运行 `py -3 -m pip install PyMuPDF` 后重启宿主。开发测试使用 PyMuPDF 1.26.6。
+
+提取器报告字体映射异常时，插件会尝试用内置 CMap 补回漏掉的中文。若缺少 ToUnicode 映射且文档内嵌了字体，插件会尝试从字形编号还原字符。结果保留 `warnings`，方便核对。已有 `pdffonts` 时，插件还会检查所读范围的字体映射。缺少显式 ToUnicode 表的标准字体仍可能正常提取。
+
+纯扫描件、缺少字形对应关系或映射冲突的文档仍可能漏字。可用 `wiki_read(refs=[pdf_ref+"#page=1", pdf_ref+"#page=2"])` 对照原图。把核对过的结论写在主题页，链接到原件页码。搜索与阅读共用恢复逻辑，原 PDF 不变。
+
+### 从附件正文定位原页
+
+- `wiki_search(query="幂等键", project="payments", format="details")` 返回首个命中片段。PDF 的 `pages` 列出所有命中的物理页码，包括前面有空白页的情况。第 3 页的引用形如 `wiki://payments/objects/…#page=3`。
+- `wiki_search(query="幂等键", format="report")` 用 `items` 返回详细结果，用 `warnings` 列出有提取异常或恢复提示的附件，包括未命中的附件。结果为空时先检查这些提示。
+- 初次搜索会提取当前项目中符合过滤条件的 PDF。大库如只想查笔记正文与附件元数据，可传 `attachments="metadata"`。不带关键词的目录查询不会提取 PDF。
+- 后续查询复用本项目的 SQLite 文本缓存。删除附件也会删除其缓存。更新字体映射或想重试失败的文件时，使用 `wiki_search(query="幂等键", attachments="refresh", format="report")` 重新提取匹配过滤条件的 PDF。不会创建额外来源或触发笔记更新通知。
 
 ### 一次修改同一页的多处文字
 

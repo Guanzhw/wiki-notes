@@ -7,6 +7,8 @@ import re
 import shutil
 import subprocess
 
+from .pdf_unicode import recover
+
 
 TEXT_EXTENSIONS = set("""
     .txt .md .markdown .rst .csv .tsv .json .jsonl .ndjson .yaml .yml .toml .xml .ini .sql
@@ -43,7 +45,7 @@ def decode_text(data, mime):
         raise ValueError(f"Cannot decode attachment as {encoding}") from exc
 
 
-def mapping_problem(path, pages, extraction):
+def mapping_problem(path, page, extraction):
     # Xpdf can drop all Chinese text yet return exit code 0 and a valid Latin header.
     errors = extraction.stderr.lower()
     if any(word in errors for word in (
@@ -54,10 +56,8 @@ def mapping_problem(path, pages, extraction):
     if not extraction.stdout.strip() or not shutil.which("pdffonts"):
         return None
     try:
-        fonts = subprocess.run(["pdffonts", *pages, path.name], cwd=path.parent, capture_output=True)
-    except OSError:
-        return None
-    if fonts.returncode:
+        fonts = pdf_command("pdffonts", page, path.name, cwd=path.parent)
+    except ValueError:
         return None
     # Poppler reports encoding, emb, sub, uni. Xpdf instead marks problematic fonts with X.
     if any(
@@ -69,36 +69,56 @@ def mapping_problem(path, pages, extraction):
     return None
 
 
-def read_pdf(path, page, images):
+def pdf_command(tool, page, *args, **options):
     pages = ["-f", str(page), "-l", str(page)] if page else []
-    warnings = []
+    try:
+        proc = subprocess.run([tool, *pages, *args], capture_output=True, **options)
+    except OSError as exc:
+        raise ValueError(f"Cannot start {tool}. Install Poppler and put {tool} on PATH.") from exc
+    if proc.returncode:
+        message = proc.stderr.decode(errors="replace").strip().splitlines()
+        raise ValueError(f"{tool}: " + (message[-1] if message else f"exit {proc.returncode}"))
+    return proc
 
-    def run(tool, *args, **options):
-        try:
-            proc = subprocess.run([tool, *pages, *args], capture_output=True, **options)
-        except OSError:
-            warnings.append(f"Cannot start {tool}. Install Poppler and put {tool} on PATH.")
-            return b""
-        if proc.returncode:
-            message = proc.stderr.decode(errors="replace").strip().splitlines()
-            warnings.append(f"{tool}: " + (message[-1] if message else f"exit {proc.returncode}"))
-            return b""
-        if tool == "pdftotext":
-            problem = mapping_problem(path, pages, proc)
-            if problem:
-                warnings.append(f"{problem} Text may be missing or wrong. Verify the page image with #page=N.")
-        return proc.stdout
 
+def extract_pdf(path, page=None):
     # Xpdf 4.00 needs a filename. Pass the stored ASCII basename even on Unicode paths.
-    raw = run("pdftotext", "-layout", "-enc", "UTF-8", path.name, "-", cwd=path.parent)
-    text = raw.decode().rstrip("\f\r\n")
+    proc = pdf_command("pdftotext", page, "-layout", "-enc", "UTF-8", path.name, "-", cwd=path.parent)
+    problem = mapping_problem(path, page, proc)
+    return proc.stdout.decode(errors="replace").removesuffix("\f").rstrip("\r\n"), problem
+
+
+def read_pdf(path, page, images, *, extracted=None):
+    warnings = []
+    try:
+        text, problem = extracted if extracted is not None else extract_pdf(path, page)
+    except ValueError as exc:
+        text, problem = "", None
+        warnings.append(str(exc))
+    if not problem and re.search(r"[\x00-\x08\x0b\x0e-\x1f\ufffd]", text):
+        problem = "Unexpected control or replacement characters in PDF text."
+    method = None
+    if not warnings and (problem or not text.strip() or not shutil.which("pdffonts")):
+        try:
+            text, method = recover(path, page, text)
+        except ImportError:
+            if problem:
+                warnings.append("Install PyMuPDF in the host Python to try local character recovery.")
+        except (OSError, RuntimeError, ValueError):
+            warnings.append("Alternate PDF decoding failed. Verify the page image with #page=N.")
+    if problem or method:
+        note = f"Recovered text via {method}." if method else "Text may be missing or wrong."
+        warnings.append(f"{problem or 'PDF character mapping issue.'} {note} Verify the page image with #page=N.")
     result = {"representation": "document", "text": text}
     if page and images:
         # Keep the renderer's working directory (and its font cache) outside the store.
-        with path.open("rb") as pdf:
-            png = run("pdftoppm", "-singlefile", "-png", "-scale-to", "1800", "-", stdin=pdf)
-        if png:
-            result["page_png"] = base64.b64encode(png).decode()
+        try:
+            with path.open("rb") as pdf:
+                png = pdf_command("pdftoppm", page, "-singlefile", "-png", "-scale-to", "1800", "-", stdin=pdf)
+            if png.stdout:
+                result["page_png"] = base64.b64encode(png.stdout).decode()
+        except ValueError as exc:
+            warnings.append(str(exc))
     if not text.strip() and "page_png" not in result:
         if not warnings:
             warnings.append("No extractable PDF text. Use #page=N in an image-capable host.")

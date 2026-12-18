@@ -75,6 +75,9 @@ class CrossHostHandoff(unittest.TestCase):
         csv_ref = create(csv)
         csv.unlink()
         for host in ("pi", "opencode"):
+            result = self.extension(self.project, host, action="search", args={"query": "PROBE-PAGE-14"})
+            hit, = json.loads(result[0]["text"] if host == "pi" else result)
+            self.assertEqual(hit["match_ref"], pdf_ref+"#page=14")
             def read(**args):
                 return self.extension(self.project, host, action="read", args=args)
             def check_page(meta, image):
@@ -89,7 +92,7 @@ class CrossHostHandoff(unittest.TestCase):
                 else:
                     self.assertEqual(image["type"], "file")
                     self.assertTrue(image["uri"].startswith("data:image/png;base64,iVBOR"))
-            check_page(*read(ref=pdf_ref+"#page=14"))
+            check_page(*read(ref=hit["match_ref"]))
             meta, img, text = read(refs=[pdf_ref+"#page=14", csv_ref+"#L2"])
             check_page(meta, img)
             self.assertEqual(json.loads(text["text"])["text"], "second,2")

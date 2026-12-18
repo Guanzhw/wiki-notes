@@ -75,6 +75,8 @@ class NpmPackageTest(unittest.TestCase):
             (project / "data.csv").write_text("key,value\nport,7314", encoding="utf-8")
             csv = request(op="create", attachment_path="data.csv")
             self.assertEqual(request(op="read", ref=csv["ref"]+"#L2", delivery="images"), "port,7314")
+            hit, = request(op="search", query="port,7314")
+            self.assertEqual(hit["match_ref"], csv["ref"]+"#L2")
 
 
 if __name__ == "__main__":

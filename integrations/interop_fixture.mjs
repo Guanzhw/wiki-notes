@@ -23,8 +23,8 @@ async function openCode() {
     const tool = tools.get("wiki_create");
     return JSON.parse((await tool.execute({ kind: "source", text: input.source }, { sessionID })).content);
   }
-  if (input.action === "read") {
-    return (await tools.get("wiki_read").execute(input.args, { sessionID })).content;
+  if (["read", "search"].includes(input.action)) {
+    return (await tools.get("wiki_" + input.action).execute(input.args, { sessionID })).content;
   }
   const context = {
     sessionID, system: [],
@@ -43,8 +43,8 @@ async function pi() {
     registerTool: spec => tools.set(spec.name, spec),
   });
   const ctx = { cwd, sessionManager: { getSessionId: () => "transfer" } };
-  if (input.action === "read") {
-    return (await tools.get("wiki_read").execute("read", input.args, undefined, undefined, ctx)).content;
+  if (["read", "search"].includes(input.action)) {
+    return (await tools.get("wiki_" + input.action).execute(input.action, input.args, undefined, undefined, ctx)).content;
   }
   const prompt = input.prompt ?? "核对工作台告警阈值，记录复核结果。";
   await hooks.get("before_agent_start")?.({ prompt }, ctx);
