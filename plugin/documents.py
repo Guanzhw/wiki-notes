@@ -3,6 +3,8 @@ import base64
 import codecs
 from email.message import Message
 from pathlib import Path
+import re
+import shutil
 import subprocess
 
 
@@ -41,6 +43,32 @@ def decode_text(data, mime):
         raise ValueError(f"Cannot decode attachment as {encoding}") from exc
 
 
+def mapping_problem(path, pages, extraction):
+    # Xpdf can drop all Chinese text yet return exit code 0 and a valid Latin header.
+    errors = extraction.stderr.lower()
+    if any(word in errors for word in (
+        b"cmap", b"tounicode", b"unknown character collection", b"failed to parse font", b"no font in show"
+    )):
+        return "pdftotext reported a font or CMap error."
+    # Optional check for silent corruption. Standard fonts can work without ToUnicode.
+    if not extraction.stdout.strip() or not shutil.which("pdffonts"):
+        return None
+    try:
+        fonts = subprocess.run(["pdffonts", *pages, path.name], cwd=path.parent, capture_output=True)
+    except OSError:
+        return None
+    if fonts.returncode:
+        return None
+    # Poppler reports encoding, emb, sub, uni. Xpdf instead marks problematic fonts with X.
+    if any(
+        re.search(rb"\bCID .+\sIdentity-[HV]\s+(?:yes|no)\s+(?:yes|no)\s+no\s", line)
+        or re.search(rb"\bno\s+X\s+(?:\d+\s+\d+|\[none\])\s*$", line)
+        for line in fonts.stdout.splitlines()
+    ):
+        return "pdffonts flagged a possible Unicode mapping problem."
+    return None
+
+
 def read_pdf(path, page, images):
     pages = ["-f", str(page), "-l", str(page)] if page else []
     warnings = []
@@ -55,6 +83,10 @@ def read_pdf(path, page, images):
             message = proc.stderr.decode(errors="replace").strip().splitlines()
             warnings.append(f"{tool}: " + (message[-1] if message else f"exit {proc.returncode}"))
             return b""
+        if tool == "pdftotext":
+            problem = mapping_problem(path, pages, proc)
+            if problem:
+                warnings.append(f"{problem} Text may be missing or wrong. Verify the page image with #page=N.")
         return proc.stdout
 
     # Xpdf 4.00 needs a filename. Pass the stored ASCII basename even on Unicode paths.

@@ -72,6 +72,10 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 
 只有 `pdftotext` 时可以提取文字，只有 `pdftoppm` 时可指定页码看图。部分成功会说明缺少的工具。扫描件可按页看图，插件不做 OCR。文本附件默认按 UTF-8 解码，也识别 UTF-16/32 的 BOM 和媒体类型声明的字符集。需要原始字节时，Python 的 `WikiNotes.read(ref)` 和未指定 `delivery` 的 JSONL 读取仍返回原件。
 
+**PDF 有文字返回也可能漏字。** 若提取器报告字体或 CMap 异常，`wiki_read` 会在 `warnings` 提示。机器上已有 `pdffonts` 时，插件还会检查所读范围的字体映射。缺少显式 ToUnicode 表的标准字体仍可能正常提取。没有警告也不能保证文字完整。
+
+遇到乱码或只剩英文页眉时，可以用 `wiki_read(refs=[pdf_ref+"#page=1", pdf_ref+"#page=2"])` 对照原图。把核对过的结论写在主题页，链接到原件页码，方便后续检索和复查。PDF 文字不会自动变成可搜索的全文来源。
+
 ### 一次修改同一页的多处文字
 
 `wiki_edit` 的 `edits` 参数可以把相关修改一次提交。下面的调用同时更新正文和示例：

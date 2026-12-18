@@ -77,7 +77,7 @@ class DocumentProperties(unittest.TestCase):
                 ref = self.create("已归档 论文.pdf", PDF.read_bytes())
                 original, = (self.root / f"文档 {page}").glob("notes/*/attachments/*.bin")
                 suffix = f"#page={page}" if page else ""
-                with patch("plugin.documents.subprocess.run") as run:
+                with patch("plugin.documents.shutil.which", return_value=None), patch("plugin.documents.subprocess.run") as run:
                     run.return_value = subprocess.CompletedProcess([], 0, b"paper text", b"")
                     row = run_request(self.root, dict(op="read", ref=ref+suffix, delivery="text"))
                 self.assertEqual(row["text"], "paper text")
@@ -89,6 +89,40 @@ class DocumentProperties(unittest.TestCase):
                 self.assertEqual(cmd[-1], "-")
                 self.assertNotIn("input", kwargs)
                 self.assertTrue((Path(kwargs["cwd"]) / cmd[-2]).samefile(original))
+
+    def test_mapping_warnings_preserve_partial_text_and_the_cited_image(self):
+        ref = self.create("中文.pdf", PDF.read_bytes())
+        for errors, fonts, warn in (
+            (b"Syntax Error: Unknown character collection 'Adobe-GB1'", b"", True),
+            (b"Syntax Error: Unknown CMap 'UniGB-UTF16-H'", b"", True),
+            (b"", b"Noto Sans CID Type 0C (OT) Identity-H yes no no 7 0", True),
+            (b"", b"Noto Sans CID TrueType Identity-V yes yes no 7 0", True),
+            (b"", b"Noto Sans CID Type 0C (OT) yes no no X 7 0", True),
+            (b"", b"Noto Sans CID TrueType Identity-H yes no yes 7 0", False),
+            (b"", b"Heiti CID Type 0 UniGB-UTF16-H no no no 7 0", False),
+            (b"Fontconfig error: No writable cache directories", b"Helvetica Type 1 WinAnsi no no no 5 0", False),
+            (b"", None, False),
+        ):
+            for page in (None, 3):
+                def run(cmd, **kwargs):
+                    flags = ["-f", "3", "-l", "3"] if page else []
+                    self.assertEqual(cmd[1:1+len(flags)], flags)
+                    if cmd[0] == "pdffonts" and fonts is None:
+                        raise FileNotFoundError
+                    output = {"pdftotext": b"Header 42", "pdffonts": fonts, "pdftoppm": b"page"}[cmd[0]]
+                    return subprocess.CompletedProcess(cmd, 0, output, errors if cmd[0] == "pdftotext" else b"")
+
+                with self.subTest(page=page, errors=errors, fonts=fonts), patch(
+                    "plugin.documents.shutil.which", return_value="pdffonts"
+                ), patch("plugin.documents.subprocess.run", side_effect=run):
+                    reply = self.read(ref=ref+("#page=3" if page else ""))
+                    meta, text, *images = reply["content"]
+                    self.assertFalse(reply["isError"])
+                    self.assertEqual(text["text"], "Header 42")
+                    self.assertEqual("warnings" in json.loads(meta["text"]), warn)
+                    if warn:
+                        self.assertIn("#page=N", meta["text"])
+                    self.assertEqual([base64.b64decode(i["data"]) for i in images], [b"page"] if page else [])
 
     @unittest.skipUnless(POPPLER, "Poppler is required to read real PDF pages")
     def test_physical_pages_are_isolated_and_preserve_originals(self):
