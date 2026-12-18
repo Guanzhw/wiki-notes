@@ -1,4 +1,4 @@
-"""Read the current attachment in memory. Poppler is only needed for PDFs."""
+"""Read stored attachments on demand. Only PDFs need external tools."""
 import base64
 import codecs
 from email.message import Message
@@ -41,14 +41,13 @@ def decode_text(data, mime):
         raise ValueError(f"Cannot decode attachment as {encoding}") from exc
 
 
-def read_pdf(data, page, images):
-    # Both commands accept stdin. No working copy or second source in the store.
+def read_pdf(path, page, images):
     pages = ["-f", str(page), "-l", str(page)] if page else []
     warnings = []
 
-    def run(tool, *args):
+    def run(tool, *args, **options):
         try:
-            proc = subprocess.run([tool, *pages, *args], input=data, capture_output=True)
+            proc = subprocess.run([tool, *pages, *args], capture_output=True, **options)
         except OSError:
             warnings.append(f"Cannot start {tool}. Install Poppler and put {tool} on PATH.")
             return b""
@@ -58,10 +57,14 @@ def read_pdf(data, page, images):
             return b""
         return proc.stdout
 
-    text = run("pdftotext", "-layout", "-enc", "UTF-8", "-", "-").decode().rstrip("\f\r\n")
+    # Xpdf 4.00 needs a filename. Pass the stored ASCII basename even on Unicode paths.
+    raw = run("pdftotext", "-layout", "-enc", "UTF-8", path.name, "-", cwd=path.parent)
+    text = raw.decode().rstrip("\f\r\n")
     result = {"representation": "document", "text": text}
     if page and images:
-        png = run("pdftoppm", "-singlefile", "-png", "-scale-to", "1800", "-")
+        # Keep the renderer's working directory (and its font cache) outside the store.
+        with path.open("rb") as pdf:
+            png = run("pdftoppm", "-singlefile", "-png", "-scale-to", "1800", "-", stdin=pdf)
         if png:
             result["page_png"] = base64.b64encode(png).decode()
     if not text.strip() and "page_png" not in result:

@@ -70,6 +70,26 @@ class DocumentProperties(unittest.TestCase):
         self.assertEqual(rows[3]["text"], "first\nsecond")
         self.assertEqual([r["ref"] for r in reply["_meta"]["wiki-notes"]], [good, good])
 
+    def test_path_only_pdftotext_reads_the_stored_original_once(self):
+        # Xpdf 4.00 accepts '-' for stdout but rejects it as the PDF input.
+        for page in (None, 1, 14):
+            with self.subTest(page=page), patch.dict(os.environ, WIKI_NOTES_STORE=str(self.root / f"文档 {page}")):
+                ref = self.create("已归档 论文.pdf", PDF.read_bytes())
+                original, = (self.root / f"文档 {page}").glob("notes/*/attachments/*.bin")
+                suffix = f"#page={page}" if page else ""
+                with patch("plugin.documents.subprocess.run") as run:
+                    run.return_value = subprocess.CompletedProcess([], 0, b"paper text", b"")
+                    row = run_request(self.root, dict(op="read", ref=ref+suffix, delivery="text"))
+                self.assertEqual(row["text"], "paper text")
+                run.assert_called_once()
+                args, kwargs = run.call_args
+                cmd, = args
+                pages = ["-f", str(page), "-l", str(page)] if page else []
+                self.assertEqual(cmd[:-2], ["pdftotext", *pages, "-layout", "-enc", "UTF-8"])
+                self.assertEqual(cmd[-1], "-")
+                self.assertNotIn("input", kwargs)
+                self.assertTrue((Path(kwargs["cwd"]) / cmd[-2]).samefile(original))
+
     @unittest.skipUnless(POPPLER, "Poppler is required to read real PDF pages")
     def test_physical_pages_are_isolated_and_preserve_originals(self):
         data = PDF.read_bytes()

@@ -194,7 +194,7 @@ class Project:
         doc = document_kind(mime, row["filename"]) if mime and delivery in ("images", "text", "host-files", "mcp") else None
         result["part"] = part
         if doc == "pdf":
-            result.update(read_pdf(self.body(row), (part or {}).get("page"), delivery != "text"))
+            result.update(read_pdf(self.root / row["file"], (part or {}).get("page"), delivery != "text"))
         elif not mime or doc == "text":
             data = self.body(row)
             text = decode_text(data, mime) if mime else data.decode()

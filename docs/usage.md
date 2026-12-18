@@ -66,7 +66,9 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 | `wiki_read(ref=csv_ref+"#L2-L4")` | 读取第 2 到 4 行。TXT、Markdown、JSON、常见代码文件等也可以按行读取 |
 | `wiki_read(refs=[pdf_ref+"#page=14", csv_ref+"#L2"])` | 按引用顺序交付各项结果。无效页码只影响该项 |
 
-**只有 PDF 需要本机 Poppler。** 在运行插件的机器上确认 `pdftotext -v` 和 `pdftoppm -v` 都能执行。Windows 可在 PowerShell 用 `Get-Command pdftotext,pdftoppm` 检查。将程序所在目录加入宿主的 PATH 后，重启宿主。macOS 可用 `brew install poppler`，Debian 或 Ubuntu 可用 `apt install poppler-utils`。
+**只有 PDF 需要外部工具。** 提取文字可以用 Xpdf 或 Poppler 的 `pdftotext`，页面图片使用 Poppler 的 `pdftoppm`。两者可以来自不同安装目录。插件直接读取已归档的文件，兼容只接受文件名输入的 Xpdf 4.00。
+
+在运行插件的机器上用 `pdftotext -v` 和 `pdftoppm -v` 检查版本。Windows 可在 PowerShell 用 `Get-Command pdftotext,pdftoppm` 查看路径。缺少工具时可安装 Poppler，确保宿主的 PATH 包含程序所在目录后重启宿主。macOS 可用 `brew install poppler`，Debian 或 Ubuntu 可用 `apt install poppler-utils`。
 
 只有 `pdftotext` 时可以提取文字，只有 `pdftoppm` 时可指定页码看图。部分成功会说明缺少的工具。扫描件可按页看图，插件不做 OCR。文本附件默认按 UTF-8 解码，也识别 UTF-16/32 的 BOM 和媒体类型声明的字符集。需要原始字节时，Python 的 `WikiNotes.read(ref)` 和未指定 `delivery` 的 JSONL 读取仍返回原件。
 
