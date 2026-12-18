@@ -173,7 +173,11 @@ def read(store, current, req):
                     plain = (
                         key == CATALOG
                         or (key == INDEX and fragment)
-                        or (row.get("kind") == "source" and "text" in row and not req.get("structured"))
+                        or (
+                            row.get("kind") == "source"
+                            and row.get("representation") == "text"
+                            and not req.get("structured")
+                        )
                     )
                     result[i] = row["text"] if not batch and plain else row
                 except (ValueError, FileNotFoundError) as exc:

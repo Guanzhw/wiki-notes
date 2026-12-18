@@ -72,6 +72,9 @@ class NpmPackageTest(unittest.TestCase):
             self.assertEqual(request(op="search", queries=["Tarball", "7314"], format="refs", limit=1),
                              [page["ref"]])
             self.assertIn("wiki_edit", request(op="read", ref="wiki-notes://guides/gardener"))
+            (project / "data.csv").write_text("key,value\nport,7314", encoding="utf-8")
+            csv = request(op="create", attachment_path="data.csv")
+            self.assertEqual(request(op="read", ref=csv["ref"]+"#L2", delivery="images"), "port,7314")
 
 
 if __name__ == "__main__":

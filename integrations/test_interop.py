@@ -64,6 +64,36 @@ class CrossHostHandoff(unittest.TestCase):
         self.assertFalse(reply[1]["result"]["isError"], reply[1])
         return reply[1]["result"]["content"][0]["text"]
 
+    @unittest.skipUnless(shutil.which("pdftotext") and shutil.which("pdftoppm"), "Poppler required")
+    def test_pdf_page_and_text_attachment_reach_both_adapters_in_order(self):
+        csv = self.project / "data.csv"
+        csv.write_text("header\nsecond,2", encoding="utf-8")
+        def create(path):
+            return json.loads(self.mcp(self.project, "wiki_create", attachment_path=str(path)))["ref"]
+
+        pdf_ref = create(HERE / "fixtures" / "pages.pdf")
+        csv_ref = create(csv)
+        csv.unlink()
+        for host in ("pi", "opencode"):
+            def read(**args):
+                return self.extension(self.project, host, action="read", args=args)
+            def check_page(meta, image):
+                doc = json.loads(meta["text"])
+                self.assertEqual(doc["text"], "WIKI-PROBE-PAGE-14")
+                self.assertEqual(doc["part"], {"page": 14})
+                self.assertNotIn("page_png", doc)
+                if host == "pi":
+                    self.assertEqual(image["type"], "image")
+                    self.assertEqual(image["mimeType"], "image/png")
+                    self.assertTrue(image["data"].startswith("iVBOR"))
+                else:
+                    self.assertEqual(image["type"], "file")
+                    self.assertTrue(image["uri"].startswith("data:image/png;base64,iVBOR"))
+            check_page(*read(ref=pdf_ref+"#page=14"))
+            meta, img, text = read(refs=[pdf_ref+"#page=14", csv_ref+"#L2"])
+            check_page(meta, img)
+            self.assertEqual(json.loads(text["text"])["text"], "second,2")
+
     def test_opencode_to_codex_to_pi_and_back(self):
         self.extension(self.subdir, "opencode", action="ingest", source=FIRST)
         context = self.codex_hook(self.project, "startup")

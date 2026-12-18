@@ -21,6 +21,16 @@ TOOLS["wiki_create"]["inputSchema"]["properties"]["attachment"] = {
 
 
 def tool_result(value, error=False):
+    if isinstance(value, dict) and value.get("representation") == "document":
+        meta = dict(value)
+        text = meta.pop("text")
+        png = meta.pop("page_png", None)
+        blocks = [{"type": "text", "text": json.dumps(meta, ensure_ascii=False)}]
+        if text:
+            blocks.append({"type": "text", "text": text})
+        if png:
+            blocks.append({"type": "image", "mimeType": "image/png", "data": png})
+        return {"content": blocks, "isError": False}
     if isinstance(value, dict) and value.get("representation") == "original" and "data" in value:
         meta = dict(value)
         data = meta.pop("data")
@@ -60,8 +70,7 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         request.setdefault("format", "details")
     if op == "read":
         request["structured"] = True
-    if op == "read" and image_only:
-        request["delivery"] = "images"
+        request["delivery"] = "images" if image_only else "mcp"
     try:
         result = run_request(project_dir, request)
     except OSError as exc:
@@ -77,10 +86,10 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     else:
         rows = [result]
         # An original text must reach the model verbatim, even if it looks like JSON.
-        plain = isinstance(result, dict) and result.get("kind") == "source" and "text" in result
+        plain = isinstance(result, dict) and result.get("kind") == "source" and result.get("representation") == "text"
         reply = tool_result(result["text"] if plain else result)
     receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
-                if isinstance(row,dict) and row.get("representation") in ("text", "original")]
+                if isinstance(row,dict) and row.get("representation") in ("text", "original", "document")]
     if receipts:
         reply["_meta"] = {"wiki-notes": receipts}
     return reply

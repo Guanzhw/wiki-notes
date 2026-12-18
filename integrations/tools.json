@@ -43,7 +43,7 @@
     }
   },
   "read": {
-    "description": "Read a ref or ordered refs. INDEX.md has editable text and a title preview. Use wiki_list to browse pages of results.",
+    "description": "Read a ref or ordered refs. Use #L2-L4 for text, including text attachments. PDFs return extracted text. Append #page=14 for physical page 14 with its image where supported. INDEX.md has editable text and a title preview. Use wiki_list to browse pages of results.",
     "required": [],
     "properties": {
       "part": {"type": ["string", "object"]},

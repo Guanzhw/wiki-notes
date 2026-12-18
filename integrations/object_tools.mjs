@@ -25,6 +25,10 @@ export function fromMessage(args, parts) {
     media_type:mime, base64:data}};
 }
 export function displayObject(result, images) {
+  if (result?.page_png) {
+    const { page_png, ...meta } = result;
+    return [{ type: "text", text: JSON.stringify(meta) }, { type: "image", mimeType: "image/png", data: page_png }];
+  }
   if (!result || result.representation !== "original" || typeof result.data !== "string") return null;
   const { data, ...meta } = result;
   if (images && meta.media_type.startsWith("image/")) {

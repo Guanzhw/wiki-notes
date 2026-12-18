@@ -50,10 +50,25 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 1. `wiki_create(title="退款约定", text="重试复用幂等键。")` 返回稳定的 `ref`。
 2. `wiki_edit(ref=ref, before="复用幂等键", after="复用首次请求的幂等键")` 修改唯一匹配的文字。传 `field="title"` 可改名，已有链接仍有效。并发修改碰到同一处时，工具返回当前内容，供 agent 重读并决定如何合并。
 3. 需要组织主题时，读取 `INDEX.md`，再用 `wiki_edit(ref="INDEX.md", before=..., after=...)` 修改 `text` 中的唯一片段。初次写入空导航时使用 `before=""`。目录跟随页面的增删、改名和说明变更，清空导航后仍可使用。读过的本项目对象有新版本或被删除时，宿主会给出提示。
-4. `wiki_create(attachment_path="docs/退款时序.png", description="客户端与网关的重试顺序")` 将原始文件存入本地库。另一个会话可用 `wiki_search(media_type="image/*", query="网关")` 找到引用，然后用 `wiki_read(ref=ref)` 取回。检索匹配标题、文件名、说明和文本正文。
-5. `wiki_read(ref=ref+"#xywh=0,0,100,80")` 返回原图与区域坐标。音视频可用 `#t=1,3`，文档可用 `#page=2`。插件保留原件及定位，不执行裁剪、转录或 OCR。文本引用支持 `#L2-L4` 行范围。
+4. `wiki_create(attachment_path="docs/退款时序.png", description="客户端与网关的重试顺序")` 将原始文件存入本地库。另一个会话可用 `wiki_search(media_type="image/*", query="网关")` 找到引用，然后用 `wiki_read(ref=ref)` 取回。检索匹配页面和文本来源的正文，以及附件的标题、文件名和说明。附件内容在读取时解析，不加入全文检索。
+5. `wiki_read(ref=ref+"#xywh=0,0,100,80")` 返回原图与区域坐标。音视频可用 `#t=1,3` 标注时间范围。插件不执行裁剪或转录。
 
-通用 MCP 可传图片、音频及二进制资源。当前 Codex CLI 安装器与 Pi 返回原图，其他媒体返回说明。已有 Codex 安装需重新运行安装器更新配置。OpenCode 2 交付文件块，非图片回执标明已交宿主；实测 OpenAI-compatible 路径对 WAV 与 MP4 只送达文本。OpenCode 1 返回说明。模型能否理解某种媒体取决于宿主及所选模型。可编辑对象按引用读取当前版本，删除后现有会话也无法通过工具再读取该对象。
+通用 MCP 可传图片、音频及二进制资源。Codex CLI 和 Pi 支持图片，音视频返回说明。OpenCode 2 交付文件块，实测 OpenAI-compatible 路径对 WAV 与 MP4 只送达文本。OpenCode 1 只交付文字。模型能否理解图片取决于宿主和模型。
+
+### 阅读 PDF 和文本附件
+
+已有附件沿用原来的 `ref`。无需重新导入或把提取结果另存成笔记。Codex 安装器的 `--image-only-media` 可以保留。
+
+| 传给 agent 的调用示例 | 结果 |
+|---|---|
+| `wiki_read(ref=pdf_ref)` | 提取整份 PDF 的文字，保留页面分隔，不渲染图片 |
+| `wiki_read(ref=pdf_ref+"#page=14")` | 仅物理第 14 页的文字和 PNG。页码从 1 开始，可能与印刷页码不同。OpenCode 1 仅返回文字 |
+| `wiki_read(ref=csv_ref+"#L2-L4")` | 读取第 2 到 4 行。TXT、Markdown、JSON、常见代码文件等也可以按行读取 |
+| `wiki_read(refs=[pdf_ref+"#page=14", csv_ref+"#L2"])` | 按引用顺序交付各项结果。无效页码只影响该项 |
+
+**只有 PDF 需要本机 Poppler。** 在运行插件的机器上确认 `pdftotext -v` 和 `pdftoppm -v` 都能执行。Windows 可在 PowerShell 用 `Get-Command pdftotext,pdftoppm` 检查。将程序所在目录加入宿主的 PATH 后，重启宿主。macOS 可用 `brew install poppler`，Debian 或 Ubuntu 可用 `apt install poppler-utils`。
+
+只有 `pdftotext` 时可以提取文字，只有 `pdftoppm` 时可指定页码看图。部分成功会说明缺少的工具。扫描件可按页看图，插件不做 OCR。文本附件默认按 UTF-8 解码，也识别 UTF-16/32 的 BOM 和媒体类型声明的字符集。需要原始字节时，Python 的 `WikiNotes.read(ref)` 和未指定 `delivery` 的 JSONL 读取仍返回原件。
 
 ### 一次修改同一页的多处文字
 

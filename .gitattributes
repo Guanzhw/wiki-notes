@@ -1,2 +1,3 @@
 # Keep research source checkouts consistent across platforms.
 candidates/**/*.py text eol=lf
+integrations/fixtures/*.pdf binary

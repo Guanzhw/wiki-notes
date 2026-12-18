@@ -9,7 +9,7 @@
   "keywords": ["pi-package", "opencode", "codex", "project-notes"],
   "files": [
     "bin", "docs/usage.md", "plugin/README.md", "plugin/gardener.md",
-    "plugin/__init__.py", "plugin/wiki_notes.py", "plugin/wiki_memory.py", "plugin/store.py", "plugin/migration.py",
+    "plugin/__init__.py", "plugin/wiki_notes.py", "plugin/wiki_memory.py", "plugin/store.py", "plugin/migration.py", "plugin/documents.py",
     "integrations/bridge.py", "integrations/doctor.py", "integrations/migrate.py", "integrations/tools.json", "integrations/gardener.py", "integrations/mcp_server.py",
     "integrations/node_bridge.mjs", "integrations/object_tools.mjs",
     "integrations/codex/install.py", "integrations/codex/session_start.py", "integrations/codex/README.md",

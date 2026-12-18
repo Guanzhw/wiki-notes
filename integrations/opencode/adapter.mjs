@@ -6,6 +6,11 @@ function format(result) {
 }
 
 function fileParts(item) {
+  if (item.page_png) {
+    const [meta, png] = displayObject(item, true);
+    return [meta, { type: "file", uri: `data:image/png;base64,${png.data}`, mime: "image/png",
+      name: `${item.filename}-page-${item.part.page}.png` }];
+  }
   if (item.representation !== "original" || typeof item.data !== "string") {
     return [{ type: "text", text: format(item) }];
   }
@@ -30,7 +35,7 @@ function memory(python) {
     async execute(directory, id, name, args, signal, fileSupport = false, scheduled = false) {
       const request = { op: name, ...(name === "create" ? fromMessage(args, sessions.get(id)?.parts) : args) };
       if (name === "list") request.format ??= "details";
-      if (name === "read") request.delivery = fileSupport ? "host-files" : "description";
+      if (name === "read") request.delivery = fileSupport ? "host-files" : "text";
 
       if (name === "read") request.default_session = `opencode:${id}`;
       const result = await requestMemory(directory, request, signal, python);
@@ -38,7 +43,7 @@ function memory(python) {
       // Give the scheduled worker the native error status and the agent the original conflict.
       if (scheduled && name === "edit" && result?.conflict) throw new Error(format(result));
       if (fileSupport && request.refs) return result.flatMap(fileParts);
-      if (fileSupport && result?.representation === "original") return fileParts(result);
+      if (fileSupport && (result?.representation === "original" || result?.page_png)) return fileParts(result);
       return displayObject(result, false)?.[0].text ?? format(result);
     },
   };

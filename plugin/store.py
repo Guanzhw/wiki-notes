@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
 
+from .documents import decode_text, document_kind, read_pdf
 from .migration import (
     INDEX,
     ORIGINALS,
@@ -189,18 +190,26 @@ class Project:
         result = self.info(row)
         part = locator(part)
         mime = row["media_type"]
-        if mime and (delivery == "description" or delivery == "images" and not mime.startswith("image/")):
-            return {**result, "representation": "description", "part": part}
-        data = self.body(row)
-        if mime:
-            result.update(representation="original", data=base64.b64encode(data).decode(), part=part)
-        else:
-            text = data.decode()
+        # A bridge read without a host delivery mode still returns the exact original.
+        doc = document_kind(mime, row["filename"]) if mime and delivery in ("images", "text", "host-files", "mcp") else None
+        result["part"] = part
+        if doc == "pdf":
+            result.update(read_pdf(self.body(row), (part or {}).get("page"), delivery != "text"))
+        elif not mime or doc == "text":
+            data = self.body(row)
+            text = decode_text(data, mime) if mime else data.decode()
             if part and "lines" in part:
                 first, last = part["lines"][0], part["lines"][-1]
                 text = "\n".join(text.splitlines()[first - 1 : last])
-            result.update(representation="text", text=text, part=part)
-        if session and not (delivery == "host-files" and mime and not mime.startswith("image/")):
+            result.update(representation="text", text=text)
+        elif delivery in ("description", "text") or (delivery == "images" and not mime.startswith("image/")):
+            return {**result, "representation": "description"}
+        else:
+            result.update(representation="original", data=base64.b64encode(self.body(row)).decode())
+        forwarded = (
+            delivery == "host-files" and result["representation"] == "original" and not mime.startswith("image/")
+        )
+        if session and not forwarded:
             self.delivered(db, session, key, row["revision"], row["title"])
         return result
 

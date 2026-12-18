@@ -277,6 +277,27 @@ class CodexIntegration(unittest.TestCase):
             blocks = provider_tool_turn(app, http, reader, 'wiki_read', {'ref': image['ref']}, raw=True)
             self.assertTrue(any(b.get('type') == 'input_image' and b.get('image_url') == 'data:image/png;base64,' + png
                                 for b in blocks), blocks)
+            # Verify what the model receives, including a cross-project citation after
+            # the local input has gone away. The mock provider never opens the store.
+            (project / 'evidence.csv').write_text('heading\n藏青,832', encoding='utf-8')
+            csv = app.tool(writer, 'wiki_create', attachment_path='evidence.csv')
+            (project / 'evidence.csv').unlink()
+            answer = provider_tool_turn(app, http, reader, 'wiki_read', {'ref': csv['ref'] + '#L2'})
+            self.assertEqual(answer, '藏青,832')
+            if shutil.which('pdftotext') and shutil.which('pdftoppm'):
+                shutil.copy(HERE.parent / 'fixtures' / 'pages.pdf', project / '报告.pdf')
+                doc = app.tool(writer, 'wiki_create', project='payments', attachment_path='报告.pdf')
+                (project / '报告.pdf').unlink()
+                for n in (14, 2):
+                    ref = doc['ref'] + f'#page={n}'
+                    blocks = provider_tool_turn(app, http, reader, 'wiki_read', {'ref': ref}, raw=True)
+                    texts = '\n'.join(b['text'] for b in blocks if b['type'] == 'input_text')
+                    self.assertIn(doc['ref'], texts)
+                    self.assertNotIn('WIKI-PROBE-PAGE-01', texts)
+                    self.assertEqual('WIKI-PROBE-PAGE-14' in texts, n == 14)
+                    img, = [b for b in blocks if b['type'] == 'input_image']
+                    self.assertTrue(img['image_url'].startswith('data:image/png;base64,iVBOR'))
+                    self.assertNotIn('iVBOR', texts)
             # Probe the exact outgoing Responses representation for non-image media.
             for mime, filename in [('audio/wav','tone.wav'), ('video/mp4','red.mp4')]:
                 import base64
