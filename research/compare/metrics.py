@@ -475,3 +475,33 @@ def repeated_sql(runs):
                 )
             )
     return output
+
+
+def literal_table(studies):
+    assert len(studies) == 3
+    groups = defaultdict(list)
+    for r in studies:
+        assert r["checks"] == 154 and r["stale_fallback"]
+        for row in r["queries"]:
+            groups[row["kind"]].append(row)
+    assert len(groups) == 11
+    rows = []
+    for k, v in sorted(groups.items()):
+        assert len(v) == 36
+        base = pct([r["stock"]["wall_us"] / 1000 for r in v], 0.5)
+        fast = pct([r["filtered"]["wall_us"] / 1000 for r in v], 0.5)
+        rows.append(
+            dict(
+                kind=k,
+                n=len(v),
+                stock_p50_ms=base,
+                filtered_p50_ms=fast,
+                stock_p95_ms=pct([r["stock"]["wall_us"] / 1000 for r in v], 0.95),
+                filtered_p95_ms=pct([r["filtered"]["wall_us"] / 1000 for r in v], 0.95),
+                speed_ratio=round(base / fast, 3),
+                candidates=v[0]["candidates"],
+                index_bytes=studies[0]["increment"],
+                build_ms=pct([x["build"]["wall_us"] / 1000 for x in studies], 0.5),
+            )
+        )
+    return rows

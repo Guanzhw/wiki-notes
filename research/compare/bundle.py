@@ -27,19 +27,9 @@ def remove_private(stage):
 def preparation_cost():
     receipts = [load(p)["receipt"] for p in sorted((BASE / "calibrate/private").glob("*.json"))]
     # Initial pre-harness JSON-only route check, transcribed from the service usage object.
-    receipts.append(
-        dict(
-            input=47,
-            output=25,
-            cached=0,
-            reasoning=12,
-            finish="stop",
-            list_cost=0.00002205,
-            allowance=0.00001323,
-            cost=0,
-            retries=[],
-        )
-    )
+    route_probe = BASE / "calibrate/initial-usage.json"
+    if route_probe.exists():
+        receipts.append(load(route_probe))
     return metrics.usage([dict(type="answer", receipts=receipts)])
 
 
@@ -138,7 +128,7 @@ def prepare(dest, repeats, trajectory, high):
         )
     )
     save(dest / "audit.json", manifest)
-    for name in ("timing", "replay"):
+    for name in ("timing", "replay", "literal"):
         rows = [load(f) for f in sorted((BASE / "main" / name).glob("*.json"))]
         if name == "timing":
             audit.check_scale([r for r in rows if "points" in r])

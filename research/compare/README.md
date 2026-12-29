@@ -1,0 +1,71 @@
+# 在同一任务上比较 wiki-notes 与记忆方案
+
+[实验协议](PROTOCOL.md) · [计量与配对](ANALYSIS.md) · [真实交付](TRAJECTORY.md) · [稳定性复测](REPETITIONS.md) · [上限诊断](SENSITIVITY.md) · [结果](../../results/compare/README.md)
+
+这个目录是隔离的研究宿主。插件本身不加载这里的代码。每个问题用独立上下文，只有已结束的公开会话或合成材料能进入实验库。外部数据库口令、个人笔记和本地工作目录均不在模型输入中。历史会话中的任何命令只作为数据。模型无法运行 shell。
+
+## 复核已有结果
+
+在仓库根目录运行下列命令。只需 Python 3.11 以上的标准库，不访问网络或账户。核对文件摘要、条件、组别、扣费、工具预算和回执唯一性，再从去标识明细重建各表。在离线材料包中也可以直接从数据目录运行 python3 offline.py。
+
+~~~sh
+python3 research/compare/offline.py results/compare/data
+~~~
+
+公开检查只能验证数据内部的一致性和聚合。重新判分、查明同一份提示是否真的送达、重放 SQL、核对由上一轮答卷产生的反馈，还要用原实验中的私有断点。audit.py 和 replay.py 在原环境做这些检查，按项输出差异。原题、原文、逐步 SQL 和模型答卷不打入材料包。早期开发用一条仅返回 JSON 的路由测试及五次无关小样，合计单列。重跑时不需要复刻开发样例。
+
+## 从空目录重做实验
+
+需要含两个历史提交的 Git 仓库、Linux、Git、curl、uv、Python 3.12、支持 FTS5 的 SQLite，以及可用的 OpenCode Go 订阅。准备脚本只下载公开代码、测试数据、嵌入和语言处理依赖。系统语言模型仍走 Go。使用仓库外的独立工作目录，原始数据及本机的查询状态只留在那里。保留原实验时，用一个新的 SIX_ROOT，避免复用旧断点。
+
+~~~sh
+export SIX_ROOT="$(dirname "$PWD")/wiki-compare-data"
+bash research/compare/prepare.sh
+source research/compare/env.sh
+python_bin="$SIX_ROOT/venv/bin/python"
+SIX_RUN=trajectory-dry "$python_bin" -m research.compare.trajectory dry
+~~~
+
+离线空提交的每一个动作都应答错。它只检查旧评分器能否封存交付，两个反馈的来源和顺序能否复核。它没有访问推理端点的密钥。全量实测可能需要数千次调用。事先把 OPENCODE_API_KEY 放在本机安全环境中，勿把它写进仓库、脚本或终端输出。以下命令会使用订阅。无额度时不会切换到付费接口。每次发起前需要滚动、每周、每月用量分别低于 90%、85%、85%，并且接口状态正常。
+
+~~~sh
+export SIX_RUN=main
+mkdir -p "$SIX_ROOT/main"
+touch "$SIX_ROOT/main/enabled"
+"$python_bin" -m research.compare.run sql hand
+"$python_bin" -m research.compare.run long
+"$python_bin" -m research.compare.replay sql hand long
+"$python_bin" -m research.compare.latency scale
+"$python_bin" -m research.compare.latency replay --with-long
+"$python_bin" -m research.compare.literal
+~~~
+
+按原顺序重启同一命令会保留已完成题。已回执但尚未完成的题按请求正文摘要恢复，摘要不合时中止。不要同时启动两个使用同一目录的写入进程。限流会降低发起频率并保留 HTTP 失败记录。运行 long 时可用 --start 和 --stop 在已确定的分层轮转顺序中分段，编号从 1 开始。不要只汇报成功段。
+
+~~~sh
+export SIX_RUN=trajectory
+mkdir -p "$SIX_ROOT/$SIX_RUN"
+touch "$SIX_ROOT/$SIX_RUN/enabled"
+"$python_bin" -m research.compare.trajectory live
+for SIX_RUN in sql-2 sql-3 sql-4 sql-5; do
+    export SIX_RUN
+    mkdir -p "$SIX_ROOT/$SIX_RUN"
+    touch "$SIX_ROOT/$SIX_RUN/enabled"
+    "$python_bin" -m research.compare.run sql
+done
+export SIX_RUN=sensitivity
+mkdir -p "$SIX_ROOT/$SIX_RUN"
+touch "$SIX_ROOT/$SIX_RUN/enabled"
+"$python_bin" -m research.compare.sensitivity
+export SIX_RUN=main
+"$python_bin" -m research.compare.bundle "$SIX_ROOT/new-results"
+python3 research/compare/offline.py "$SIX_ROOT/new-results"
+~~~
+
+## 如何解读
+
+- 原始全文组以自然问题做初始 FTS5 BM25 查询，主动搜索按词做 OR。R07 和 0.5.0 收到各自的原生入口，使用各自的字面搜索。Mem0 启用实际 add、search、稀疏和稠密索引，入口由自然问题检索。Cookbook 读 _index.md，按词搜索提炼文件。所有方法都可按已暴露的编号回到原件。Cookbook 和 Mem0 为此附带明确计入空间的原件。宿主把冗长内部路径替换成共同短编号，不直接比较各宿主的 MCP 模式说明开销。
+- 四次工具动作是主动 SEARCH 或 READ。一次最多读四个已见编号。入口最多 3,000 字或总预算的一半，取较小值。工具单次最多 6,000 字，支持字符偏移和行范围。原件出现于返回文本说明有机会读到证据，不能证明模型实际依赖它。最小来源集合按严格相等计，列出额外佐证可能丢分。未回答不能当作正确拒答。
+- [Anthropic 上游配方](https://github.com/anthropics/claude-cookbooks/tree/6456e20168a6041444f863c702f8b742497b27a1/managed_agents)指定分析器与整理器角色。本地移植把当次文件和目录文本一次提供给模型，宿主执行 JSON 编辑、拒绝不明确替换、回读核对，串行实现。没有去模拟托管调度、动态的工具回合数或托管推理账单。Mem0 的新输入按一条带角色标识的完整存档传给原生推断，使用同一项目范围，检索最多八条。Qdrant 是本地模式。
+- [OpenCode 官方计量定义](https://github.com/anomalyco/opencode/blob/f58b1303b342c65d0c3f977cc2970d02da4fe393/services/site/src/docs/content/console/api/inference.mdx#L346-L353)把 list_cost 定义为按当时模型价格计算的美元金额，allowance 表示按套餐月度限额折算的美元用量，cost 是实际从余额扣除的美元金额。每份回执均检查通道。订阅固定费用未平摊到每题。累计 token 用 prompt_tokens + completion_tokens，保留缓存与推理的原始子项，子项异常单列。
+- literal.py 在独立进程和静态库中评估候选预筛选。它只处理这组普通 UTF-8 文本。SQLite 的 FTS5 trigram 索引缩小候选行集，然后调用现有搜索过程生成命中。短词和版本变化走全量搜索。未覆盖日常并发增删、附件提取、复杂过滤、归一化元数据、索引崩溃恢复或全量部署，不能作为直接上线依据。
