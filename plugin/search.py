@@ -6,7 +6,8 @@ import re
 from .document_search import pdf_body, prepare_pdfs
 from .documents import decode_text, document_kind
 from .migration import ORIGINALS
-from .ranges import bounds, decode_cursor, encode_cursor, fingerprint, positive, validate_bounds
+from .check import linked_text
+from .ranges import citations, bounds, decode_cursor, encode_cursor, fingerprint, positive, validate_bounds
 
 
 def arxiv_id(text):
@@ -171,12 +172,15 @@ def metadata(row, info, terms):
     return matches
 
 
-def search(project, req, queries, key=None):
+def search(project, req, queries, key, resolve):
     validate_bounds(req)
     output = req.get("format", "compact")
     grouped = output == "grouped"
     if output not in ("compact", "details", "refs", "report", "grouped"):
         raise ValueError("Expected compact, details, refs, report or grouped for search format")
+    linked = req.get("linked_chars")
+    if linked is not None and not grouped:
+        raise ValueError("Use format=grouped with linked_chars")
     budget = positive(req["snippet_chars"], "snippet_chars") if "snippet_chars" in req else None
     if budget and not grouped:
         raise ValueError("Use format=grouped with snippet_chars")
@@ -225,12 +229,19 @@ def search(project, req, queries, key=None):
                                      "extraction_status": status})
                 if doc:
                     counts = {}
+                    edges = {}
+                    if linked and not row["media_type"] and "[[" in text:
+                        for n, target in citations(text):
+                            edges.setdefault(n, []).append((n, target))
                     for names, loc in locations(text, doc, terms, req, info["ref"]):
                         matched.update(names)
                         first = first or loc
                         if doc == "pdf" and (not pages or pages[-1] != loc["physical_page"]):
                             pages.append(loc["physical_page"])
                         if grouped:
+                            if edges:
+                                begin, end = loc["line_range"]
+                                loc["_links"] = [edge for n in range(begin, end + 1) for edge in edges.get(n, ())]
                             for q in names:
                                 meta.pop(q, None)
                                 # No single ref can contribute more than this to the requested prefix.
@@ -249,28 +260,33 @@ def search(project, req, queries, key=None):
                     hit["pages"] = pages
                 hits.append(hit)
 
-    summary = {"warnings": warnings, "version": version,
-               "index_status": "partial" if warnings else "metadata_only" if attachments == "metadata" else "current"}
-    params = {k: v for k, v in req.items() if k not in ("cursor", "limit", "query", "queries", "session")}
-    def signature(names):
-        return fingerprint([project.project, version, params, names, pdf_snapshots])
+        summary = {"warnings": warnings, "version": version,
+                   "index_status": "partial" if warnings else "metadata_only" if attachments == "metadata" else "current"}
+        params = {k: v for k, v in req.items() if k not in ("cursor", "limit", "query", "queries", "session")}
+        def signature(names):
+            return fingerprint([project.project, version, params, names, pdf_snapshots])
 
-    if cursor and cursor.get("signature") != signature(queries):
-        raise ValueError("Stale or mismatched search cursor. Restart the search.")
+        if cursor and cursor.get("signature") != signature(queries):
+            raise ValueError("Stale or mismatched search cursor. Restart the search.")
 
-    def paging(names, more):
-        token = encode_cursor(kind="search", signature=signature(names), offset=offset+limit) if more else None
-        return {"has_more": more, "next_cursor": token}
+        def paging(names, more):
+            token = encode_cursor(kind="search", signature=signature(names), offset=offset+limit) if more else None
+            return {"has_more": more, "next_cursor": token}
 
-    stop = offset + limit if limit else None
-    if grouped:
-        results = []
-        for q in queries:
-            entries = groups[q]
-            entries.sort(key=lambda hit: rank(hit, {terms[q]}), reverse=True)
-            page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
-            results.append({"query": q, "hits": page, **paging([q], len(entries) > stop)})
-        return {**summary, "groups": results, **paging(queries, any(g["has_more"] for g in results))}
+        stop = offset + limit if limit else None
+        if grouped:
+            results = []
+            for q in queries:
+                entries = groups[q]
+                entries.sort(key=lambda hit: rank(hit, {terms[q]}), reverse=True)
+                page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
+                if linked:
+                    remaining = linked
+                    for hit in page:
+                        linked_text(project, db, resolve, hit, {"linked_chars": remaining}, None, hit.pop("_links", []))
+                        remaining -= sum(len(c.get("text", "")) for c in hit["linked"])
+                results.append({"query": q, "hits": page, **paging([q], len(entries) > stop)})
+            return {**summary, "groups": results, **paging(queries, any(g["has_more"] for g in results))}
     if terms:
         hits.sort(key=lambda hit: rank(hit, {terms[q] for q in hit["matched_queries"]}), reverse=True)
     items = hits[offset:stop]

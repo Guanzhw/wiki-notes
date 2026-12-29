@@ -230,7 +230,7 @@ def route_request(store, current, request, *, peers=None, directory="."):
         with writing(project, directory, key_for) as writer:
             return writer.apply(request, key)
     if op == "search":
-        return search(project, request, values(request, "query", "queries"), key)
+        return search(project, request, values(request, "query", "queries"), key, resolve)
     if op == "list":
         items, next_cursor = project.list_page(request.get("limit", 25), request.get("cursor"))
         if request.get("format") != "details":

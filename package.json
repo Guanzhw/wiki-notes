@@ -1,6 +1,6 @@
 {
   "name": "wiki-notes",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "Shared local project notes for Codex CLI, OpenCode and Pi",
   "repository": { "type": "git", "url": "git+https://github.com/Guanzhw/wiki-notes.git" },
   "homepage": "https://github.com/Guanzhw/wiki-notes",

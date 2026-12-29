@@ -112,3 +112,24 @@ class Evolution(unittest.TestCase):
         for opts in (dict(impact_depth=1), dict(ref=a, impact_depth=0), dict(ref=b, impact_depth=2)):
             with self.assertRaises(ValueError):
                 self.w.request("check", **opts)
+
+    def test_grouped_link_previews_share_only_their_own_query_budget(self):
+        a = self.create("A12345\nignored", kind="source")
+        b = self.create("B2345")
+        root = self.create(f"量规 [[{a}#L1]]\n量规 [[{b}]]\n```\n量规 [[{a}]]\n```")
+        expected = ["A12345", "B2345"]
+        args = dict(format="grouped", ref=root, queries=["量规", "量规", "nothing"])
+        for n in range(1, 14):
+            groups = self.w.search(**args, linked_chars=n)["groups"]
+            self.assertEqual(groups[0], groups[1])
+            self.assertFalse(groups[2]["hits"])
+            values = [c["text"] for hit in groups[0]["hits"] for c in hit["linked"]]
+            self.assertEqual("".join(values), "".join(expected)[:n])
+            self.assertFalse(groups[0]["hits"][-1]["linked"])
+            self.assertNotIn("_links", str(groups))
+        self.edit(a, "A12345", "moved\nA12345")
+        hit = self.w.search(**args, linked_chars=50)["groups"][0]["hits"][0]
+        self.assertEqual(hit["linked"][0]["reason"], "moved")
+        self.assertNotIn("text", hit["linked"][0])
+        with self.assertRaises(ValueError):
+            self.w.search(query="量规", linked_chars=30)
