@@ -99,6 +99,7 @@ def columns(line, term):
 def locations(text, doc, terms, req, ref):
     """Report one position per matching line or multiline passage within a page."""
     radius = req.get("context_lines", 0)
+    qualifier = req.get("line_contains", "").casefold().replace("\r\n", "\n").replace("\r", "\n")
     by_height = {}
     for q, term in terms.items():
         by_height.setdefault(1 + term.count("\n"), {})[q] = term
@@ -117,6 +118,8 @@ def locations(text, doc, terms, req, ref):
                     continue
                 snippet = lines[i] if height == 1 else "\n".join(lines[i:end])
                 lower = snippet.casefold()
+                if qualifier and qualifier not in lower:
+                    continue
                 matches = [q for q, term in needles.items() if term in lower]
                 if not matches:
                     continue
@@ -203,7 +206,10 @@ def search(project, req, queries, key, resolve, session=None):
         raise ValueError("Use format=grouped or passages with snippet_chars")
     terms = {query: query.casefold().replace("\r\n", "\n").replace("\r", "\n") for query in queries}
     scoped = any(k in req for k in ("start_line", "end_line", "section", "physical_page"))
-    if (grouped or scoped) and (not terms or "" in terms):
+    qualified = "line_contains" in req
+    if qualified and (not isinstance(req["line_contains"], str) or not req["line_contains"]):
+        raise ValueError("Supply a nonempty string for line_contains")
+    if (grouped or scoped or qualified) and (not terms or "" in terms):
         raise ValueError("Supply nonempty queries for grouped or scoped search")
     if "physical_page" in req and any(k in req for k in ("section", "start_line", "end_line")):
         raise ValueError("Use physical_page separately from line or section filters")
@@ -232,7 +238,7 @@ def search(project, req, queries, key, resolve, session=None):
                 if bool(pdf) != ("physical_page" in req):
                     continue
             info = project.info(row)
-            meta = {} if scoped else metadata(row, info, terms)
+            meta = {} if scoped or qualified else metadata(row, info, terms)
             matched = set(meta)
             first, pages = None, []
             if terms:

@@ -251,6 +251,10 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 
 给定相同查询、条数和摘录长度，两种格式的排序和分页边界相同。续读时保持原格式。只有上下文和摘录不同时才返回 `context`，可以用 `hit.context ?? hit.snippet` 取值。未省略开头时 `snippet_offset` 默认为 0。PDF 命中仍有 `physical_page`。多个问题、较长标题或展开链接仍会增加整个响应的长度。空查询和约束不变，省略格式仍为原有的联合搜索。
 
+### 只在同一处原文核对两个条件
+
+`wiki_search(format="passages", queries=["截止日","退款"], line_contains="负责人：")` 分别查找同一行还包含“负责人：”的命中。适合区分同一个话题下的建议和已确认决定。忽略大小写，先检查完整的命中行，再分页和截短。跨行查询要求限定词出现在命中的整段内。标题、文件名和相邻上下文不算。时间、说话人等需在原文里实际出现，未命中时应去掉限定词扩大搜索，核实来源和适用日期。
+
 ### 限制搜索命中的长行
 
 `wiki_search(format="grouped", query="核准值", snippet_chars=120, limit=5)` 把每条命中的 `snippet` 和 `context` 分别限制在 120 个 Unicode 字符内，围绕首个命中截取。若预算比查询词更短，查询词本身也可能被截断。`truncated` 标明是否截短，`snippet_offset` 是摘要前已跳过的原文字符数，`columns` 仅列出摘要内命中的原文起始列。完整行仍可用 `match_ref` 回读。该选项不限制元数据、每组结果条数或整个响应的大小。
