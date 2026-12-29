@@ -236,3 +236,7 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 ### 评估变更影响
 
 `wiki_check(ref=原件引用, backlinks_only=true)` 只返回反向引用及其所在行。查看每项的 `title`、`snippet`，用 `wiki_read(ref=该项的match_ref, context_lines=2)` 核实上下文，再判断哪些结论受影响。此模式仍遍历项目的文本页和文本来源，跳过附件内容、重复校验、坏链校验和孤立页计算。同一行多次引用会逐次列出。
+
+### 限制搜索命中的长行
+
+`wiki_search(format="grouped", query="核准值", snippet_chars=120, limit=5)` 把每条命中的 `snippet` 和 `context` 分别限制在 120 个 Unicode 字符内，围绕首个命中截取。若预算比查询词更短，查询词本身也可能被截断。`truncated` 标明是否截短，`snippet_offset` 是摘要前已跳过的原文字符数，`columns` 仅列出摘要内命中的原文起始列。完整行仍可用 `match_ref` 回读。该选项不限制元数据、每组结果条数或整个响应的大小。
