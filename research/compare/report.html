@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>wiki-notes · 同一任务下的记忆方案对照</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f7f8fa,#131820);--ink:light-dark(#182334,#ecf0f6);--quiet:light-dark(#4b5d72,#b6c6d5);--line:light-dark(#d5dde7,#344353);--panel:light-dark(#fff,#1b232d);--accent:light-dark(#0759ad,#86bdff);--good:light-dark(#087365,#5ad6bf);--detail:light-dark(#a65914,#f7bf69);--tint:color-mix(in srgb,var(--accent) 7%,var(--panel));--track:color-mix(in srgb,var(--quiet) 14%,transparent);--font:"Inter","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 var(--font);font-variant-numeric:tabular-nums}
+main,header>div{max-width:1190px;margin:auto;padding-inline:clamp(16px,4vw,54px)}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{padding-block:24px 29px}
+.titleRow,.split,.nav,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+.titleRow,.split{justify-content:space-between}
+.brand b{font:650 18px ui-monospace,monospace;letter-spacing:-.6px}
+.brand b span{color:var(--accent)}
+.titleRow small{font-size:13px;color:var(--quiet)}
+h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.03em;margin:26px 0 6px;line-height:1.3}
+h2{font-size:20px;letter-spacing:-.01em;margin:0;line-height:1.45}
+p{margin:0;color:var(--quiet)}
+.nav{gap:10px 24px;padding:0;margin:0}
+.nav button{border:0;padding:12px 0;color:var(--quiet);font:inherit;font-weight:550;cursor:pointer;background:transparent;border-bottom:3px solid transparent}
+.nav button[aria-pressed="true"]{border-bottom-color:var(--accent);color:var(--accent)}
+.nav button:hover{text-decoration:underline;text-underline-offset:4px}
+section{margin:26px 0 18px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;margin:0}
+label{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--quiet);font-size:14px}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;line-height:1.5;max-width:100%;min-height:42px}
+#scope{font-size:14px;line-height:1.8;margin-top:11px;max-width:84ch}
+#table{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:17px 15px;vertical-align:middle;border-bottom:1px solid var(--line)}
+tr>*:first-child{text-align:left;padding-left:22px}
+tr>*:last-child{padding-right:22px}
+tbody tr:last-child>*{border:0}
+thead th{background:color-mix(in srgb,var(--panel) 95%,var(--quiet));color:var(--quiet);font-weight:500;padding-block:12px;font-size:13px}
+tbody th{font-size:15px;font-weight:600;white-space:nowrap}
+tbody td{white-space:nowrap}
+tr.focus{background:var(--tint)}
+tr.focus th{color:var(--accent)}
+tbody tr:hover{background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+th small,td small{display:block;font-weight:400;color:var(--quiet);font-size:12px}
+.meter{display:flex;height:7px;background:var(--track);border-radius:3px;overflow:hidden;margin-top:7px;min-width:95px}
+.meter i{height:100%;display:block}
+.positive{background:var(--good)}
+.cost{background:var(--accent)}
+.upkeep{background:repeating-linear-gradient(120deg,var(--detail) 0 3px,color-mix(in srgb,var(--detail) 70%,var(--panel)) 3px 5px)}
+.numbers{font-size:15px;font-weight:600}
+.legend{justify-content:flex-end;gap:7px 19px;font-size:13px;color:var(--quiet);margin:10px 0}
+.legend i{width:17px;height:8px;display:inline-block;border-radius:2px;margin-right:5px}
+details{border-top:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-weight:550}
+details p{font-size:14px;margin:10px 0;max-width:83ch}
+footer{margin:12px 0 48px;color:var(--quiet);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:945px){th,td{padding-inline:8px}tr>*:first-child{padding-left:14px}tr>*:last-child{padding-right:14px}.nav{gap:4px 16px}.meter{min-width:72px}}
+@media(max-width:810px){
+thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+tbody{display:block}table{display:block}
+tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px;gap:14px 20px;border-bottom:1px solid var(--line)}
+tbody tr:last-child{border:0}
+tbody tr>*,tbody tr>*:first-child,tbody tr>*:last-child{padding:0;border:0;text-align:left;white-space:normal}
+tbody tr>th{grid-column:1/-1;display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap}
+td:before{content:attr(data-heading);display:block;font-size:12px;color:var(--quiet);font-weight:450;margin-bottom:2px}
+.nav button{font-size:14px;padding-block:10px}.legend{justify-content:flex-start}.controls{width:100%}label{display:block}select{display:block;margin-top:4px;font-size:16px}
+}
+@media(max-width:490px){tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{padding-block:18px}h1{margin-top:20px}.nav{gap:2px 14px}.nav button{font-size:13px;min-height:43px}.controls{gap:8px}.split h2{font-size:18px}.titleRow small{font-size:12px}.legend{gap:0 12px}}
+@media print{body{background:white;color:black}button:not([aria-pressed=true]),details{display:none}table{font-size:11px}.meter{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">
+<div class="titleRow"><b>wiki<span>-notes</span> <small>0.5.0</small></b><small>OpenCode Go · DeepSeek V4.1 Flash</small></div>
+<h1>同一任务下的记忆方案对照</h1>
+<p>六种方法与一种额外维护目录的配置。每个项目从空库开始，单独计算答题和维护成本。</p>
+</div>
+<div><nav class="nav" id="nav" aria-label="查看任务"></nav></div>
+</header>
+<main>
+<section>
+<div class="split"><h2 id="heading"></h2><div class="controls">
+<label id="variant-box">场景<select id="variant"></select></label>
+<label id="measure-box">指标<select id="measure"></select></label>
+<label id="budget-box">累计 token 上限<select id="budget"></select></label>
+</div></div>
+<p id="scope"></p>
+</section>
+<div class="legend" id="legend"></div>
+<div id="table" aria-live="polite"></div>
+<section>
+<details open><summary>怎么看这些结果</summary><p id="note"></p><p id="caveat"></p></details>
+<details><summary>条件和适用范围</summary>
+<p>raw 使用 FTS5。Cookbook 是 Anthropic 公开工作流的本地移植，分析与整理串行执行。Mem0 使用本机 Qdrant、FastEmbed 和英文语言模型。R07、wiki-notes 均调用真实引擎。额外目录由同一模型在看到下一批问题之前维护。</p>
+<p>所有方法都用新会话答题。每次最多四次主动记忆操作。入口和操作返回共用字符上限。初始入口、搜索方式和可见的资料组织结构随方法而异。共同宿主统一了来源编号。此处没有测量完整客户端工具声明的额外开销。</p>
+<p>实际从订阅外余额扣费、按标价估算的美元金额和折算的订阅用量分开计。输入包括缓存，输出包括推理。时间按单次运行观测。服务耗时包含额度检查、模型响应和本地操作，不含并发排队及中断间隔。</p>
+</details>
+</section>
+<footer id="foot"></footer>
+</main>
+<script id="study" type="application/json">__STUDY_DATA__</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("study").textContent);
+const byId=id=>document.getElementById(id);
+const names={none:["无记忆","只看当前任务"],raw:["原始全文","SQLite FTS5"],cookbook:["Cookbook","本地移植"],mem0:["Mem0 OSS","2.2.1"],r07:["wiki-memory","R07"],notes:["wiki-notes","0.5.0 默认"],index:["wiki-notes + INDEX","额外维护目录"],"notes-single":["wiki-notes 逐条","相同引擎"]};
+const order=Object.keys(names);
+let selected=data.summary.some(a=>a.track==="long")?"long":data.summary.some(a=>a.track==="hand")?"hand":"local";
+const num=n=>Number(n).toLocaleString("zh-CN",{maximumFractionDigits:1});
+const fixed=(n,d=2)=>Number(n).toFixed(d);
+const usd=n=>"$"+fixed(n,4);
+const total=(arr,k)=>arr.reduce((a,r)=>a+r[k],0);
+const high=(arr,k)=>Math.max(1,...arr.map(x=>x[k]));
+const rowName=a=>'<th scope="row">'+names[a][0]+'<small>'+names[a][1]+'</small></th>';
+const measure=(n,max,style)=>'<i class="'+style+'" style="width:'+Math.min(100,100*n/max)+'%"></i>';
+const bar=(n,max,style="positive",other=0)=>'<div aria-hidden="true" class="meter">'+measure(n-other,max,style)+measure(other,max,"upkeep")+'</div>';
+const score=(n,d)=>'<span class="numbers">'+n+' / '+d+'</span>'+bar(n,d);
+const costs=(x,m,write=true)=>'<span class="numbers">'+num(x.tokens)+'</span>'+bar(x.tokens,m,"cost",write?x.write_tokens:0);
+const tabs={long:"长记忆",hand:"工程交接",sql:"SQL 探索",trajectory:"连续交付",multi:"SQL 复测",local:"本机读写",lookup:"索引试验"};
+const initTerms=()=>Object.keys(tabs).filter(k=>["long","hand","sql"].includes(k)?data.summary.some(r=>r.track===k):k==="multi"?data.repetitions?.length:k==="lookup"?data.compact?.length:data[k]?.length);
+function options(el,items){
+ el.replaceChildren(...items.map(([value,label])=>new Option(label,value)));
+}
+function setView(key){
+ selected=key;
+ for(const b of byId("nav").children)b.setAttribute("aria-pressed",String(b.value===key));
+ let modes=[];
+ if(key==="hand")modes=[["hand","12,000 字符"],["tight","2,000 字符"]];
+ if(key==="local")modes=[["512","512 条"],["128","128 条"],["32","32 条"],["8","8 条"],["hand","交接库"],["long","长记忆库"],["sql","SQL 库"]].filter(o=>data.local.some(r=>r.group===o[0]||r.group==="scale"&&r.documents===Number(o[0])));
+ if(key==="lookup")modes=[...(data.trace?.length?[["trace","实际搜索词"]]:[]),["compact","文档级索引"],["literal","位置索引"]];
+ if(key==="multi")modes=[["all","各轮合计"],...Array.from(new Set(data.repetitions.map(r=>r.repeat))).map(i=>[String(i),"第 "+i+" 轮"]),...(data.sensitivity?.length?[["high","4,096 上限"]]:[])];
+ byId("variant-box").hidden=!modes.length;
+ options(byId("variant"),modes);
+ byId("measure-box").hidden=!["long","hand","sql"].includes(key);
+ options(byId("measure"),[["scores","质量与总成本"],...(key!=="sql"?[["evidence","证据与引用"]]:[]),["usage","开销明细"],["latency","服务耗时"]]);
+ refreshBudget();
+}
+function refreshBudget(){
+ byId("budget-box").hidden=byId("measure-box").hidden||byId("measure").value!=="scores";
+ const track=selected==="hand"?byId("variant").value:selected;
+ const rows=data.summary.filter(r=>r.track===track);
+ const choices=Array.from(new Set((data.budgets||[]).filter(r=>r.track===track&&r.budget<high(rows,"tokens")).map(r=>r.budget))).sort((a,b)=>a-b);
+ options(byId("budget"),[["all","全程"],...choices.map(x=>[x,num(x)])]);
+ draw();
+}
+function paint(header,body,colors){
+ const t=byId("table");
+ t.replaceChildren();
+ const el=document.createElement("table");
+ const tr=el.createTHead().insertRow();
+ for(const h of header){const th=document.createElement("th");th.scope="col";th.textContent=h;tr.append(th)}
+ const bodyEl=el.createTBody();
+ for(const [id,cells] of body){
+   const r=bodyEl.insertRow();
+   if(id==="notes")r.className="focus";
+   if(names[id])r.insertAdjacentHTML("beforeend",rowName(id));
+   else{const th=document.createElement("th");th.textContent=id;th.scope="row";r.append(th)}
+   cells.forEach((v,i)=>{const c=r.insertCell();c.dataset.heading=header[i+1];c.innerHTML=String(v)});
+ }
+ t.append(el);
+ byId("legend").innerHTML=colors.map(([c,t])=>'<span><i class="'+c+'"></i>'+t+'</span>').join("");
+}
+function narrative(title,scope,note,caveat){
+ for(const [id,text] of Object.entries({heading:title,scope,note,caveat}))byId(id).textContent=text;
+}
+function draw(){
+ const mode=byId("variant").value;
+ const metric=byId("measure").value;
+ const cap=byId("budget").value;
+ const colors=[["positive","答对"],["cost","答题 token"],["upkeep","维护 token"]];
+ if(["long","hand","sql"].includes(selected)){
+  const id=selected==="hand"?mode:selected;
+  const r=data.summary.filter(t=>t.track===id);
+  const sql=selected==="sql";
+  const n=r[0].n;
+  const intro=sql?"30 道固定题。首五题共用冷启动，余下每五题共享上一批已结束的历史。":selected==="long"?"来自 LongMemEval-S 的 20 道新题，含 16 道可答题和 4 道缺证题。保留全部 944 个会话。":"四个同结构的合成项目，共 48 次交接。分别测量事实更新、跨来源组合、例外和缺证。";
+  const caution=sql?"探索损失越低越好。答对时计实际查询次数，答错计 15。单题最多 15 次探索，单步输出最多 1,200 token。":"有据答对要求答对且所有指定原文均已送达，分母仅包含可答题。正确拒答单列。该检查不能证明模型如何推理。";
+  if(metric==="evidence"){
+   paint(["方法","可答题答对","原文到达","答对且有原文","答对且引用吻合","三项都满足","正确拒答"],r.map(x=>[x.arm,[
+    ...["eligible_correct","covered","grounded","cited_correct","strict"].map(k=>score(x[k],x.eligible)),score(x.refused,x.absent)
+   ]]),[]);
+   narrative(tabs[selected]+" · 证据与引用",intro,"原文到达要求所有指定原句都完整出现。引用吻合要求提交的编号集合恰好等于标注的最小集合。多列一个补充来源也可能丢分。","摘要和片段可能足够解题，但不满足完整原句标准。送达证据无法证明模型实际使用了它。缺证题只进入最后一列。");
+  } else if(metric==="usage"){
+   paint(["方法","维护 token","答题 token","生成次数","检索动作","历史字符","每答对一题"],r.map(x=>[x.arm,[
+    num(x.write_tokens),num(x.answer_tokens),num(x.calls),num(x.memory_calls),num(x.memory_chars),x.tokens_per_right===""?"—":num(x.tokens_per_right)
+   ]]),[]);
+   narrative(tabs[selected]+" · 开销明细",intro,"每答对一题的成本是全部维护与答题 token 除以正确数，包含失败的花费。生成次数计入维护。","检索动作只计主动搜索和读取。历史字符包含入口、搜索与读取的返回，每次只算一次。模型在后续回合看到的重复上下文计入答题 token。");
+  } else if(metric==="latency"){
+   paint(["方法","答题 p50 · 秒","答题 p95 · 秒","含排队 p50 · 秒","本地 p50 · ms","维护 API · 秒","初始化 · 秒"],r.map(x=>[x.arm,[
+    ...["answer_p50_ms","answer_p95_ms","queue_incl_p50_ms"].map(k=>fixed(x[k]/1000)),fixed(x.local_p50_ms,3),fixed(x.write_api_ms/1000),fixed(x.prepare_ms/1000)
+   ]]),[]);
+   narrative(tabs[selected]+" · 服务耗时",intro,"答题计入额度检查、推理接口和本地操作，排队另列。本地一栏是每题记忆入口和主动检索耗时的中位数。","末两列为全程累计。维护 API 只计模型响应。初始化受共用权重和执行顺序影响。接口延迟受网络、缓存和重试影响。");
+  } else if(cap==="all"){
+   const max=high(r,"tokens");
+   paint(["方法","答对",sql?"探索损失":"有据答对",sql?"探索次数":"正确拒答","合计 token","标价 · USD","服务中位数"],
+     r.map(x=>[x.arm,[score(x.correct,n),sql?x.regret:x.grounded+" / "+x.eligible,
+      sql?x.queries:x.refused+" / "+x.absent,costs(x,max),usd(x.list_usd),fixed(x.answer_p50_ms/1000,1)+" 秒"]]),colors);
+   narrative(tabs[selected]+" · 全程",intro,caution,"标价包含所有维护和答题调用。蓝色和斜纹部分按同一批任务里最高的 token 总量缩放。每题服务中位数只含答题环节。");
+  } else {
+   const b=data.budgets.filter(x=>x.track===id&&x.budget===Number(cap));
+   paint(["方法","全卷答对","已测题数",...(sql?[]:["有据答对"]),"已用 token","标价 · USD"],b.map(x=>[x.arm,[score(x.correct,n),x.done+" / "+n,...(sql?[]:[x.grounded+" / "+r[0].eligible]),costs({tokens:x.spent},Number(cap),false),usd(x.list_usd)]]),[colors[0],["cost","预算用量"]]);
+   narrative(tabs[selected]+" · 顺序预算",intro,"先支付该批建库和维护费用，再按原顺序答题。下一步超出预算就停止。未交付题对全卷正确数贡献为零。","根据原回执重算，保留当时的调用策略。已用 token 包含已付的维护费。");
+  }
+ }else if(selected==="trajectory"){
+  const rows=data.trajectory;
+  paint(["方法","主评分","连续工作","反馈后","旅行","合计 token","标价 · USD"], rows.map(x=>[x.arm,[score(x.primary,12),x.continuous+" / 4",x.feedback+" / 3",x.travel+" / 5",costs(x,high(rows,"tokens")),usd(x.list_usd)]]),colors);
+  narrative("R07 · 严格交付评分","每组提交 13 份结构化答卷，初次无反馈探索不计主分。","所有方法在自己答卷封存后才获得反馈。两次关键反馈均核验了归属和先后顺序。","这套回归题曾在旧版本研究中出现，实际使用的是本次统一的生成模型。");
+ }else if(selected==="multi"){
+  if(mode==="all"){
+   const reps=new Set(data.repetitions.map(x=>x.repeat)).size;
+   const rows=order.filter(a=>data.repetitions.some(r=>r.arm===a)).map(a=>{
+    const s=data.repetitions.filter(r=>r.arm===a);
+    return {arm:a,correct:total(s,"correct"),range:Math.min(...s.map(r=>r.correct))+" – "+Math.max(...s.map(r=>r.correct)),regret:total(s,"regret"),tokens:total(s,"tokens"),write_tokens:total(s,"write_tokens"),all:total(s,"cold_incl_correct")};
+   });
+   paint(["方法","有历史答对","单轮范围","探索损失","有历史 token","含冷启动答对"],rows.map(x=>[x.arm,[score(x.correct,25*reps),x.range,x.regret,costs(x,high(rows,"tokens")),x.all+" / "+30*reps]]),colors);
+   narrative("SQL · "+reps+" 轮合计","每轮按原顺序解答同样的 30 道题。前五题共用该轮无记忆组的答卷。","有历史阶段统计各轮第 6 至 30 题，包含对应的归档和维护开销。单轮范围为该阶段各轮答对题数的最小值和最大值。","相同题目重复测试能观察波动。独立题目仍只有 30 道。4,096 上限诊断未计入此表。");
+   return;
+  }
+  const top=mode==="high",rows=top?data.sensitivity:data.repetitions.filter(r=>r.repeat===Number(mode));
+  paint(["方法","答对","探索损失","探索次数","合计 token",top?"触顶中止":"服务中位数"],rows.map(x=>[x.arm,[score(x.correct,x.n),x.regret,x.queries,costs(x,high(rows,"tokens")),top?x.answer_cutoffs:fixed(x.answer_p50_ms/1000,1)+" 秒"]]),colors);
+  narrative(top?"SQL · 更高生成上限":"SQL · 有历史阶段",top?"主轮写入保持不变，解题上限提高至每步 4,096 token。展示全部 30 题。":"只看每轮第 6 至 30 题。探索损失越低越好。","重复实验每轮独立建库，不同轮次的 30 道题目相同。","提高生成上限的结果单列。没有替换原有轮次中的失败。");
+ }else if(selected==="local"){
+  const scale=!isNaN(Number(mode));
+  const rows=data.local.filter(t=>scale?t.group==="scale"&&t.documents===Number(mode):t.group===mode).sort((a,b)=>order.indexOf(a.arm)-order.indexOf(b.arm));
+  paint(["方法","库大小 · MiB",...(scale?["累计写入 · 秒"]:[]),"入口 · ms","搜索 · ms","读取 · ms"], rows.map(x=>[x.arm,[fixed(x.storage_mid_bytes/1048576),...(scale?[fixed(x.archive_p50_ms/1000,3)]:[]),...["open","search","read"].map(k=>fixed(x[k+"_wall_p50_ms"],3)+"<small>p95 "+fixed(x[k+"_wall_p95_ms"],3)+"</small>")]]),[]);
+  narrative("本地延迟 · 中位数与 p95",scale?"每条 4 KiB，三个独立库。每档预热两次后每库测 30 次。":"在已完成任务的副本上测试，包括完整的原件和各组实际维护的资料。","入口、搜索、读取分别计时。搜索词相同，各组的排名方法和返回字符数不同。读取按同一编号核对原件。","排除远程模型生成。项目库按文件字节统计，R07 的硬链接只算一次，共用依赖和模型权重另计。");
+ }else if(mode==="trace"){
+  const groups={hand:"交接 · 常规",tight:"交接 · 收紧",sql:"SQL",long:"长记忆"};
+  const rows=data.trace.map(x=>[groups[x.track]+(x.arm==="notes"?" · 默认":" · 目录"),[x.batches,x.queries,fixed(x.stock_ms,1),fixed(x.filtered_ms,1),fixed(x.build_ms,1),fixed(x.net_saved_ms,1)]]);
+  paint(["配置","批数","搜索次数","原版 · ms","预筛后 · ms","重建 · ms","净省时 · ms"],rows,[]);
+  narrative("索引试验 · 实际查询回放","恢复两组 wiki-notes 在原任务中实际发出的搜索。每条在原批次上测五对，汇总各条中位数。","净省时等于原版减去预筛后耗时和逐批重建开销。负值表示全程更慢。无查询的批次也计入重建开销。","本地试验中的轻量索引只记录哪些文档含有三字符片段。未更改产品。另一组静态文本可在场景中选择。");
+ }else{
+  const label={single:"唯一词",substring:"子串",unicode:"中文",punctuation:"含标点编号",folded:"大小写折叠",title:"标题",quoted:"双引号",short:"双字符",absent:"无命中",many:"每篇一次",frequent:"每篇多次"};
+  const r=data[mode];
+  paint(["词型","原版 · ms","预筛后 · ms","耗时比","预筛 p95 · ms"],r.map(x=>[label[x.kind],[fixed(x.stock_p50_ms),fixed(x.filtered_p50_ms),fixed(x.speed_ratio,1)+"×",fixed(x.filtered_p95_ms)]]),[]);
+  narrative("索引试验 · 静态文本","512 份文本，每种索引做 462 次完整返回核对。额外空间 "+fixed(r[0].index_bytes/1048576)+" MiB，单次建库中位数 "+fixed(r[0].build_ms)+" 毫秒。","耗时比是原版中位耗时除以预筛后中位耗时，超过 1 表示查询更快。索引只负责筛选，仍由原程序生成和核验命中。","本地实验没有变更插件。短词或版本变化时回退到原搜索。真实任务中的重建开销另见报告。");
+ }
+}
+for(const key of initTerms()){
+ const button=document.createElement("button");
+ button.type="button";button.value=key;button.textContent=tabs[key];
+ button.addEventListener("click",()=>setView(key));
+ byId("nav").append(button);
+}
+byId("variant").addEventListener("change",refreshBudget);
+byId("measure").addEventListener("change",refreshBudget);
+byId("budget").addEventListener("change",draw);
+byId("foot").textContent=data.foot;
+setView(selected);
+</script>
+</body>
+</html>
