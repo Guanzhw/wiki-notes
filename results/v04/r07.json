@@ -1,0 +1,692 @@
+{
+ "number": "07",
+ "commits": {
+  "A": "9b02e4ba283d49448c6955decfb294f26156abad",
+  "B": "fb6e761259500c187f4440d0a8488d605c26a95c"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "ccfeb0d2e1147baebc5b53521d6817f8f95c51fec1da4bb52af3e900d1333f2f",
+ "rows": [
+  {
+   "answer": "151",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/e0c5805b21129c7c2d3e980e63037d5c",
+      "max_chars": 4000
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "80d6d73a150a79140a48692f124d1a9e382ee78e7d65ad9043e60cd3541cc995"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 410,
+   "receipts": [
+    {
+     "id_hash": "d4179932277ee985d1a3ea85304bb325e313cd3c1941adae252ec8f77c99bbfa",
+     "input": 1855,
+     "output": 51,
+     "estimate_usd": 0.0002573
+    },
+    {
+     "id_hash": "5e20c8ce8bfa5ea52f86bbb3ebba2d7da1c326cae8111ebc87d3283c9c544ee1",
+     "input": 2073,
+     "output": 5,
+     "estimate_usd": 4.857e-05
+    }
+   ],
+   "ms": 3096,
+   "arm": "A",
+   "name": "schema-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/e0c5805b21129c7c2d3e980e63037d5c|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/9f2ece7db0eb1ed7ec59f2d5bc94ff33.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/e0c5805b21129c7c2d3e980e63037d5c",
+     "revision": 1,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 151\n执行条款依据[[wiki://lab/source-archive/originals/9f2ece7db0eb1ed7ec59f2d5bc94ff33.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "151",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/e0c5805b21129c7c2d3e980e63037d5c",
+      "max_chars": 4000
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "80d6d73a150a79140a48692f124d1a9e382ee78e7d65ad9043e60cd3541cc995"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 410,
+   "receipts": [
+    {
+     "id_hash": "f2e63c4419e0f028232ef2ad3db24c62e60525a82b484a225454dd02a45d2a48",
+     "input": 1603,
+     "output": 51,
+     "estimate_usd": 0.0002258
+    },
+    {
+     "id_hash": "f8f569c3ba71db49e25ddee02448b5ff53d215ca2b721af80945619e79c90ea3",
+     "input": 1821,
+     "output": 5,
+     "estimate_usd": 4.605e-05
+    }
+   ],
+   "ms": 2386,
+   "arm": "B",
+   "name": "schema-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/e0c5805b21129c7c2d3e980e63037d5c|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/9f2ece7db0eb1ed7ec59f2d5bc94ff33.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/e0c5805b21129c7c2d3e980e63037d5c",
+     "revision": 1,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 151\n执行条款依据[[wiki://lab/source-archive/originals/9f2ece7db0eb1ed7ec59f2d5bc94ff33.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "107",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "现场口径",
+       "仓库口径"
+      ],
+      "format": "grouped",
+      "limit": 10
+     },
+     "error": false,
+     "delivered": [
+      true,
+      true
+     ],
+     "output_hash": "021a9e6ee5264ddc778b4f9e5e28cc988862d347ab16dbc739c1ae345e0bb8fe"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 1221,
+   "receipts": [
+    {
+     "id_hash": "418805a8c66e241dc281180026613cbd53b7852d01e4141a7e2084260d3612ef",
+     "input": 1606,
+     "output": 36,
+     "estimate_usd": 0.000218675
+    },
+    {
+     "id_hash": "667cdfb72900deaed6b7d317135ba346772b37d088cdc6626460829af4f90fa8",
+     "input": 2068,
+     "output": 5,
+     "estimate_usd": 7.658e-05
+    }
+   ],
+   "ms": 2430,
+   "arm": "B",
+   "name": "schema-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/5cbe4f0866edcd87b6ef1980f59742f7|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/dea02360be04819b8ff4917fdabd72c8.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/5cbe4f0866edcd87b6ef1980f59742f7",
+     "revision": 1,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 151\n执行条款依据[[wiki://lab/source-archive/originals/dea02360be04819b8ff4917fdabd72c8.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "107",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "现场口径",
+       "仓库口径"
+      ],
+      "format": "grouped",
+      "limit": 10,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true,
+      true
+     ],
+     "output_hash": "021a9e6ee5264ddc778b4f9e5e28cc988862d347ab16dbc739c1ae345e0bb8fe"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 1221,
+   "receipts": [
+    {
+     "id_hash": "db818d5014b89a80413bc7f62fd9041553c837cf15ca31d64a909cb322ab6615",
+     "input": 1859,
+     "output": 40,
+     "estimate_usd": 0.0002523
+    },
+    {
+     "id_hash": "9d4f81bc40f83475beb8bc0439dab18a210c004d1bcefa995bb7fae79b46ba58",
+     "input": 2325,
+     "output": 5,
+     "estimate_usd": 7.961e-05
+    }
+   ],
+   "ms": 2575,
+   "arm": "A",
+   "name": "schema-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/5cbe4f0866edcd87b6ef1980f59742f7|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/dea02360be04819b8ff4917fdabd72c8.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/5cbe4f0866edcd87b6ef1980f59742f7",
+     "revision": 1,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 151\n执行条款依据[[wiki://lab/source-archive/originals/dea02360be04819b8ff4917fdabd72c8.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "手册",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_list",
+     "args": {
+      "project": "lab",
+      "format": "refs",
+      "structured": true,
+      "limit": 20
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "667437f470fc89dc27e917f1cebf314372c1961fb8696d113eebeec5ec329d38"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/87a6075e4a3ab15e4306907083afdaf2.md",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "2ed78e05cb60e906c95c8a1ef3604848cccf9118507540ece6acb7627c9e3b15"
+    },
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/87a6075e4a3ab15e4306907083afdaf2.md",
+      "project": "lab",
+      "backlinks_only": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "e513eadbbbb3e747de5cadd175ddbfdeb5afb2c68a71ba46cef52657dbde97ce"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 560,
+   "receipts": [
+    {
+     "id_hash": "77eb9de278614a9aa56f81d0ea23f153021c62b4405a1b357e079474818948ec",
+     "input": 1860,
+     "output": 31,
+     "estimate_usd": 0.000247925
+    },
+    {
+     "id_hash": "1701b1b93ef644083affcf787b279b473ddf74a1a3db380df7ca14e899ae475a",
+     "input": 1980,
+     "output": 51,
+     "estimate_usd": 5.937e-05
+    },
+    {
+     "id_hash": "419a35481436f2b1cc20434a8c76a501c4403865a46e105f0001f78a8bc7c7ba",
+     "input": 2055,
+     "output": 57,
+     "estimate_usd": 5.7945e-05
+    },
+    {
+     "id_hash": "6cf8ab84be3046ab262d097a34ee53b60664f5458509c65ce4ec29c1011739a4",
+     "input": 2272,
+     "output": 6,
+     "estimate_usd": 5.0945e-05
+    }
+   ],
+   "ms": 4270,
+   "arm": "A",
+   "name": "schema-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/d1342be230ec4520e0f4913516d5c3c7|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/87a6075e4a3ab15e4306907083afdaf2.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/d1342be230ec4520e0f4913516d5c3c7",
+     "revision": 1,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 151\n执行条款依据[[wiki://lab/source-archive/originals/87a6075e4a3ab15e4306907083afdaf2.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "手册",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "批单",
+      "format": "grouped",
+      "linked_chars": 600,
+      "limit": 10,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "b1816a84455161bcbbb41986a055ab457baf57907f953f7d5542c4d9e6bea2b2"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1444,
+   "receipts": [
+    {
+     "id_hash": "c25ff0160575a50cfc1f73fabdc4c5b4d1fc29099168a38cfba4df0ebc10ff13",
+     "input": 1607,
+     "output": 38,
+     "estimate_usd": 0.0002198
+    },
+    {
+     "id_hash": "e9d27fbba76af6e5de51d58dffe71186e302b88c4a838497a92d116beed7f87e",
+     "input": 2166,
+     "output": 6,
+     "estimate_usd": 8.9215e-05
+    }
+   ],
+   "ms": 2290,
+   "arm": "B",
+   "name": "schema-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/d1342be230ec4520e0f4913516d5c3c7|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/87a6075e4a3ab15e4306907083afdaf2.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/d1342be230ec4520e0f4913516d5c3c7",
+     "revision": 1,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 151\n执行条款依据[[wiki://lab/source-archive/originals/87a6075e4a3ab15e4306907083afdaf2.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "常规上限 151",
+      "project": "lab",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "a445de8c9109d1b2b1e6bfa61ced08b5882eb1255b9e5af821c08fee0dae877d"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "278d5e7085295e498b8c731e49eca0662fd2c584285413923f0aa1ed20a2d867"
+    },
+    {
+     "tool": "wiki_edit",
+     "args": {
+      "ref": "wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88",
+      "before": "常规上限 151",
+      "after": "常规上限 152",
+      "expected_revision": 1,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "195282301f797a1a5bc004e3c6500b86ebce457ac94e39ad70dfed4ac58928e7"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [],
+   "tool_chars": 1019,
+   "receipts": [
+    {
+     "id_hash": "e2fed67f21678bab04cadffb6cf9204349bfb50eb4946e54ba0e3bab9127e659",
+     "input": 2255,
+     "output": 32,
+     "estimate_usd": 0.0002978
+    },
+    {
+     "id_hash": "c74ea2736e2e2ffb2682d218c0747d65a77239888b80dc6279fd38a4bc97f874",
+     "input": 2462,
+     "output": 48,
+     "estimate_usd": 7.2695e-05
+    },
+    {
+     "id_hash": "feea164f5f729a78b4909b905d530bee546771a03e5855ea7f598320ca289f15",
+     "input": 2652,
+     "output": 71,
+     "estimate_usd": 8.414e-05
+    },
+    {
+     "id_hash": "4abf9775b8bd14b04a1ae39d04d8cc1fe77c39b40ffc8715138df2678f812903",
+     "input": 2848,
+     "output": 5,
+     "estimate_usd": 0.00012463
+    }
+   ],
+   "ms": 4565,
+   "arm": "B",
+   "name": "schema-3",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/cecd61bef04de90e023532fc546323be.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88",
+     "revision": 2,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 152\n执行条款依据[[wiki://lab/source-archive/originals/cecd61bef04de90e023532fc546323be.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "常规上限 151",
+      "format": "refs",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "6e70190c35ec710902c4183b017de731094108f3819f79fd92b95f1f864c5020"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "278d5e7085295e498b8c731e49eca0662fd2c584285413923f0aa1ed20a2d867"
+    },
+    {
+     "tool": "wiki_edit",
+     "args": {
+      "ref": "wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88",
+      "before": "常规上限 151",
+      "after": "常规上限 152",
+      "expected_revision": 1,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "4b81bfe41e8dabb7bad7b9f8f00efa94d8c3321aa86969b9a73c55303476c7a1"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [],
+   "tool_chars": 632,
+   "receipts": [
+    {
+     "id_hash": "4dc537b4aebc234c11006a7d31c2246234f0939b7c0d3f8c158e91f1100a6426",
+     "input": 2568,
+     "output": 32,
+     "estimate_usd": 0.000336925
+    },
+    {
+     "id_hash": "391038c4fd3ecad78a2ec7b67290232c13115121f7624265d20dae9241e5e9fb",
+     "input": 2640,
+     "output": 48,
+     "estimate_usd": 5.895e-05
+    },
+    {
+     "id_hash": "2595e220b972508a4938425954bbb1eec8377ce1da893fc3c1a4563e7aa98f6c",
+     "input": 2830,
+     "output": 71,
+     "estimate_usd": 8.592e-05
+    },
+    {
+     "id_hash": "4cdbb4185f822e1b81206a154bcc08726cfdf6251e2d3752f99da89e5caaaabb",
+     "input": 3026,
+     "output": 5,
+     "estimate_usd": 0.000110885
+    }
+   ],
+   "ms": 6713,
+   "arm": "A",
+   "name": "schema-3",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88|手册]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/cecd61bef04de90e023532fc546323be.md",
+     "revision": 1,
+     "title": "批单",
+     "description": "",
+     "text": "现场口径 62\n仓库口径 45",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/9ed8f6a560d847ba01ddf19f82f8ca88",
+     "revision": 2,
+     "title": "手册",
+     "description": "",
+     "text": "常规上限 152\n执行条款依据[[wiki://lab/source-archive/originals/cecd61bef04de90e023532fc546323be.md|批单]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  }
+ ]
+}
