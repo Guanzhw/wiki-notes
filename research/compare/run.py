@@ -67,6 +67,7 @@ def stage(arm, project, block, docs, commit):
         path = progress / (label + ".json")
         if not path.exists():
             meter = Meter(key + "-" + label)
+            resumed = (RUN / "private" / (meter.key + "-000.json")).is_file()
             before = store.usage.copy()
             t = T0()
             result = fn(meter)
@@ -77,6 +78,12 @@ def stage(arm, project, block, docs, commit):
                 result=result,
                 vectors=dict(store.usage - before),
             )
+            if resumed and row["receipts"]:
+                # The generation finished before the interrupted local write. Its original
+                # service and queue time are absent from this pass through the adapter.
+                prior = row["receipts"][0]
+                row["recovered_wait_ms"] = prior["ms"] + prior["queued_ms"]
+                row["ms"] += row["recovered_wait_ms"]
             save(path, row)
         rows.append(load(path))
 

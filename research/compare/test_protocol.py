@@ -104,6 +104,31 @@ class Properties(unittest.TestCase):
         self.assertFalse(c.apply({"file": "facts.md", "old": "one", "new": "two"}, False))
         self.assertEqual(c.read("facts"), "one one")
 
+    def test_mem0_rejects_non_object_facts_once_without_repair(self):
+        from .learned import Mem
+
+        mem = object.__new__(Mem)
+        doc = Doc("S01", "example", "source text")
+        for items in (["a"], [{"text": "ok"}, "bad"], ["s"] * 8):
+            fake = Fake({"memory": items})
+
+            class Adapter:
+                def add(self, *args, **kwargs):
+                    raw = mem.generate_response([], {"type": "json_object"})
+                    self.raw = raw
+                    return [x.get("text") for x in items]
+
+            mem.db = Adapter()
+            out = mem.add(doc, fake)
+            self.assertEqual(out, {"valid": False, "stored": 0, "reason": "string_memory_item"})
+            self.assertEqual(mem.db.raw, packet({"memory": items}))
+            self.assertEqual(len(fake.receipts), 1)
+        with (
+            patch.object(mem.db, "add", side_effect=AttributeError("unexpected")),
+            self.assertRaises(AttributeError),
+        ):
+            mem.add(doc, Fake())
+
     def test_metering(self):
         d = dict(
             id="sample",

@@ -63,9 +63,7 @@ def init_mem0(directory):
                         path=str(directory / "qdrant"), embedding_model_dims=DIMENSIONS, on_disk=True
                     ),
                 ),
-                embedder=dict(
-                    provider="fastembed", config=dict(model=EMBED_NAME, embedding_dims=DIMENSIONS)
-                ),
+                embedder=dict(provider="fastembed", config=dict(model=EMBED_NAME, embedding_dims=DIMENSIONS)),
             )
         )
 
@@ -91,17 +89,26 @@ class Mem:
     def generate_response(self, messages, response_format):
         assert response_format == {"type": "json_object"}
         text = self.meter.call(messages, 3200)
-        self.valid = isinstance(obj(text).get("memory"), list)
+        items = obj(text).get("memory")
+        self.valid = isinstance(items, list)
+        self.string_entries = self.valid and any(isinstance(item, str) for item in items)
         return text
 
     def add(self, doc, meter):
-        self.meter, self.valid = meter, False
-        result = self.db.add(
-            [dict(role="user", content=doc.text)],
-            user_id="shared",
-            infer=True,
-            metadata={"source_key": doc.key},
-        )
+        self.meter, self.valid, self.string_entries = meter, False, False
+        try:
+            result = self.db.add(
+                [dict(role="user", content=doc.text)],
+                user_id="shared",
+                infer=True,
+                metadata={"source_key": doc.key},
+            )
+        except AttributeError as error:
+            # Mem0 2.2.1 calls entry.get("text") before storing any facts. Preserve its failure,
+            # without reshaping the model response, hallucinating a fact or paying for a retry.
+            if not (self.string_entries and error.name == "get" and isinstance(error.obj, str)):
+                raise
+            return dict(valid=False, stored=0, reason="string_memory_item")
         return dict(valid=self.valid, stored=len(result["results"]))
 
     def search(self, question):
