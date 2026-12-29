@@ -106,6 +106,13 @@ class Project:
         return "SELECT o.*, NULL AS arxiv, NULL AS updated, NULL AS search_text FROM objects o"
 
     @classmethod
+    def search_rows(cls, db, key, *, media=False):
+        query = cls.select_objects(db)
+        if key is not None:
+            return db.execute(query + " WHERE o.id=?" + (" AND o.media_type!=''" if media else ""), (key,))
+        return db.execute(query + (" WHERE o.media_type!=''" if media else "") + " ORDER BY o.rowid")
+
+    @classmethod
     def get(cls, db, key):
         row = db.execute(cls.select_objects(db) + " WHERE o.id=?", (key,)).fetchone()
         if not row:

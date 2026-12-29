@@ -186,3 +186,25 @@ class Connections(unittest.TestCase):
             self.assertFalse(page["has_more"])
         for bad in [dict(snippet_chars=0, format="grouped"), dict(snippet_chars=25)]:
             self.assertTrue(call_tool(self.root, "wiki_search", {"query": "x", **bad})["isError"])
+
+    def test_scoped_search_matches_unscoped_filtering_and_skips_other_metadata(self):
+        from plugin.store import Project
+        rng = random.Random(903)
+        refs = [self.note(("匹配\n" * rng.randrange(1, 4)) + str(i), title="手册 " + str(i)) for i in range(15)]
+        (self.root / "a.txt").write_text("匹配")
+        refs.append(self.tool("create", attachment_path="a.txt")["ref"])
+        for query in ["匹配", "手册", "没有"]:
+            hits = self.tool("search", query=query, format="grouped", limit=100)["groups"][0]["hits"]
+            for ref in refs + ["objects/missing"]:
+                visited = []
+                original = Project.search_rows
+
+                def observe(db, key, **kwargs):
+                    for row in original(db, key, **kwargs):
+                        visited.append(row["id"])
+                        yield row
+
+                with patch.object(Project, "search_rows", staticmethod(observe)):
+                    page = self.tool("search", ref=ref, query=query, format="grouped")
+                self.assertTrue(all(ref.endswith("/" + key) for key in visited))
+                self.assertEqual(page["groups"][0]["hits"], [x for x in hits if x["ref"] == ref])

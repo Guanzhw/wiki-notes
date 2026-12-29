@@ -37,13 +37,11 @@ def timestamp(value):
     return (date if date.tzinfo else date.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
 
 
-def filters(project, req, key):
+def filters(project, req):
     since = timestamp(req["updated_after"]) if "updated_after" in req else None
     until = timestamp(req["updated_before"]) if "updated_before" in req else None
 
     def include(row):
-        if key is not None and row["id"] != key:
-            return False
         if req.get("kind") and row["kind"] != req["kind"]:
             return False
         if req.get("media_type") and not fnmatch.fnmatchcase(row["media_type"], req["media_type"]):
@@ -196,15 +194,15 @@ def search(project, req, queries, key=None):
     if cursor and output not in ("report", "grouped"):
         raise ValueError("Use format=grouped or report with a cursor")
     offset = positive(cursor.get("offset"), "cursor offset") if cursor else 0
-    include = filters(project, req, key)
+    include = filters(project, req)
     scan = bool(terms) and attachments != "metadata" and req.get("kind") in (None, "source")
     scan_pdf = scan and not any(k in req for k in ("section", "start_line", "end_line"))
-    stamps = prepare_pdfs(project, include, attachments == "refresh") if scan_pdf else {}
+    stamps = prepare_pdfs(project, include, attachments == "refresh", key) if scan_pdf else {}
     hits, warnings, pdf_snapshots = [], [], {}
     groups = {q: [] for q in terms}
     with project.transaction() as db:
         version = db.execute("SELECT version FROM state").fetchone()[0]
-        for row in db.execute(project.select_objects(db) + " ORDER BY o.rowid"):
+        for row in project.search_rows(db, key):
             if not include(row):
                 continue
             if scoped:

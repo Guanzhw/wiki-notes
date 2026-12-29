@@ -23,10 +23,10 @@ def _tools():
     return [(name, _stamp(Path(name))) for name in paths if name]
 
 
-def prepare_pdfs(project, include, refresh):
+def prepare_pdfs(project, include, refresh, key=None):
     """Extract outside project transactions. Publish each finished file independently."""
     with project.transaction() as db:
-        files = [row["file"] for row in db.execute(project.select_objects(db) + " WHERE media_type != ''")
+        files = [row["file"] for row in project.search_rows(db, key, media=True)
                  if include(row) and document_kind(row["media_type"], row["filename"]) == "pdf"
                  and not row["search_text"]]
     if not files:
@@ -41,7 +41,10 @@ def prepare_pdfs(project, include, refresh):
             CREATE TRIGGER IF NOT EXISTS forget_pdf AFTER DELETE ON objects
                 BEGIN DELETE FROM pdf_text WHERE file=old.file; END;
         """)
-        cached = dict(db.execute("SELECT file,stamp FROM pdf_text"))
+        if key is None:
+            cached = dict(db.execute("SELECT file,stamp FROM pdf_text"))
+        else:
+            cached = dict(db.execute("SELECT file,stamp FROM pdf_text WHERE file=?", (files[0],)))
         pending = {}
         for file in files:
             path = project.root / file
