@@ -83,7 +83,7 @@
     }
   },
   "read": {
-    "description": "Read one ref or ordered refs. Select inclusive text lines, a Markdown section or paragraph. max_chars limits each ref. Resume one ref with cursor. PDF physical_page is separate from lines. Check extraction_status and warnings. Legacy #L2-L4 and #page=14 work.",
+    "description": "Read a ref or ordered refs. To verify a rule and its cited evidence together use linked_chars=600, link_depth=2. For one fact select lines, section, paragraph or PDF physical_page. Limit each ref with max_chars, resume with cursor. Check extraction warnings.",
     "required": [],
     "properties": {
       "part": {
