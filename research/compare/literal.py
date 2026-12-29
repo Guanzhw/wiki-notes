@@ -4,6 +4,7 @@ No hook is installed in the product. Existing search still ranks and renders eve
 
 from contextlib import nullcontext
 from pathlib import Path
+import argparse
 import random
 import sqlite3
 import tempfile
@@ -36,11 +37,18 @@ class Snapshot:
         self.original = Project.search_rows
         self.candidates = None
 
+    suffix = ""
+
+    def expression(self, target):
+        return '"' + target.replace('"', '""') + '"'
+
     def build(self):
         with self.project.transaction() as db, self.db:
             self.version = db.execute("SELECT version FROM state").fetchone()[0]
             self.db.execute(
-                "CREATE VIRTUAL TABLE grams USING fts5(body,content='',tokenize='trigram case_sensitive 1')"
+                "CREATE VIRTUAL TABLE grams USING fts5(body,content='',tokenize='trigram case_sensitive 1'"
+                + self.suffix
+                + ")"
             )
             pairs = []
             for r in db.execute("SELECT rowid AS seq,* FROM objects ORDER BY rowid"):
@@ -61,7 +69,7 @@ class Snapshot:
                 or db.execute("SELECT version FROM state").fetchone()[0] != self.version
             ):
                 return self.original(db, key, media=media)
-            expr = '"' + target.replace('"', '""') + '"'
+            expr = self.expression(target)
             ids = [x[0] for x in self.db.execute("SELECT rowid FROM grams WHERE grams MATCH ?", (expr,))]
             self.candidates = len(ids)
             if not ids:
@@ -78,6 +86,16 @@ class Snapshot:
 
     def close(self):
         self.db.close()
+
+
+class Membership(Snapshot):
+    """Check if a document has the grams. Only the real search can confirm their positions."""
+
+    suffix = ", detail=none, columnsize=0"
+
+    def expression(self, target):
+        parts = dict.fromkeys(target[i : i + 3] for i in range(len(target) - 2))
+        return " AND ".join('"' + gram.replace('"', '""') + '"' for gram in list(parts)[:32])
 
 
 def probe(store, snapshot, query, fast):
@@ -102,13 +120,13 @@ def terms(i):
     }
 
 
-def experiment(root, repeat):
+def experiment(root, repeat, cls=Snapshot):
     docs = originals()
     store = Store("notes", root)
     for j in range(0, len(docs), 16):
         store.archive(docs[j : j + 16])
     before = size(root)
-    snap = Snapshot(root)
+    snap = cls(root)
     _, build = timed(snap.build)
     result = dict(
         repeat=repeat, storage=before, increment=size(root) - before, build=build, checks=0, queries=[]
@@ -155,8 +173,11 @@ def experiment(root, repeat):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compact", action="store_true")
+    compact = parser.parse_args().compact
     for i in range(3):
         with tempfile.TemporaryDirectory(dir=BASE) as tmp:
-            data = experiment(Path(tmp), i)
-            save(RUN / "literal" / f"sample-{i}.json", data)
+            data = experiment(Path(tmp), i, Membership if compact else Snapshot)
+            save(RUN / ("compact" if compact else "literal") / f"sample-{i}.json", data)
             print(i, data["checks"], data["increment"], data["build"], flush=True)

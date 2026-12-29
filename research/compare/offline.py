@@ -72,6 +72,7 @@ def assemble(directory):
     check_timing(timing)
     tables["local"] = m.timed_table(timing)
     tables["literal"] = m.literal_table(read("literal"))
+    tables["compact"] = m.literal_table(read("compact"))
     physical = {"main": main}
     series = [main]
     for tag in manifest["repeat_sets"]:

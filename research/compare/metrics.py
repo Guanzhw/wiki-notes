@@ -499,7 +499,9 @@ def literal_table(studies):
                 stock_p95_ms=pct([r["stock"]["wall_us"] / 1000 for r in v], 0.95),
                 filtered_p95_ms=pct([r["filtered"]["wall_us"] / 1000 for r in v], 0.95),
                 speed_ratio=round(base / fast, 3),
-                candidates=v[0]["candidates"],
+                candidate_p50=pct([q["candidates"] for q in v], 0.5)
+                if v[0]["candidates"] is not None
+                else "",
                 index_bytes=studies[0]["increment"],
                 build_ms=pct([x["build"]["wall_us"] / 1000 for x in studies], 0.5),
             )

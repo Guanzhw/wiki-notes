@@ -130,3 +130,27 @@ class Tests(unittest.TestCase):
                 self.assertIn("Memory closed", solve.inputs[-1])
             finally:
                 state.close()
+
+    def test_candidate_grams_are_not_evidence(self):
+        from .literal import Membership, Snapshot, originals, probe, terms
+        from .cases import Doc
+        from .stores import Store
+
+        for cls in (Membership, Snapshot):
+            with tempfile.TemporaryDirectory() as tmp:
+                store = Store("notes", Path(tmp))
+                docs = originals(8) + [Doc("S0099", "gram collision", "abc bcd cde def")]
+                store.archive(docs)
+                snap = cls(Path(tmp))
+                try:
+                    snap.build()
+                    for q in [*terms(6).values(), "abcdef", "BCd", "笔", "ße0006", "does not occur"]:
+                        self.assertEqual(probe(store, snap, q, False), probe(store, snap, q, True))
+                    store.archive([Doc("S0100", "fresh", "user: revised telemetry")])
+                    snap.candidates = None
+                    again = probe(store, snap, "revised", True)
+                    self.assertTrue(again["groups"][0]["hits"])
+                    self.assertIsNone(snap.candidates)
+                finally:
+                    snap.close()
+                    store.close()

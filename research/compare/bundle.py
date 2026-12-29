@@ -128,7 +128,7 @@ def prepare(dest, repeats, trajectory, high):
         )
     )
     save(dest / "audit.json", manifest)
-    for name in ("timing", "replay", "literal"):
+    for name in ("timing", "replay", "literal", "compact"):
         rows = [load(f) for f in sorted((BASE / "main" / name).glob("*.json"))]
         if name == "timing":
             audit.check_scale([r for r in rows if "points" in r])

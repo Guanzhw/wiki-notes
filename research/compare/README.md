@@ -38,6 +38,7 @@ touch "$SIX_ROOT/main/enabled"
 "$python_bin" -m research.compare.latency scale
 "$python_bin" -m research.compare.latency replay --with-long
 "$python_bin" -m research.compare.literal
+"$python_bin" -m research.compare.literal --compact
 ~~~
 
 按原顺序重启同一命令会保留已完成题。已回执但尚未完成的题按请求正文摘要恢复，摘要不合时中止。不要同时启动两个使用同一目录的写入进程。限流会降低发起频率并保留 HTTP 失败记录。运行 long 时可用 --start 和 --stop 在已确定的分层轮转顺序中分段，编号从 1 开始。不要只汇报成功段。
@@ -69,3 +70,5 @@ python3 research/compare/offline.py "$SIX_ROOT/new-results"
 - [Anthropic 上游配方](https://github.com/anthropics/claude-cookbooks/tree/6456e20168a6041444f863c702f8b742497b27a1/managed_agents)指定分析器与整理器角色。本地移植把当次文件和目录文本一次提供给模型，宿主执行 JSON 编辑、拒绝不明确替换、回读核对，串行实现。没有去模拟托管调度、动态的工具回合数或托管推理账单。Mem0 的新输入按一条带角色标识的完整存档传给原生推断，使用同一项目范围，检索最多八条。Qdrant 是本地模式。
 - [OpenCode 官方计量定义](https://github.com/anomalyco/opencode/blob/f58b1303b342c65d0c3f977cc2970d02da4fe393/services/site/src/docs/content/console/api/inference.mdx#L346-L353)把 list_cost 定义为按当时模型价格计算的美元金额，allowance 表示按套餐月度限额折算的美元用量，cost 是实际从余额扣除的美元金额。每份回执均检查通道。订阅固定费用未平摊到每题。累计 token 用 prompt_tokens + completion_tokens，保留缓存与推理的原始子项，子项异常单列。
 - literal.py 在独立进程和静态库中评估候选预筛选。它只处理这组普通 UTF-8 文本。SQLite 的 FTS5 trigram 索引缩小候选行集，然后调用现有搜索过程生成命中。短词和版本变化走全量搜索。未覆盖日常并发增删、附件提取、复杂过滤、归一化元数据、索引崩溃恢复或全量部署，不能作为直接上线依据。
+
+补充比较两种索引。第一份保存三字符片段的位置。第二份只保存文档是否含有这些片段，用最多 32 个不同片段取交集。即使一个文档包含所有片段，它们也可能不相邻。两种方法都交给原版搜索验证全文匹配并生成输出。三个独立重复，各用 11 类查询，每类 2 次预热和 12 次测量。结果按完整序列化返回逐字节核对，包含位置、顺序、分页和原文。受测物是 512 份各 4 KiB 的文本，含中英文、编号、标点和大小写变化，不能推断大规模混合附件的效果。
