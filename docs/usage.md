@@ -228,3 +228,5 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 `wiki_read(ref=指南引用, section="结算", linked_chars=800)` 返回选中正文和 `linked[]`。每个起点单独分配 800 个 Unicode 字符，按正文次序在本项目直连的文本原文之间共享。重复引用同一片段只读一次。根页的 `max_chars` 单独计算。省略 `linked_chars` 维持原来的读取行为。
 
 每项给出可直接回读的 `ref`（保留片段）、标题、版本、正文及 `has_more`。预算不足看 `links_truncated`，需要完整内容时再读该项的 `ref`。失效引用单独返回 `error`。只处理选区内完整的双括号引用，跳过其他项目、虚拟目录和未指定文本副本的二进制附件。PDF 图表要用 `wiki_read` 明确打开对应物理页。
+
+遇到「专题 → 规则 → 依据」时，可在同一次读取中传 `linked_chars=800, link_depth=2`。层数默认 1，多层时按广度优先返回，`via` 指向引出该项的引用，`depth` 标记层数。所有层共享同一笔预算，只展开已实际返回的文本，遇到循环或共享节点按完整引用去重。关联项的当前版本也计入本会话的阅读状态。
