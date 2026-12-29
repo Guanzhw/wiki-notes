@@ -14,7 +14,7 @@
     }
   },
   "edit": {
-    "description": "Edit one field atomically. Supply before/after or edits. Each passage must match uniquely without overlap in the original field. Use expected_revision to reject stale writes and wiki_batch for multiple refs or a preview.",
+    "description": "One field, atomic. Use before/after or unique nonoverlapping edits. Guard with expected_revision. For preview or multiple refs use wiki_batch.",
     "required": ["ref"],
     "properties": {
       "ref": {"type": "string", "description": "Object or editable INDEX ref"},
@@ -27,7 +27,7 @@
     }
   },
   "delete": {
-    "description": "Delete one object by ref. Deleting the editable INDEX clears it. Use wiki_batch for multiple refs.",
+    "description": "Delete one ref. Deleting INDEX clears it.",
     "required": ["ref"],
     "properties": {
       "ref": {"type": "string"},
@@ -36,15 +36,15 @@
     }
   },
   "batch": {
-    "description": "Apply ordered create, edit and delete operations across refs in one project. Atomic by default. Returns ok, committed and ordered items with ok/ref/revision/error/conflict. Preview with dry_run. Supply the same idempotency_key and manifest for a safe retry.",
+    "description": "Atomic ordered writes in one project. Preview with dry_run. Inspect committed and each item's ok, ref, revision, error and conflict. Retry identical manifests with idempotency_key.",
     "required": ["operations"],
     "properties": {
       "project": {"type": "string", "description": "One target project for the whole batch."},
-      "validate_links": {"type": "boolean", "description": "Atomic only. Check local links before commit or dry-run. Invalid links roll back with link_errors."},
+      "validate_links": {"type": "boolean", "description": "Check local links before commit or preview. Atomic only."},
       "atomic": {"type": "boolean", "default": true, "description": "False commits successful operations even if others fail."},
-      "dry_run": {"type": "boolean", "default": false, "description": "Validate and preview edits without publishing changes or consuming the key."},
+      "dry_run": {"type": "boolean", "default": false, "description": "Preview without consuming the key."},
       "idempotency_key": {"type": "string", "minLength": 1},
-      "expected_revision": {"type": "object", "description": "Optional map from edit or delete refs to required revisions.", "additionalProperties": {"type": "integer", "minimum": 1}},
+      "expected_revision": {"type": "object", "description": "Initial revisions keyed by ref.", "additionalProperties": {"type": "integer", "minimum": 1}},
       "operations": {
         "type": "array", "minItems": 1,
         "items": {
@@ -71,7 +71,7 @@
     }
   },
   "list": {
-    "description": "Browse in creation order, INDEX first. Set structured=true for {items, next_cursor, has_more} at any size. Legacy unpaged small lists return an array. Pass next_cursor as cursor with the same project and format.",
+    "description": "INDEX then creation order. structured=true guarantees items, next_cursor and has_more. Resume with cursor.",
     "required": [],
     "properties": {
       "format": {"type": "string", "enum": ["details", "refs"]},
@@ -83,11 +83,11 @@
     }
   },
   "read": {
-    "description": "Read a ref or ordered refs. To verify a rule and its cited evidence together use linked_chars=600, link_depth=2. For one fact select lines, section, paragraph or PDF physical_page. Limit each ref with max_chars, resume with cursor. Check extraction warnings.",
+    "description": "Read ref or ordered refs. For a rule and its evidence use linked_chars=600, link_depth=2. Select text or a PDF page. Resume one ref with cursor.",
     "required": [],
     "properties": {
       "part": {
-        "description": "Legacy fragment or one media locator. Prefer named selectors for text and PDF.",
+        "description": "Legacy fragment or media locator.",
         "oneOf": [
           {"type": "string", "description": "L2-L4, page=14, t=1,3 or xywh=0,0,100,80"},
           {"type": "object", "required": ["lines"], "additionalProperties": false, "properties": {"lines": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}}},
@@ -96,59 +96,59 @@
           {"type": "object", "required": ["xywh"], "additionalProperties": false, "properties": {"xywh": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}}}}
         ]
       },
-      "ref": {"type": "string", "description": "Copy a ref or [[wiki link]] from INDEX, list or search. A title alone is not a ref."},
+      "ref": {"type": "string", "description": "Copy a ref or [[link]], never a title."},
       "refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
       "start_line": {"type": "integer", "minimum": 1, "description": "First line, inclusive."},
       "end_line": {"type": "integer", "minimum": 1, "description": "Last line, inclusive."},
-      "section": {"type": "string", "description": "First matching Markdown heading including nested subsections."},
-      "paragraph": {"type": "integer", "minimum": 1, "description": "Blank-line-separated block in the section or document."},
-      "context_lines": {"type": "integer", "minimum": 0, "description": "Additional lines before and after selection."},
-      "link_depth": {"type": "integer", "minimum": 1, "description": "Hops to follow with linked_chars, default 1. Set 2 for a cited rule and its evidence."},
-      "linked_chars": {"type": "integer", "minimum": 1, "description": "Include linked evidence in this read. Total character budget across local text citations per root. See linked[] and links_truncated."},
-      "max_chars": {"type": "integer", "minimum": 1, "description": "Unicode characters per ref, including context."},
-      "physical_page": {"type": "integer", "minimum": 1, "description": "One-based physical PDF page, with image if supported."},
-      "cursor": {"type": "string", "description": "Resume with the same ref and its next_cursor. Stale revisions are rejected."},
+      "section": {"type": "string", "description": "First matching Markdown heading and children."},
+      "paragraph": {"type": "integer", "minimum": 1, "description": "Blank-line block within selection."},
+      "context_lines": {"type": "integer", "minimum": 0, "description": "Extra lines each side."},
+      "link_depth": {"type": "integer", "minimum": 1, "description": "Hops with linked_chars. Default 1."},
+      "linked_chars": {"type": "integer", "minimum": 1, "description": "Per root, shared across local citations. See linked[] and links_truncated."},
+      "max_chars": {"type": "integer", "minimum": 1, "description": "Unicode characters per root."},
+      "physical_page": {"type": "integer", "minimum": 1, "description": "1-based PDF page."},
+      "cursor": {"type": "string", "description": "Resume next_cursor on the same ref."},
       "view": {"type": "string", "enum": ["search_text"], "description": "Read the supplied attachment transcript."},
-      "structured": {"type": "boolean", "description": "Include reference and revision metadata for textual sources."},
+      "structured": {"type": "boolean", "description": "Include original text metadata."},
       "session": {"type": "string"},
       "project": {"type": "string"}
     }
   },
   "search": {
-    "description": "Literal substring search across notes and attachments. Spaces are literal. Use short independent terms in queries, not one space-separated query. format=grouped gives lines, context and paging per query. Other formats merge refs. Read hit.match_ref for evidence.",
+    "description": "Literal substring search. Spaces are literal. Use queries for separate terms. Grouped gives lines per term. Other formats merge refs. Read hit.match_ref.",
     "required": [],
     "properties": {
       "query": {"type": "string"},
       "queries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-      "format": {"type": "string", "enum": ["compact", "details", "refs", "report", "grouped"], "description": "grouped returns groups[].hits per query. report returns merged items. Both include extraction warnings and next_cursor."},
-      "linked_chars": {"type": "integer", "minimum": 1, "description": "Grouped only. Include direct citations from matching note lines in hits[].linked. Total evidence characters per group."},
-      "snippet_chars": {"type": "integer", "minimum": 1, "description": "Grouped only. Bound both snippet and context around the first match, in Unicode characters. Use match_ref for the full passage."},
-      "limit": {"type": "integer", "minimum": 1, "description": "Per query for grouped (default 25). Shared for merged formats (default all)."},
-      "cursor": {"type": "string", "description": "Resume the same grouped or report search. To resume one group use its query and next_cursor with identical filters."},
-      "ref": {"type": "string", "description": "Restrict to this page or source."},
+      "format": {"type": "string", "enum": ["compact", "details", "refs", "report", "grouped"], "description": "grouped returns groups[].hits, report returns items. Both support paging."},
+      "linked_chars": {"type": "integer", "minimum": 1, "description": "Grouped citation budget per query. See hits[].linked."},
+      "snippet_chars": {"type": "integer", "minimum": 1, "description": "Grouped snippet and context length around first match."},
+      "limit": {"type": "integer", "minimum": 1, "description": "Per group (default 25) or shared (default all)."},
+      "cursor": {"type": "string", "description": "Resume one query or all with same filters."},
+      "ref": {"type": "string", "description": "One object."},
       "kind": {"type": "string", "enum": ["index", "page", "source"]},
-      "title": {"type": "string", "description": "Exact title, ignoring case."},
-      "arxiv": {"type": "string", "description": "Exact paper ID in metadata, title or filename."},
-      "updated_after": {"type": "string", "description": "Inclusive ISO 8601 lower bound, UTC by default."},
-      "updated_before": {"type": "string", "description": "Inclusive ISO 8601 upper bound, UTC by default."},
+      "title": {"type": "string", "description": "Exact, case-insensitive."},
+      "arxiv": {"type": "string", "description": "Exact paper ID."},
+      "updated_after": {"type": "string", "description": "Inclusive ISO 8601, default UTC."},
+      "updated_before": {"type": "string", "description": "Inclusive ISO 8601, default UTC."},
       "media_type": {"type": "string", "description": "MIME pattern"},
-      "section": {"type": "string", "description": "Restrict to a Markdown section."},
+      "section": {"type": "string", "description": "Markdown section."},
       "start_line": {"type": "integer", "minimum": 1},
       "end_line": {"type": "integer", "minimum": 1},
       "context_lines": {"type": "integer", "minimum": 0},
-      "physical_page": {"type": "integer", "minimum": 1, "description": "Restrict to this physical PDF page."},
-      "attachments": {"type": "string", "enum": ["include", "metadata", "refresh"], "description": "Include extracted bodies by default, skip them with metadata, or refresh cached PDFs."},
+      "physical_page": {"type": "integer", "minimum": 1, "description": "1-based PDF page."},
+      "attachments": {"type": "string", "enum": ["include", "metadata", "refresh"], "description": "Search bodies, metadata only or re-extract."},
       "session": {"type": "string"},
       "project": {"type": "string"}
     }
   },
   "check": {
-    "description": "Check local backlinks, broken targets and text line ranges, orphans and duplicates. External links listed separately. Media page bounds are not checked.",
+    "description": "Check local backlinks, broken links, text ranges, orphans and duplicates. Media bounds unchecked.",
     "required": [],
     "properties": {
-      "impact_depth": {"type": "integer", "minimum": 1, "description": "With ref, follow reverse links this many hops. Review impacted[] via depth, via, snippet and match_ref."},
-      "backlinks_only": {"type": "boolean", "description": "Fast impact lookup. Return only backlinks with referring title, snippet and match_ref. No duplicate scan."},
-      "ref": {"type": "string", "description": "Optionally focus on one target and its incoming or outgoing links."},
+      "impact_depth": {"type": "integer", "minimum": 1, "description": "Follow incoming links N hops from ref. See impacted[]."},
+      "backlinks_only": {"type": "boolean", "description": "Only incoming lines with title, snippet and match_ref."},
+      "ref": {"type": "string", "description": "Focus on one object."},
       "project": {"type": "string"}
     }
   }
