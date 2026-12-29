@@ -128,11 +128,55 @@ def verify_rows(rows, root=RUN, full=True):
     return stats
 
 
+def timeout_text(ordinal):
+    return (
+        f"Query result ({ordinal}/15 queries used, {15 - ordinal} remaining):"
+        "\n\nERROR: query exceeded 10s timeout"
+    )
+
+
+def donor_returns(record, root, question, feedback=None):
+    """Check the control history against actual submissions and return hashes, without re-querying."""
+    n = int(record["id"][1:])
+    original = Doc(**load(root / "donors" / f"{n}.json"))
+    assert (original.key, original.title) == (f"S{n:02d}", f"Database exploration {n}")
+    prefix = "USER: " + question
+    assert original.body.startswith(prefix)
+    rest = original.body[len(prefix) :]
+    outputs = []
+    for i, call in enumerate(calls(record), 1):
+        last = i == len(calls(record))
+        if last and record["failure"] not in (None, "budget", "empty"):
+            break
+        msg = obj(load(root / "private" / (call["key"] + ".json"))["content"])
+        action = str(msg["action"]).upper()
+        value = msg.get("content")
+        content = str(value).strip() if type(value) in (int, float, str) else ""
+        step = f"\nAGENT {action}: {content}"
+        assert rest.startswith(step), (record["key"], i)
+        rest = rest[len(step) :]
+        if not last:
+            marker = "\nTOOL RESULT:\n"
+            assert action == "QUERY" and rest.startswith(marker)
+            rest = rest[len(marker) :]
+            ends = [k for c in ("\nAGENT ", "\nFEEDBACK:\n") if (k := rest.find(c)) >= 0]
+            split = min(ends)
+            out, rest = rest[:split], rest[split:]
+            assert digest(out) == record["observations"][len(outputs)], (record["key"], i)
+            outputs.append(out)
+    assert len(outputs) == len(record["observations"])
+    assert rest.startswith("\nFEEDBACK:\n")
+    if feedback is not None:
+        assert rest == "\nFEEDBACK:\n" + feedback
+    return outputs
+
+
 def replay_sql(rows, root=RUN):
     """Repeat the official task offline from actual JSON actions, independently of the solve loop."""
     db = Database(upstream())
     stats = Counter()
     changed = []
+    variations = []
     try:
         for r in rows:
             if r["type"] != "answer" or r["project"] != "sql":
@@ -141,6 +185,8 @@ def replay_sql(rows, root=RUN):
             db.task._current_question_idx = n - 1
             db.task._queries_this_question = 0
             db.task._awaiting_action = True
+            if r["arm"] == "none":
+                question = db.task.build_current_query().prompt
             obs = []
             for i, c in enumerate(calls(r)):
                 end = i == len(calls(r)) - 1
@@ -164,13 +210,27 @@ def replay_sql(rows, root=RUN):
             stats["observations"] += len(obs)
             if obs != r["observations"]:
                 changed.append(r["key"])
+            for j, (old, new) in enumerate(zip(r["observations"], obs, strict=True), 1):
+                cutoff = digest(timeout_text(j))
+                stats["live_query_timeouts"] += int(old == cutoff)
+                stats["replay_query_timeouts"] += int(new == cutoff)
+                if old != new:
+                    variations.append(
+                        dict(
+                            key=r["key"],
+                            query=j,
+                            live_ms=r["sql_ms"][j - 1],
+                            live_timeout=old == cutoff,
+                            replay_timeout=new == cutoff,
+                        )
+                    )
             if r["arm"] == "none":
-                original = Doc(**load(root / "donors" / f"{n}.json"))
-                assert original.body.endswith("FEEDBACK:\n" + result.observation.content)
+                observed = donor_returns(r, root, question, result.observation.content)
+                stats["control_observations"] += len(observed)
                 stats["control_feedback"] += 1
     finally:
         db.close()
-    return {**stats, "nonidentical_observations": changed}
+    return {**stats, "nonidentical_observations": changed, "variation": variations}
 
 
 def check_scale(rows):
@@ -183,9 +243,7 @@ def check_scale(rows):
         for j, b in enumerate(r["points"]):
             assert b["n"] == (8, 32, 128, 512)[j] and b["added"] == b["n"] - prev
             assert all(len(b[key]) == 30 for key in ("open", "search", "read"))
-            assert len(b["archive"]) == (
-                b["added"] if name[0] == "notes-single" else (b["added"] + 15) // 16
-            )
+            assert len(b["archive"]) == (b["added"] if name[0] == "notes-single" else (b["added"] + 15) // 16)
             assert b["storage"] > 0
             prev = b["n"]
     assert len(seen) == 12

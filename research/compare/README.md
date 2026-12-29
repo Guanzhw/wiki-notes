@@ -35,6 +35,7 @@ touch "$SIX_ROOT/main/enabled"
 "$python_bin" -m research.compare.run sql hand
 "$python_bin" -m research.compare.run long
 "$python_bin" -m research.compare.replay sql hand long
+"$python_bin" -m research.compare.check_prompts
 "$python_bin" -m research.compare.latency scale
 "$python_bin" -m research.compare.latency replay --with-long
 "$python_bin" -m research.compare.literal
@@ -82,6 +83,8 @@ python3 -m research.compare.render "$SIX_ROOT/new-results" "$SIX_ROOT/compare.ht
 实际查询诊断从已保存的响应里恢复 0.5.0 两组确实发出的非空 SEARCH，在各自当时的材料和索引上核对原结果摘要。每条查询先预热，再随机交替测 5 对，按逐查询中位数求和。另付每批重建一次轻量索引的开销，没有发出搜索的批次也付。达到收支平衡需要的查询数是在观测词频分布下的估算，不外推到其他语料。
 
 核对环境时，environment.py 会逐文件比对旧版引擎和候选实现、本版插件、短答规则和原始 R07 评估器。数据摘要、依赖版本、模型文件长度、CPU 和内存配额收在 audit.json 的 environment 中。共享的向量权重和语言模型只计一次，不重复摊到各个数据库。
+
+SQL 回放会再次按上游 10 秒上限执行实际查询。接近上限时，相同 SQL 在两次运行中可能分别返回结果和超时消息。原样回放的差异保留在 replay.jsonl.gz。对主轮所有提示摘要不同的 SQL 答卷，check_prompts.py 另做一次输入核对。对照组可以从存档恢复每次真实返回，其他组能按上游模板恢复超时文本，两者都要求与原回执摘要相同。剩余查询重新执行。完整请求再按摘要核对。此步骤只用于定位差异，不产生新的答卷或分数。audit.json 的 sql_input_check 和各轮 variation 分别给出这两种检查的结果。
 
 ### 补充的证据链分析
 

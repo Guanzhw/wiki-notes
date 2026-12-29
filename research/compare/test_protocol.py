@@ -133,6 +133,34 @@ class Properties(unittest.TestCase):
         row, _ = solve(Store("none", self.base), "x", 12000, item=item, meter=Fake({}))
         self.assertFalse(row["correct"])
 
+    def test_control_chain_preserves_exact_observations_and_feedback(self):
+        from dataclasses import asdict
+        from .audit import donor_returns, timeout_text
+        from .meter import save
+
+        db = Database(upstream())
+        self.addCleanup(db.close)
+        db.task.instances[0].update(answer="99", answer_type="integer")
+        query = db.task.build_current_query()
+        m = Fake({"action": "QUERY", "content": "SELECT 1"}, {"action": "ANSWER", "content": "98"})
+        with patch.object(db.task, "_execute_sql", return_value="ERROR: query exceeded 10s timeout"):
+            row, d = solve(Store("none", self.base), "x", 12000, database=db, meter=m)
+        row["type"] = "answer"
+        feedback = d.body.split("FEEDBACK:\n")[-1]
+        for i, raw in enumerate(
+            ({"action": "QUERY", "content": "SELECT 1"}, {"action": "ANSWER", "content": "98"})
+        ):
+            row["receipts"][i]["key"] = str(i)
+            save(self.base / "private" / f"{i}.json", {"content": packet(raw)})
+        f = self.base / "donors/1.json"
+        save(f, asdict(d))
+        self.assertEqual(donor_returns(row, self.base, query.prompt, feedback), [timeout_text(1)])
+        for needle in ("SELECT 1", "exceeded", "queries used", "98", "Correct answer"):
+            self.assertIn(needle, d.body)
+            save(f, dict(asdict(d), body=d.body.replace(needle, "corrupt")))
+            with self.assertRaises(AssertionError):
+                donor_returns(row, self.base, query.prompt, feedback)
+
     def test_sql_semantics(self):
         types = upstream()
         for n in (0, 1, 14, 15):

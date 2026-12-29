@@ -68,6 +68,16 @@ def assemble(directory):
     tables = m.table_set(main)
     replays = read("replay")
     checked = check_replay(replays)
+    differences = sorted(c for r in replays if r["project"] == "sql" for c in r["solve_mismatch"])
+    supplementary = manifest["sql_input_check"]
+    assert sorted(c for r in supplementary for c in r["initial"]) == differences
+    original = {r["key"]: r for r in main if r["type"] == "answer" and r["project"] == "sql"}
+    for row in supplementary:
+        record = original[row["key"]]
+        assert row["solve_prompts"] == len(record["receipts"])
+        assert set(row["initial"]) <= {c["key"] for c in record["receipts"]}
+        assert sum(row["original_inputs"].values()) == len(record["observations"])
+    checked["sql_followup_mismatches"] = sum(len(r["solve_mismatch"]) for r in supplementary)
     tables["discovery"] = m.evidence_table(main, replays)
     assert checked["write_prompts"] + checked["solve_prompts"] == m.usage(main)["calls"]
     assert checked["tool_returns"] == sum(len(r.get("memory", [])) for r in main)

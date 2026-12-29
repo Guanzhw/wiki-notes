@@ -134,6 +134,7 @@ def prepare(dest, repeats, trajectory, high):
         manifest["runs"]["trajectory"] = checks
         records.extend(paid)
     manifest["physical"] = metrics.usage(records)
+    manifest["sql_input_check"] = [load(f) for f in sorted((BASE / "main" / "input-check").glob("*.json"))]
     manifest["rejections"] = dict(
         audit.Counter(
             f"{x['stage']}-{x['error']}-{x['code']}"
