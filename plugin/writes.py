@@ -34,7 +34,7 @@ def attachment(req, directory):
         source = Path(directory) / req["attachment_path"]
         filename = req.get("attachment_filename") or source.name
         mime = req.get("media_type") or mimetypes.guess_type(filename)[0] or mimetypes.guess_type(source.name)[0]
-        data = source.read_bytes()
+        data = source
     else:
         asset = req["attachment"]
         if not isinstance(asset, dict) or not isinstance(asset.get("base64"), str):

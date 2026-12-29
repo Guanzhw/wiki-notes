@@ -1,5 +1,6 @@
 """Import only published content. Old directories remain usable by the old checkout."""
 
+import shutil
 import sqlite3
 import tempfile
 from contextlib import closing
@@ -22,7 +23,11 @@ def store_file(root, data, binary):
     sub = "attachments" if binary else "pages"
     name = sub + "/" + uuid4().hex + (".bin" if binary else ".md")
     try:
-        (root / name).write_bytes(data)
+        if isinstance(data, Path):
+            # Keep an independent copy even if the caller later edits its file.
+            shutil.copyfile(data, root / name)
+        else:
+            (root / name).write_bytes(data)
     except OSError:
         (root / name).unlink(missing_ok=True)
         raise
