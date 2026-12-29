@@ -192,6 +192,28 @@ class Tests(unittest.TestCase):
                 self.assertEqual(adapter_environment(True), ["SIX_ROOT"])
                 self.assertEqual(set(adapter_environment(False)), {key, "SIX_ROOT"})
 
+    def test_unsealed_delivery_never_counts_as_a_complete_score(self):
+        grades = []
+        for name, n in (("continuous", 4), ("feedback", 4), ("travel", 5)):
+            for i in range(n):
+                event = "before" if name == "feedback" and not i else str(i)
+                grades.append(dict(project=name, pos=i, status="pass", event_id=event, verified_family=True))
+        seals = {g["project"]: "digest" for g in grades}
+        all_valid = metrics.delivery_score(grades, seals)
+        self.assertEqual((12, 13), (all_valid["primary"], all_valid["all_13"]))
+        for i, g in enumerate(grades):
+            family = g["project"]
+            for status in ("missing", "malformed"):
+                invalid = [dict(t, verified_family=t["project"] != family) for t in grades]
+                invalid[i]["status"] = status
+                result = metrics.delivery_score(invalid, {**seals, family: None})
+                self.assertEqual(result["primary"], "")
+                self.assertEqual(result[family], "")
+                self.assertEqual(result["delivered"], 12)
+                self.assertFalse(result["complete"])
+                with self.assertRaises(AssertionError):
+                    metrics.delivery_score(invalid, seals)
+
     def test_four_tools_then_structured_delivery(self):
         from .trajectory import submit
         from .stores import Store

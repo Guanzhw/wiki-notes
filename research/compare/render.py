@@ -22,6 +22,7 @@ def render(out, tables, *, check_sample=False):
         "sensitivity",
         "local",
         "trajectory",
+        "trajectory-high",
     )
     payload = {k: tables[k] for k in fields if k in tables}
     if check_sample:

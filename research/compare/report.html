@@ -128,6 +128,7 @@ function setView(key){
  for(const b of byId("nav").children)b.setAttribute("aria-pressed",String(b.value===key));
  let modes=[];
  if(key==="hand")modes=[["hand","12,000 字符"],["tight","2,000 字符"]];
+ if(key==="trajectory")modes=[["trajectory","4,096 上限"],...(data["trajectory-high"]?.length?[["trajectory-high","16,384 上限"]]:[])];
  if(key==="local")modes=[["512","512 条"],["128","128 条"],["32","32 条"],["8","8 条"],["hand","交接库"],["long","长记忆库"],["sql","SQL 库"]].filter(o=>data.local.some(r=>r.group===o[0]||r.group==="scale"&&r.documents===Number(o[0])));
  if(key==="lookup")modes=[...(data.trace?.length?[["trace","实际搜索词"]]:[]),["compact","文档级索引"],["literal","位置索引"]];
  if(key==="multi")modes=[["all","各轮合计"],...Array.from(new Set(data.repetitions.map(r=>r.repeat))).map(i=>[String(i),"第 "+i+" 轮"]),...(data.sensitivity?.length?[["high","4,096 上限"]]:[])];
@@ -234,9 +235,10 @@ function draw(){
    narrative(tabs[selected]+" · 顺序预算",intro,"先支付该批建库和维护费用，再按原顺序答题。下一步超出预算就停止。未交付题对全卷正确数贡献为零。","根据原回执重算，保留当时的调用策略。已用 token 包含已付的维护费。");
   }
  }else if(selected==="trajectory"){
-  const rows=data.trajectory;
-  paint(["方法","主评分","连续工作","反馈后","旅行","合计 token","标价 · USD"], rows.map(x=>[x.arm,[score(x.primary,12),x.continuous+" / 4",x.feedback+" / 3",x.travel+" / 5",costs(x,high(rows,"tokens")),usd(x.list_usd)]]),colors);
-  narrative("R07 · 严格交付评分","每组提交 13 份结构化答卷，初次无反馈探索不计主分。","所有方法在自己答卷封存后才获得反馈。两次关键反馈均核验了归属和先后顺序。","这套回归题曾在旧版本研究中出现，实际使用的是本次统一的生成模型。");
+  const rows=data[mode];
+  const valid=(n,d)=>n===""?"未核验":n+" / "+d;
+  paint(["方法","有效交付","主评分","连续工作","反馈后","旅行","合计 token"], rows.map(x=>[x.arm,[x.delivered+" / 13",x.complete?score(x.primary,12):"未核验",valid(x.continuous,4),valid(x.feedback,3),valid(x.travel,5),costs(x,high(rows,"tokens"))]]),colors);
+  narrative("R07 · 连续交付",mode==="trajectory"?"每组应交 13 份结构化答卷，初次无反馈探索不计主分。":"所有配置在独立空库上重新完成相同任务。仅放宽单步答题上限。","每组只会收到自己已交答卷产生的反馈。反馈得分须通过两份关键反馈的归属和先后顺序核验。","未核验表示该组缺少有效交付或完整封存。缺交也计入成本。两个上限分别汇报，不挑选较好的成绩。");
  }else if(selected==="multi"){
   if(mode==="all"){
    const reps=new Set(data.repetitions.map(x=>x.repeat)).size;

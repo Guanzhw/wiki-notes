@@ -585,17 +585,51 @@ def timed_table(samples):
     return rows
 
 
-def trajectory_table(trajectories):
+def delivery_score(grades, seals):
+    expected = {"continuous": 4, "feedback": 4, "travel": 5}
+    assert len(grades) == sum(expected.values())
+    result = {}
+    for family, count in expected.items():
+        rows = [g for g in grades if g["project"] == family]
+        assert len(rows) == len({g["pos"] for g in rows}) == count
+        assert all(r["status"] in ("pass", "wrong", "missing", "malformed") for r in rows)
+        verified = bool(seals[family])
+        assert all(g["verified_family"] == verified for g in rows)
+        assert verified == all(g["status"] in ("pass", "wrong") for g in rows)
+        result[family] = (
+            sum(g["status"] == "pass" and g["event_id"] != "before" for g in rows) if verified else ""
+        )
+    (pilot,) = [r for r in grades if r["project"] == "feedback" and r["event_id"] == "before"]
+    eligible = all(seals.values())
+    return dict(
+        **result,
+        pilot=int(pilot["status"] == "pass") if seals["feedback"] else "",
+        primary=sum(result.values()) if eligible else "",
+        all_13=sum(r["status"] == "pass" for r in grades) if eligible else "",
+        complete=eligible,
+        delivered=sum(g["status"] in ("pass", "wrong") for g in grades),
+        missing=sum(g["status"] == "missing" for g in grades),
+        malformed=sum(g["status"] == "malformed" for g in grades),
+    )
+
+
+def trajectory_table(trajectories, limit=4096):
     out = []
     for run in trajectories:
         grades = run["grades"]
         actions = run["actions"]
         events = run["stages"]
-        assert len(grades) == 13 and all(r["status"] in ("pass", "wrong") for r in grades)
+        result = delivery_score(grades, run["seals"])
+        assert result["complete"] == bool(run["ledger"])
         assert len(events) == len(actions)
         assert all(x["status"] == "ok" for x in actions)
-        assert all(not s["dry"] and not s["failure"] for s in events)
-        assert run["binding"]["public_receipt_matches"] and len(run["binding"]["checks"]) == 2
+        assert all(not s["dry"] and s["arm"] == run["arm"] for s in events)
+        assert sum(bool(s["failure"]) for s in events) == result["missing"]
+        assert run["binding"]["public_receipt_matches"] == bool(run["seals"]["feedback"])
+        assert len(run["binding"]["checks"]) == (2 if run["seals"]["feedback"] else 0)
+        solve = [s for s in events if s["phase"] == "solve"]
+        assert len(solve) == 13 and all(s["memory_chars"] <= 12000 and len(s["memory"]) <= 5 for s in solve)
+        assert all(c["output"] <= limit for s in solve for c in s["receipts"])
         for stamp in run["binding"]["checks"].values():
             assert stamp["chronology_verified"]
             assert stamp["ingest_available"] == (run["arm"] != "none")
@@ -604,16 +638,9 @@ def trajectory_table(trajectories):
         total = usage(c0)
         for field in ("input", "output"):
             assert total[field] == sum(r["metrics"][field + "_tokens"] for r in actions)
-        row = dict(arm=run["arm"])
-        for project in ("continuous", "feedback", "travel"):
-            row[project] = sum(
-                g["status"] == "pass" for g in grades if g["project"] == project and g["event_id"] != "before"
-            )
-        pilot = next(r for r in grades if r["project"] == "feedback" and r["event_id"] == "before")
+        row = dict(arm=run["arm"], answer_limit=limit, **result)
         row.update(
-            pilot=int(pilot["status"] == "pass"),
-            primary=sum(row[k] for k in ("continuous", "feedback", "travel")),
-            all_13=sum(r["status"] == "pass" for r in grades),
+            solve_cutoffs=sum(c["finish"] == "length" for s in solve for c in s["receipts"]),
             write_tokens=tokens(write),
             solver_tokens=total["tokens"] - tokens(write),
             bound_posts=len(run["binding"]["checks"]),

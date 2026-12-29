@@ -146,15 +146,17 @@ def assemble(directory):
                 )
             )
         tables["sensitivity"] = rows
-    if manifest["trajectory"]:
-        extra = read("trajectory")
+    for tag, limit in (("trajectory", 4096), ("trajectory-high", 16384)):
+        if not manifest[tag]:
+            continue
+        extra = read(tag)
         assert len(extra) == len(m.ARMS)
         assert {r["arm"] for r in extra} == set(m.ARMS)
-        tables["trajectory"] = m.trajectory_table(extra)
-        tables["deliveries"] = [dict(arm=r["arm"], **row) for r in extra for row in r["grades"]]
-        physical["trajectory"] = [
-            dict(type="answer", receipts=s["receipts"]) for r in extra for s in r["stages"]
-        ]
+        tables[tag] = m.trajectory_table(extra, limit)
+        tables["deliveries"].extend(
+            dict(arm=r["arm"], limit=limit, **row) for r in extra for row in r["grades"]
+        )
+        physical[tag] = [dict(type="answer", receipts=s["receipts"]) for r in extra for s in r["stages"]]
     tables["physical"] = [dict(experiment=tag, **m.usage(rows)) for tag, rows in physical.items()]
     all_rows = [row for rows in physical.values() for row in rows]
     receipts = [c for row in all_rows for c in m.calls(row)]

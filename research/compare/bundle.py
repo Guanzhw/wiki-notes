@@ -1,22 +1,19 @@
 """Assemble a local research package. Source payloads, raw answers and account meters stay private."""
 
 import argparse
-import json
 import platform
 from pathlib import Path
 import shutil
-import subprocess
-import sys
 
 from . import audit
 from . import metrics
 from . import offline
 from .cases import BASE, ARMS
 from .environment import verify_environment
+from .deliveries import inspect
 from .meter import load, save
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
 
 
 def remove_private(stage):
@@ -57,35 +54,18 @@ def gather_run(name, dest):
     return checks, paid
 
 
-def trajectories(dest):
-    root = BASE / "trajectory"
-    bound = []
-    combined = []
-    for arm in ARMS:
-        value = load(root / "audited" / (arm + ".json"))
-        ledger = root / "sealed" / arm / "ledger.sqlite3"
-        arm_flag = "none" if arm == "none" else "wiki"
-        proof = subprocess.check_output(
-            [
-                sys.executable,
-                "-I",
-                "-B",
-                str(ROOT / "validation/r07/bind_receipt.py"),
-                str(ledger),
-                "--arm",
-                arm_flag,
-            ]
-        )
-        assert json.loads(proof) == value["binding"]
-        stages = [load(p) for p in sorted((root / "stages").glob(arm + "-*.json"))]
-        combined.extend(dict(type="answer", receipts=s["receipts"]) for s in stages)
-        bound.append(dict(**value, stages=stages))
+def trajectories(dest, tag):
+    root = BASE / tag
+    bound = [inspect(root, arm) for arm in ARMS]
+    combined = [dict(type="answer", receipts=s["receipts"]) for r in bound for s in r["stages"]]
     summary = audit.private_match(combined, root)
     for block in bound:
         for s in block["stages"]:
             remove_private(s)
-    assert len(metrics.trajectory_table(bound)) == len(ARMS)
-    audit.export(dest / "trajectory.jsonl.gz", bound)
+    limit = 4096 if tag == "trajectory" else 16384
+    rows = metrics.trajectory_table(bound, limit)
+    summary.update(eligible=[r["arm"] for r in rows if r["complete"]], limit=limit)
+    audit.export(dest / (tag + ".jsonl.gz"), bound)
     return summary, combined
 
 
@@ -132,10 +112,12 @@ def prepare(dest, repeats, trajectory, high):
         audit.export(dest / "index-cap-replay.jsonl.gz", proof)
         manifest["runs"]["index-cap"] = info
         records.extend(extra)
-    if trajectory:
-        checks, paid = trajectories(dest)
-        manifest["runs"]["trajectory"] = checks
-        records.extend(paid)
+    manifest["trajectory-high"] = trajectory and (BASE / "trajectory-high" / "stages").is_dir()
+    for tag in ("trajectory", "trajectory-high"):
+        if manifest[tag]:
+            checks, paid = trajectories(dest, tag)
+            manifest["runs"][tag] = checks
+            records.extend(paid)
     manifest["physical"] = metrics.usage(records)
     manifest["sql_input_check"] = [load(f) for f in sorted((BASE / "main" / "input-check").glob("*.json"))]
     manifest["rejections"] = dict(
