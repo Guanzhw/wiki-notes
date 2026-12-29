@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -73,6 +74,18 @@ def assemble(directory):
     tables["local"] = m.timed_table(timing)
     tables["literal"] = m.literal_table(read("literal"))
     tables["compact"] = m.literal_table(read("compact"))
+    traces = read("trace")
+    assert len(traces) == (5 + 12 + 20) * 2
+    seen_queries = Counter(
+        (r["key"], x["argument"])
+        for r in main
+        if r["arm"] in ("notes", "index")
+        for x in r.get("memory", [])
+        if x["action"] == "SEARCH" and not x["error"]
+    )
+    replayed = Counter((q["key"], q["argument"]) for row in traces for q in row["queries"])
+    assert seen_queries == replayed
+    tables["trace"] = m.trace_table(traces)
     physical = {"main": main}
     series = [main]
     for tag in manifest["repeat_sets"]:

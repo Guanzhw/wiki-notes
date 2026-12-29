@@ -507,3 +507,40 @@ def literal_table(studies):
             )
         )
     return rows
+
+
+def trace_table(rows):
+    groups = defaultdict(list)
+    for row in rows:
+        name = track(row)
+        groups[name, row["arm"]].append(row)
+        if name == "hand":
+            groups["tight", row["arm"]].append(row)
+    output = []
+    for (name, arm), parts in sorted(groups.items()):
+        cap = 2000 if name == "tight" else 12000
+        sample = [q for p in parts for q in p["queries"] if q["cap"] == cap]
+        stock = [pct([e["stock"]["wall_us"] / 1000 for e in q["items"]], 0.5) for q in sample]
+        fast = [pct([e["filtered"]["wall_us"] / 1000 for e in q["items"]], 0.5) for q in sample]
+        builds = sum(p["build"]["wall_us"] / 1000 for p in parts)
+        delta = sum(stock) - sum(fast)
+        output.append(
+            dict(
+                track=name,
+                arm=arm,
+                batches=len(parts),
+                queries=len(sample),
+                median_extra_bytes=pct([p["index_bytes"] for p in parts], 0.5),
+                stock_p50_ms=pct(stock, 0.5),
+                filtered_p50_ms=pct(fast, 0.5),
+                stock_ms=round(sum(stock), 3),
+                filtered_ms=round(sum(fast), 3),
+                build_ms=round(builds, 3),
+                combined_ms=round(sum(fast) + builds, 3),
+                net_saved_ms=round(delta - builds, 3),
+                break_even_queries_per_batch=round(builds * len(sample) / (delta * len(parts)), 2)
+                if delta > 0
+                else "",
+            )
+        )
+    return output
