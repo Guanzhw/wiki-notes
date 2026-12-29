@@ -82,3 +82,28 @@ class Connections(unittest.TestCase):
             self.assertEqual([r["ref"] for r in links], expected[:len(links)])
         for opts in [dict(link_depth=2), dict(link_depth=0, linked_chars=30)]:
             self.assertTrue(call_tool(self.root, "wiki_read", {"ref": root, **opts})["isError"])
+
+    def test_examples_do_not_create_edges_in_whole_sliced_or_resumed_reads(self):
+        for i, fence in enumerate(["```", "~~~~", "`"]):
+            example, rule = self.note(f"sample-{i}"), self.note(f"rule-{i}")
+            sample = f"[[{example}|code]]"
+            if i < 2:
+                lines = [fence + "md", sample, fence]
+            else:
+                lines = ["Example", f"`{sample}`", "End"]
+            text = "\r\n".join([*lines, f"[[{rule}]]"])
+            root = self.note(text)
+            with self.subTest(fence=fence, op="check"):
+                self.assertFalse(self.tool("check", ref=example)["backlinks"])
+                self.assertEqual(self.tool("check", ref=rule)["backlinks"],
+                                 [{"ref": root, "line": 4, "target": rule}])
+            with self.subTest(fence=fence, op="whole"):
+                result = self.read(root, linked_chars=1000)
+                self.assertEqual([r["ref"] for r in result["linked"]], [rule])
+            with self.subTest(fence=fence, op="line"):
+                self.assertFalse(self.read(root + "#L2", linked_chars=1000)["linked"])
+            with self.subTest(fence=fence, op="cursor"):
+                start = self.read(root, max_chars=text.index(sample), linked_chars=1000)
+                part = self.read(root, max_chars=len(sample), cursor=start["next_cursor"])
+                self.assertEqual(part["text"], sample)
+                self.assertFalse(part["linked"])

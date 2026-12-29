@@ -173,16 +173,17 @@ def read(store, current, req):
             for i, key, fragment in items:
                 try:
                     options, cursor = read_options(req, req.get("part", fragment))
+                    links = [] if "linked_chars" in options else None
                     if key == CATALOG:
                         rows = project.catalog(db)
                         text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for _, r in rows if r["kind"] == "source")
                         row = {"text": text, "ref": project.ref(key)}
                         if local:
-                            window(row, options, cursor)
+                            window(row, options, cursor, links=links)
                     else:
-                        row = project.read_row(db, key, session, options, cursor, req.get("delivery"))
-                    if "linked_chars" in options:
-                        linked_text(project, db, resolve, row, options, session)
+                        row = project.read_row(db, key, session, options, cursor, req.get("delivery"), links=links)
+                    if links is not None:
+                        linked_text(project, db, resolve, row, options, session, links)
                     if key == INDEX and not local and not fragment and not req.get("part"):
                         row["preview"] = [r["title"] for r in project.preview(db)]
                     plain = (

@@ -1,30 +1,23 @@
 """Local wiki citations, bounded text previews and integrity checks."""
 from collections import defaultdict, deque
 import hashlib
-import re
 
 from .documents import document_kind
 from .migration import CATALOG, INDEX
-from .ranges import read_options
+from .ranges import citations, read_options
 
 
-def citations(text):
-    for n, line in enumerate(text.splitlines(), 1):
-        for match in re.finditer(r"\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", line):
-            yield n, match[1]
-
-
-def linked_text(project, db, resolve, row, options, session):
+def linked_text(project, db, resolve, row, options, session, links):
     """Never open another project or decode a binary just to preview a link."""
     budget, depth = options["linked_chars"], options.get("link_depth", 1)
     seen = {row["ref"]}
     row["linked"] = []
     row["links_truncated"] = False
-    pending = deque([(row["ref"], row["text"], 1)])
+    pending = deque([(row["ref"], links, 1)])
     while pending:
-        parent, text, level = pending.popleft()
+        parent, targets, level = pending.popleft()
         origin = {"via": parent, "depth": level} if depth > 1 else {}
-        for _, target in citations(text):
+        for _, target in targets:
             try:
                 owner, key, fragment = resolve(target, project.project)
                 if owner != project.project or target.startswith("wiki-notes://") or key == CATALOG:
@@ -41,7 +34,8 @@ def linked_text(project, db, resolve, row, options, session):
                 mime = dest["media_type"]
                 if mime and "view" not in selection and document_kind(mime, dest["filename"]) != "text":
                     continue
-                child = project.read_row(db, key, None, selection, None, "text")
+                more = [] if level < depth else None
+                child = project.read_row(db, key, None, selection, None, "text", links=more)
                 if fragment and not child.get("line_range"):
                     raise ValueError("Empty citation range")
             except (ValueError, OSError, TypeError) as exc:
@@ -51,8 +45,8 @@ def linked_text(project, db, resolve, row, options, session):
                 project.delivered(db, session, key, child["revision"], child["title"])
             item = {k: child[k] for k in ("title", "revision", "text", "has_more")}
             row["linked"].append({**origin, "ref": ref, **item})
-            if level < depth:
-                pending.append((ref, child["text"], level + 1))
+            if more:
+                pending.append((ref, more, level + 1))
             budget -= len(child["text"])
             row["links_truncated"] |= child["has_more"]
 

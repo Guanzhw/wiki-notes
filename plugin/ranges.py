@@ -45,16 +45,42 @@ def validate_bounds(options):
         raise ValueError("Expected a nonempty section heading")
 
 
-def headings(lines):
+def markdown_lines(lines):
+    """Keep physical positions while ignoring Markdown fence contents."""
     fence = ""
-    for i, line in enumerate(lines):
+    for line in lines:
         if fence:
             if re.fullmatch(r" {0,3}" + fence[0] + "{" + str(len(fence)) + r",}\s*", line):
                 fence = ""
-            continue
-        start = re.match(r" {0,3}(`{3,}|~{3,})", line)
-        if start:
+            yield None
+        elif start := re.match(r" {0,3}(`{3,}|~{3,})", line):
             fence = start[1]
+            yield None
+        else:
+            yield line
+
+
+def citations(text, *, first=1, normalized=False, start=0, end=None):
+    """Parse in the original Markdown context, even for a slice inside a fence."""
+    lines = text.splitlines(keepends=True)
+    pos = 0
+    for n, (raw, line) in enumerate(zip(lines, markdown_lines(lines)), 1):
+        if n < first:
+            continue
+        if end is not None and pos >= end:
+            break
+        if line and "[[" in line:
+            # Mask same-line code spans without changing the offsets in a partial read.
+            line = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", lambda m: " " * len(m[0]), line)
+            for match in re.finditer(r"(?<!\\)\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", line):
+                if pos + match.start() >= start and (end is None or pos + match.end() <= end):
+                    yield n, match[1]
+        pos += len(raw.splitlines()[0]) + 1 if normalized else len(raw)
+
+
+def headings(lines):
+    for i, line in enumerate(markdown_lines(lines)):
+        if not line:
             continue
         heading = re.match(r" {0,3}(#{1,6})\s+(.+)", line)
         if heading:
@@ -118,7 +144,7 @@ def read_options(req, part):
     return options, cursor
 
 
-def window(result, options, cursor, *, pdf=False):
+def window(result, options, cursor, *, pdf=False, links=None):
     text = result["text"]
     start_line = 1
     selected_lines = None
@@ -150,6 +176,8 @@ def window(result, options, cursor, *, pdf=False):
             if cursor.get("signature") != signature or offset >= len(text):
                 raise ValueError("Stale or mismatched read cursor. Read the ref again.")
     end = min(offset + budget, len(text))
+    if links is not None:
+        links.extend(citations(result["text"], first=start_line, normalized=bool(selection), start=offset, end=end))
     result.update(text=text[offset:end], has_more=end < len(text), next_cursor=None)
     if result["has_more"]:
         result["next_cursor"] = encode_cursor(kind="read", signature=signature, offset=end, options=options)

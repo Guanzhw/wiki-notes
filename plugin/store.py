@@ -112,7 +112,7 @@ class Project:
             raise ValueError("Unknown object reference")
         return row
 
-    def read_row(self, db, key, session, options, cursor, delivery):
+    def read_row(self, db, key, session, options, cursor, delivery, *, links=None):
         row = self.get(db, key)
         result = self.info(row)
         part = locator(options.get("part"))
@@ -154,7 +154,7 @@ class Project:
             if row["kind"] == "source":
                 result["extraction_status"] = "ready"
             if part or local:
-                window(result, options, cursor)
+                window(result, options, cursor, links=links)
         elif local:
             raise ValueError("Text selection requires a readable document")
         elif delivery in ("description", "text") or (delivery == "images" and not mime.startswith("image/")):
