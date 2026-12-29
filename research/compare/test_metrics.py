@@ -182,6 +182,16 @@ class Tests(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 metrics.index_limit_count(rows[:-1])
 
+    def test_only_live_participant_gets_go_transport(self):
+        import os
+        from .trajectory import adapter_environment
+
+        keys = ("OPENCODE_API_KEY", "HTTPS_PROXY", "https_proxy", "SSL_CERT_FILE", "NO_PROXY")
+        for key in keys:
+            with patch.dict(os.environ, {key: "sample", "SIX_ROOT": ".", "UNRELATED": "private"}, clear=True):
+                self.assertEqual(adapter_environment(True), ["SIX_ROOT"])
+                self.assertEqual(set(adapter_environment(False)), {key, "SIX_ROOT"})
+
     def test_four_tools_then_structured_delivery(self):
         from .trajectory import submit
         from .stores import Store

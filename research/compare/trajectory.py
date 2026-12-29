@@ -96,9 +96,7 @@ def submit(store, meter, request, work, key, rec):
             )
             if len(view.calls) == 5 or not view.left:
                 context["next"] = "Memory closed. Return the final ANSWER object now."
-            messages.extend(
-                [dict(role="assistant", content=raw), dict(role="user", content=packet(context))]
-            )
+            messages.extend([dict(role="assistant", content=raw), dict(role="user", content=packet(context))])
             continue
         rec["failure"] = "memory_limit" if action in ("SEARCH", "READ") else "invalid_or_cutoff"
         break
@@ -193,6 +191,37 @@ def verify(arm):
     save(RUN / "audited" / (arm + ".json"), dict(arm=arm, binding=binding, actions=actions, grades=grades))
 
 
+def adapter_environment(dry):
+    names = [
+        "PYTHONPATH",
+        "SIX_ROOT",
+        "SIX_RUN",
+        "OPENBLAS_NUM_THREADS",
+        "OMP_NUM_THREADS",
+        "HF_HOME",
+        "HF_HUB_OFFLINE",
+        "MEM0_TELEMETRY",
+        "MEM0_DIR",
+        "FASTEMBED_CACHE_PATH",
+        "TOKENIZERS_PARALLELISM",
+    ]
+    if not dry:
+        # The original evaluator starts each participant with an empty network environment.
+        # Reuse the same HTTPS transport as the measured Go route in the parent process.
+        names.extend(
+            [
+                "OPENCODE_API_KEY",
+                "HTTPS_PROXY",
+                "https_proxy",
+                "NO_PROXY",
+                "no_proxy",
+                "SSL_CERT_FILE",
+                "SSL_CERT_DIR",
+            ]
+        )
+    return [name for name in names if name in os.environ]
+
+
 def experiment(dry, arms):
     assert RUN.name == ("trajectory-dry" if dry else "trajectory")
     if not dry:
@@ -227,24 +256,8 @@ def experiment(dry, arms):
             "--arms",
             "none" if arm == "none" else "wiki",
         ]
-        names = [
-            "PYTHONPATH",
-            "SIX_ROOT",
-            "SIX_RUN",
-            "OPENBLAS_NUM_THREADS",
-            "OMP_NUM_THREADS",
-            "HF_HOME",
-            "HF_HUB_OFFLINE",
-            "MEM0_TELEMETRY",
-            "MEM0_DIR",
-            "FASTEMBED_CACHE_PATH",
-            "TOKENIZERS_PARALLELISM",
-        ]
-        if not dry:
-            names.append("OPENCODE_API_KEY")
-        for key in names:
-            if key in os.environ:
-                cmd.extend(["--pass-env", key])
+        for key in adapter_environment(dry):
+            cmd.extend(["--pass-env", key])
         print("trajectory", arm, "dry" if dry else "measured", flush=True)
         run = subprocess.run(cmd, cwd=ROOT)
         try:
