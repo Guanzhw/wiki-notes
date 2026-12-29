@@ -11,7 +11,7 @@ agent 决定哪些知识值得保存。适合留下的是下一次工作会用�
 需要 Python 3.11+。从 npm tarball 安装时，在本机保留一份稳定的全局安装，然后从目标项目运行对应命令：
 
 ```sh
-npm install --global ./wiki-notes-0.4.0.tgz
+npm install --global ./wiki-notes-0.4.1.tgz
 wiki-notes install codex      # Codex CLI
 wiki-notes install opencode   # OpenCode
 ```
@@ -62,4 +62,5 @@ git clone https://github.com/Guanzhw/wiki-notes.git "$HOME/wiki-notes"
 - **安装、升级与排障** · [Codex CLI](integrations/codex/README.md) · [OpenCode](integrations/opencode/README.md) · [Pi](integrations/pi/README.md)
 - **接口与配置** · [Agent 工具、批量编辑和共享项目](docs/usage.md) · [Python 与 JSONL 接口](plugin/README.md)
 - **评测依据** · [0.4 系列十轮对照和一百次连续交接](results/v04/README.md) · [0.3 系列](results/v03/README.md) · [七轮实验结果及适用范围](https://github.com/Guanzhw/wiki-notes/blob/main/RESULTS.md)
+- **开发验证** · [Lean 4 证明与 Python 差分测试](verification/README.md)（仅开发者需要）
 - **问题反馈** · [GitHub Issues](https://github.com/Guanzhw/wiki-notes/issues)

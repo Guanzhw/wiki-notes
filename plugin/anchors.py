@@ -43,6 +43,22 @@ def targets(text):
     return {ref for _, ref in citations(text) if "#" in ref}
 
 
+def normalized_fragment(fragment):
+    """Line identity is the selected view and interval, independent of spelling."""
+    if not fragment or not fragment.removeprefix("search_text=").startswith("L"):
+        return fragment
+    try:
+        span = locator(fragment.removeprefix("search_text="))["lines"]
+    except ValueError:
+        return fragment
+    view = "search_text=" if fragment.startswith("search_text=") else ""
+    return view + f"L{span[0]}" + (f"-L{span[-1]}" if span[0] != span[-1] else "")
+
+
+def identity(target, key_for):
+    return key_for(target), normalized_fragment(target.partition("#")[2])
+
+
 def bind(project, db, owner, target, row, *, confirm=False):
     lines, start, end = passage(project, row, target.split("#", 1)[1])
     # A missing passage is not evidence. Only the write that first makes the
@@ -67,14 +83,34 @@ def sync(project, db, key, key_for, prior=(), *, legacy=False):
     if not owner or owner["media_type"]:
         return
     current = targets(project.text(owner))
-    previous = {r[0] for r in db.execute("SELECT target FROM citation_pins WHERE owner=?", (key,))}
-    for target in previous - current:
+    previous = {r["target"]: (r["revision"], r["head"], r["body"]) for r in db.execute(
+        "SELECT target,revision,head,body FROM citation_pins WHERE owner=?", (key,))}
+    added = current - previous.keys()
+    # Keep raw keys for old hosts. Capture the old bindings before removing a
+    # spelling, including untracked references supplied by legacy writers.
+    bindings = {}
+    if added:
+        for target in previous.keys() | set(prior):
+            try:
+                resolved = identity(target, key_for)
+            except (ValueError, TypeError):
+                continue
+            pin = previous.get(target)
+            # If legacy aliases disagree, do not guess which one was verified.
+            if resolved in bindings and bindings[resolved] != pin:
+                pin = None
+            bindings[resolved] = pin
+    for target in previous.keys() - current:
         db.execute("DELETE FROM citation_pins WHERE owner=? AND target=?", (key, target))
-    for target in current - previous:
+    for target in added:
         try:
-            row = project.get(db, key_for(target))
-            # Do not bless an old, untracked citation on an unrelated edit.
-            if (legacy or target in prior) and row["revision"] != 1:
+            resolved = identity(target, key_for)
+            pin = bindings.get(resolved)
+            if pin is not None:
+                db.execute("INSERT INTO citation_pins VALUES (?,?,?,?,?)", (key, target, *pin))
+                continue
+            row = project.get(db, resolved[0])
+            if (legacy or resolved in bindings) and row["revision"] != 1:
                 continue
             bind(project, db, key, target, row)
         except (ValueError, TypeError, OSError):
@@ -106,12 +142,11 @@ def confirm(project, db, owner, row, target, key_for):
                          "from the citing page after verifying that passage.")
     if owner["media_type"]:
         raise ValueError("Supply an existing local line citation")
+    wanted = row["id"], normalized_fragment(fragment)
     matched = []
     for ref in targets(project.text(owner)):
-        if ref.partition("#")[2] != fragment:
-            continue
         try:
-            if key_for(ref) == row["id"]:
+            if identity(ref, key_for) == wanted:
                 matched.append(ref)
         except (TypeError, ValueError):
             continue

@@ -2,7 +2,7 @@
 from collections import defaultdict, deque
 import hashlib
 
-from .anchors import drift
+from .anchors import drift, normalized_fragment
 from .documents import document_kind
 from .migration import CATALOG, INDEX
 from .ranges import citations, positive, read_options
@@ -14,6 +14,7 @@ def linked_text(project, db, resolve, row, options, session, links):
     budget, depth = options["linked_chars"], options.get("link_depth", 1)
     seen = {row["ref"]}
     checked = set()
+    warned = set()
     row["linked"] = []
     row["links_truncated"] = False
     pending = deque([(row["ref"], links, 1)])
@@ -27,12 +28,13 @@ def linked_text(project, db, resolve, row, options, session, links):
                 if owner != project.project or target.startswith("wiki-notes://") or key == CATALOG:
                     continue
                 ref = project.ref(key) + ("#" + fragment if fragment else "")
+                canonical = project.ref(key) + ("#" + normalized_fragment(fragment) if fragment else "")
                 # Content is shared, but each owner has its own evidence binding.
                 edge = parent_key, target
                 if edge in checked or (not fragment and ref in seen):
                     continue
                 checked.add(edge)
-                if not budget and ref not in seen:
+                if not budget and canonical not in seen:
                     row["links_truncated"] = True
                     return
                 dest = project.get(db, key)
@@ -42,11 +44,14 @@ def linked_text(project, db, resolve, row, options, session, links):
                     continue
                 changed = drift(project, db, parent_key, target, dest, fragment)
                 if changed:
+                    if (parent_key, canonical) in warned:
+                        continue
+                    warned.add((parent_key, canonical))
                     row["linked"].append({**origin, "ref": ref, **changed, "error": "Recheck the cited passage"})
                     continue
-                if ref in seen:
+                if canonical in seen:
                     continue
-                seen.add(ref)
+                seen.add(canonical)
                 selection.update(citation=True, max_chars=budget)
                 more = [] if level < depth else None
                 child = project.read_row(db, key, None, selection, None, "text", links=more)
