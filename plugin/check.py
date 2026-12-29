@@ -2,6 +2,7 @@
 from collections import defaultdict, deque
 import hashlib
 
+from .anchors import drift
 from .documents import document_kind
 from .migration import CATALOG, INDEX
 from .ranges import citations, read_options
@@ -17,6 +18,7 @@ def linked_text(project, db, resolve, row, options, session, links):
     pending = deque([(row["ref"], links, 1)])
     while pending:
         parent, targets, level = pending.popleft()
+        parent_key = resolve(parent, project.project)[1]
         origin = {"via": parent, "depth": level} if depth > 1 else {}
         for _, target in targets:
             try:
@@ -34,6 +36,10 @@ def linked_text(project, db, resolve, row, options, session, links):
                 selection, _ = read_options({"max_chars": budget}, fragment)
                 mime = dest["media_type"]
                 if mime and "view" not in selection and document_kind(mime, dest["filename"]) != "text":
+                    continue
+                changed = drift(project, db, parent_key, target, dest, fragment)
+                if changed:
+                    row["linked"].append({**origin, "ref": ref, **changed, "error": "Recheck the cited passage"})
                     continue
                 selection["citation"] = True
                 more = [] if level < depth else None
@@ -85,7 +91,7 @@ def check(project, resolve, focus=None, *, backlinks_only=False):
     copies = defaultdict(list)
     counts = {}
     with project.transaction() as db:
-        query = "SELECT id,title,media_type,filename,file FROM objects ORDER BY rowid"
+        query = "SELECT id,title,media_type,filename,file,revision FROM objects ORDER BY rowid"
         rows = {r["id"]: r for r in db.execute(query)}
         if focus is not None and focus not in rows:
             raise ValueError("Unknown object reference")
@@ -123,8 +129,12 @@ def check(project, resolve, focus=None, *, backlinks_only=False):
                 if dest in rows or dest == CATALOG:
                     if fragment and dest in rows and focus in (None, key):
                         reason = fragment_error(project, db, rows[dest], fragment, counts)
-                        if reason:
-                            broken.append({**edge, "reason": reason})
+                        changed = None
+                        if reason in (None, "out_of_range"):
+                            row_at_dest = project.get(db, dest) if fragment.startswith("search_text=") else rows[dest]
+                            changed = drift(project, db, key, target, row_at_dest, fragment)
+                        if changed or reason:
+                            broken.append({**edge, **(changed or {"reason": reason})})
                     if focus in (None, dest):
                         links.append({**edge, "target": project.ref(dest)})
                 elif focus in (None, key):

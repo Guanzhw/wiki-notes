@@ -226,7 +226,7 @@ def route_request(store, current, request, *, peers=None, directory="."):
     if op == "ingest":
         request = {"op": "create", "kind": "source", "text": request["source"]}
     if op in ("create", "ingest", "edit", "delete"):
-        with writing(project, directory) as writer:
+        with writing(project, directory, key_for) as writer:
             return writer.apply(request, key)
     if op == "search":
         return search(project, request, values(request, "query", "queries"), key)

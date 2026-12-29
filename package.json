@@ -1,6 +1,6 @@
 {
   "name": "wiki-notes",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Shared local project notes for Codex CLI, OpenCode and Pi",
   "repository": { "type": "git", "url": "git+https://github.com/Guanzhw/wiki-notes.git" },
   "homepage": "https://github.com/Guanzhw/wiki-notes",
@@ -10,7 +10,7 @@
   "files": [
     "bin", "docs/usage.md", "plugin/README.md", "plugin/gardener.md",
     "plugin/__init__.py", "plugin/wiki_notes.py", "plugin/wiki_memory.py", "plugin/store.py", "plugin/migration.py", "plugin/documents.py", "plugin/pdf_unicode.py", "plugin/document_search.py",
-    "plugin/ranges.py", "plugin/writes.py", "plugin/search.py", "plugin/check.py",
+    "plugin/anchors.py", "plugin/ranges.py", "plugin/writes.py", "plugin/search.py", "plugin/check.py",
     "integrations/bridge.py", "integrations/doctor.py", "integrations/migrate.py", "integrations/tools.json", "integrations/gardener.py", "integrations/mcp_server.py",
     "integrations/node_bridge.mjs", "integrations/object_tools.mjs",
     "integrations/codex/install.py", "integrations/codex/session_start.py", "integrations/codex/README.md",

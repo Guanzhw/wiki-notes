@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 from uuid import uuid4
 
+from . import anchors
 from .migration import INDEX, ORIGINALS, source_title, store_file
 from .documents import document_kind
 
@@ -90,6 +91,7 @@ class Writer:
         self.project, self.db, self.directory = project, db, directory
         self.dry_run = dry_run
         self.new_files, self.obsolete = [], []
+        self.dirty = set()
         db.execute("""CREATE TABLE IF NOT EXISTS note_metadata(
                       object_id TEXT PRIMARY KEY, arxiv TEXT, updated TEXT, search_text TEXT)""")
         db.execute("""CREATE TRIGGER IF NOT EXISTS forget_metadata AFTER DELETE ON objects
@@ -110,6 +112,8 @@ class Writer:
                 (self.project.root / file).unlink(missing_ok=True)
 
     def update(self, key, changes):
+        if "file" in changes:
+            self.dirty.add(key)
         fields = "".join(f"{field}=?," for field in changes if field != "arxiv")
         values = [value for field, value in changes.items() if field != "arxiv"]
         self.db.execute(f"UPDATE objects SET {fields}revision=revision+1 WHERE id=?", (*values, key))
@@ -161,6 +165,8 @@ class Writer:
             (key, req.get("arxiv"), now(), req.get("search_text")),
         )
         self.project.changed(self.db)
+        if not mime and "[[" in text:
+            self.dirty.add(key)
         return self.receipt(key, True)
 
     def receipt(self, key, created):
@@ -231,16 +237,19 @@ class Writer:
 
 
 @contextmanager
-def writing(project, directory, dry_run=False):
+def writing(project, directory, key_for, dry_run=False):
     """Keep old bytes until commit. On rollback remove only newly allocated files."""
     committed = False
     with project.transaction(write=True) as db:
         writer = Writer(project, db, directory, dry_run)
         try:
+            anchors.initialize(project, db, key_for)
             yield writer
             if dry_run or not db.in_transaction:
                 db.rollback()
             else:
+                for key in writer.dirty:
+                    anchors.sync(project, db, key, key_for)
                 db.commit()
                 committed = True
         finally:
@@ -341,7 +350,7 @@ def batch(project, req, key_for, directory):
             raise ValueError("Inconsistent expected_revision")
         guards[key] = revision_number(version)
 
-    with writing(project, directory, dry_run) as writer:
+    with writing(project, directory, key_for, dry_run) as writer:
         db = writer.db
         if token and not dry_run:
             # Store a fingerprint and compact receipts only, never prior text or patches.
