@@ -145,6 +145,7 @@ def assemble(directory):
         physical[tag] = cases
         series.append(cases)
     tables["repetitions"] = m.repeated_sql(series)
+    tables["sql-totals"] = m.sql_totals(series)
     tables["sql-stability"] = m.sql_stability(series)
     tables["sql-budgets"] = m.sql_budgets(series)
     tables["sql-index"] = m.sql_index(series)

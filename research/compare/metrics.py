@@ -786,6 +786,42 @@ def sql_stability(runs):
     return results
 
 
+def sql_totals(runs):
+    """Pool per-question latencies, never the medians of individual trials."""
+    output = []
+    for a in ARMS:
+        blocks = [scenario(run, "sql", a) for run in runs]
+        for start in (1, 6):
+            data = [r for stream in blocks for r in stream if start == 1 or r["block"] > 1]
+            answers = [r for r in data if r["type"] == "answer"]
+            elapsed = [service(r) for r in answers]
+            assert len(answers) == len(blocks) * (31 - start)
+            writes = [r for r in data if r["type"] == "write"]
+            counts = quality(answers)
+            output.append(
+                dict(
+                    arm=a,
+                    first_question=start,
+                    runs=len(blocks),
+                    distinct_questions=len({r["id"] for r in answers}),
+                    n=counts["n"],
+                    correct=counts["correct"],
+                    queries=counts["queries"],
+                    regret=counts["regret"],
+                    reward=counts["reward"],
+                    failed=counts["failed"],
+                    answer_cutoffs=sum(r["failure"] == "incomplete" for r in answers),
+                    write_tokens=tokens(writes),
+                    answer_tokens=tokens(answers),
+                    answer_service_ms=round(math.fsum(elapsed), 3),
+                    answer_p50_ms=pct(elapsed, 0.5),
+                    answer_p95_ms=pct(elapsed, 0.95),
+                    **usage(data),
+                )
+            )
+    return output
+
+
 def sql_budgets(runs):
     """A fresh, identical per-run cap, including that run's shared cold block and all prior writes."""
     return [

@@ -194,6 +194,14 @@ class Tests(unittest.TestCase):
         points = [r for r in metrics.sql_budgets(trials) if r["budget"] == 10000 and r["arm"] == "notes"]
         self.assertEqual([10, 10, 10], [r["done"] for r in points])
         self.assertEqual([5, 6, 6], [r["correct"] for r in points])
+        for k, trial in enumerate(trials):
+            for row in trial:
+                row.update(kind="sql", required=[], failure=None, memory=[], queries=1, reward=0.0)
+                row["receipts"][0]["ms"] = 10 if k == 2 or int(row["id"][1:]) <= 17 else 1
+        cold, warm = [r for r in metrics.sql_totals(trials) if r["arm"] == "notes"]
+        self.assertEqual((90, 75, 25, 2), (cold["n"], warm["n"], warm["distinct_questions"], warm["correct"]))
+        # Two rounds have median 1, but the pooled median is 10.
+        self.assertEqual((75000, 10), (warm["tokens"], warm["answer_p50_ms"]))
 
     def test_original_post_and_index_label_are_separate(self):
         from .trajectory import Native, Observation
