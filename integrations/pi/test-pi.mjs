@@ -115,6 +115,13 @@ try {
   assert.deepEqual(hits.find(hit => hit.ref === page.ref).matched_queries, ["beta", "alpha"]);
   const best = await reader.tool("wiki_search", {queries:["marble-8317", "beta", "alpha"], format:"refs", limit:1});
   assert.deepEqual(JSON.parse(best), [page.ref]);
+  const report = await reader.rawTool("wiki_read", {
+    format:"report", refs:[{ref:page.ref, max_chars:4}, "objects/missing", media.ref]});
+  assert.deepEqual(JSON.parse(report.content[0].text), report.details);
+  assert.equal(report.details.items[0].text, "beta");
+  assert.equal(report.details.items[1].ok, false);
+  assert.equal(report.details.items[2].attachment_number, 1);
+  assert.deepEqual(report.content[1], imageRead.content[1]);
   const batch = await reader.rawTool("wiki_read", {refs:["INDEX.md", page.ref, media.ref]});
   assert.deepEqual(JSON.parse(batch.content[0].text).preview, directory.slice(1).reverse().map(row => row.title));
   assert.equal(JSON.parse(batch.content[1].text).text, "beta alpha");

@@ -74,7 +74,7 @@ def values(req, single, plural):
     if (
         not isinstance(items, list)
         or (plural in req and not items)
-        or not all(isinstance(x, str) for x in items)
+        or not all(isinstance(x, str) or (plural == "refs" and isinstance(x, dict)) for x in items)
     ):
         raise ValueError(f"Supply {plural} as a nonempty array of strings")
     if single in req:
@@ -140,13 +140,15 @@ def prepare(store, target, req, peers):
 
 
 def read(store, current, req):
-    refs = values(req, "ref", "refs")
+    selections = values(req, "ref", "refs")
+    refs = [item.get("ref") if isinstance(item, dict) else item for item in selections]
     if not refs:
         raise ValueError("Supply ref or refs")
-    batch = "refs" in req
+    report = req.get("format") == "report"
+    batch = "refs" in req or report
+    delivery = req.get("delivery", "mcp" if report else None)
     if "cursor" in req and len(refs) != 1:
         raise ValueError("Resume one ref per read cursor")
-    local = any(k in req for k in READ_OPTIONS)
     result = [None] * len(refs)
     groups = {}
 
@@ -160,22 +162,31 @@ def read(store, current, req):
 
     for i, ref in enumerate(refs):
         try:
+            choice = selections[i]
+            if isinstance(choice, dict):
+                unknown = choice.keys() - {"ref", *READ_OPTIONS}
+                if unknown:
+                    raise ValueError("Unknown read selection: " + min(unknown))
+                selection = {**req, **choice}
+            else:
+                selection = req
+            local = any(k in selection for k in READ_OPTIONS)
             if ref == GARDENER_REF:
                 text = Path(__file__).with_name("gardener.md").read_text(encoding="utf-8")
                 guide = {"ref": ref, "text": text}
-                result[i] = window(guide, *read_options(req, None)) if local else guide if batch else text
+                result[i] = window(guide, *read_options(selection, None)) if local else guide if batch else text
                 continue
             target, key, fragment = resolve(ref, current, req.get("project"))
-            groups.setdefault(target, []).append((i, key, fragment))
+            groups.setdefault(target, []).append((i, key, fragment, selection, local))
         except (TypeError, ValueError) as exc:
             fail(i, exc)
     for target, items in groups.items():
         project = Project(store, target)
         session = req.get("session") or (req.get("default_session") if target == current else None)
         with project.transaction(write=bool(session)) as db:
-            for i, key, fragment in items:
+            for i, key, fragment, selection, local in items:
                 try:
-                    options, cursor = read_options(req, req.get("part", fragment))
+                    options, cursor = read_options(selection, selection.get("part", fragment))
                     links = [] if "linked_chars" in options else None
                     if key == CATALOG:
                         rows = project.catalog(db)
@@ -184,7 +195,7 @@ def read(store, current, req):
                         if local:
                             window(row, options, cursor, links=links)
                     else:
-                        row = project.read_row(db, key, session, options, cursor, req.get("delivery"), links=links)
+                        row = project.read_row(db, key, session, options, cursor, delivery, links=links)
                     if links is not None:
                         linked_text(project, db, resolve, row, options, session, links)
                     if key == INDEX and not local and not fragment and not req.get("part"):
@@ -199,8 +210,11 @@ def read(store, current, req):
                         )
                     )
                     result[i] = row["text"] if not batch and plain and not local and "view" not in row else row
-                except (ValueError, FileNotFoundError) as exc:
+                except (TypeError, ValueError, FileNotFoundError) as exc:
                     fail(i, exc)
+    if report:
+        return {"items": [{"ref": refs[i], "revision": None, "error": None, **row,
+                           "index": i, "ok": "error" not in row} for i, row in enumerate(result)]}
     return result if batch else result[0]
 
 
@@ -237,7 +251,8 @@ def route_request(store, current, request, *, peers=None, directory="."):
         return search(project, request, values(request, "query", "queries"), key, resolve, session)
     if op == "list":
         items, next_cursor = project.list_page(request.get("limit", 25), request.get("cursor"))
-        if request.get("format") != "details":
+        structured = request.get("structured") or request.get("format") == "report"
+        if request.get("format") not in ("details", "report"):
             items = [row["ref"] for row in items]
             if not selected:
                 items = [
@@ -245,10 +260,10 @@ def route_request(store, current, request, *, peers=None, directory="."):
                     for r in items
                 ]
         # Preserve the original array for complete, unpaged listings of small projects.
-        if not request.get("structured") and next_cursor is None and "limit" not in request and "cursor" not in request:
+        if not structured and next_cursor is None and "limit" not in request and "cursor" not in request:
             return items
         page = {"items": items, "next_cursor": next_cursor}
-        if request.get("structured"):
+        if structured:
             page["has_more"] = next_cursor is not None
         return page
     session = request.get("session")

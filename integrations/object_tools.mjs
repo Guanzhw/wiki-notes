@@ -56,3 +56,19 @@ export async function liveIndex(ctx, send) {
   ctx.pending = view.editable_index.changes;
   return [view.index, ...ctx.pending.map(c => `${c.change}: ${c.title} (${c.ref})`)].join("\n");
 }
+
+// Keep one parseable report, with native media in the same order as the rows.
+export function readReport(result, parts) {
+  const attachments = [];
+  const items = result.items.map(item => {
+    const { data, page_png, ...metadata } = item;
+    if (data || page_png) {
+      const media = parts(item).filter(part => part.type !== "text");
+      if (media.length) metadata.attachment_number = attachments.length + 1;
+      attachments.push(...media);
+    }
+    return metadata;
+  });
+  const details = { items };
+  return { details, content: [{ type: "text", text: JSON.stringify(details) }, ...attachments] };
+}

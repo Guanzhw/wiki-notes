@@ -1,4 +1,4 @@
-import { tools, displayObject, liveIndex, fromMessage } from "../object_tools.mjs";
+import { tools, readReport, displayObject, liveIndex, fromMessage } from "../object_tools.mjs";
 import { requestMemory as request } from "../node_bridge.mjs";
 
 const memoryType = "wiki-notes-index";
@@ -37,6 +37,9 @@ export default function wikiMemory(pi) {
 
         if (op === "read" || (op === "search" && args.linked_chars)) operation.default_session = session(ctx);
         const result = await request(ctx.cwd, operation, signal);
+        if (op === "read" && args.format === "report") {
+          return readReport(result, item => displayObject(item, true) ?? []);
+        }
         const items = operation.refs ? result : [result];
         const content = items.flatMap(item => displayObject(item, true) ??
           [{ type: "text", text: typeof item === "string" ? item : JSON.stringify(item) }]);

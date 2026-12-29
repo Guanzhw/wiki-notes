@@ -1,4 +1,4 @@
-import { tools, displayObject, liveIndex, fromMessage } from "../object_tools.mjs";
+import { tools, readReport, displayObject, liveIndex, fromMessage } from "../object_tools.mjs";
 import { requestMemory } from "../node_bridge.mjs";
 
 function format(result) {
@@ -42,6 +42,10 @@ function memory(python) {
       // Code Mode exposes subcall status even when a script discards the returned object.
       // Give the scheduled worker the native error status and the agent the original conflict.
       if (scheduled && (result?.conflict || (name === "batch" && !result.ok))) throw new Error(format(result));
+      if (name === "read" && args.format === "report") {
+        const { content } = readReport(result, item => fileSupport ? fileParts(item) : []);
+        return content.length === 1 ? content[0].text : content;
+      }
       if (fileSupport && request.refs) return result.flatMap(fileParts);
       if (fileSupport && (result?.representation === "original" || result?.page_png)) return fileParts(result);
       return displayObject(result, false)?.[0].text ?? format(result);

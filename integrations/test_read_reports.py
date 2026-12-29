@@ -73,3 +73,14 @@ class ReadReports(unittest.TestCase):
             self.assertNotIn("AA==", r["content"][0]["text"])
             self.assertEqual([b["data"] for b in r["content"] if b["type"] == "image"],
                              ["AA=="] if media in refs else [])
+
+    def test_inline_attachments_and_paths_infer_the_same_type(self):
+        for name in ("a.png", "a.jpeg", "a.txt", "a.pdf", "a.unknown"):
+            path = self.store / name
+            path.write_bytes(b"a")
+            direct = self.wiki.request("create", attachment=dict(filename=name, base64="YQ=="))
+            host = self.wiki.request("create", attachment_path=str(path))
+            self.assertEqual(direct["media_type"], host["media_type"])
+        forced = self.wiki.request("create", attachment=dict(filename="a.png", base64="YQ==",
+                                                               media_type="application/octet-stream"))
+        self.assertEqual(forced["media_type"], "application/octet-stream")

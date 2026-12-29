@@ -75,10 +75,10 @@
     }
   },
   "list": {
-    "description": "INDEX then creation order. structured=true guarantees items, next_cursor and has_more. Resume with cursor.",
+    "description": "INDEX then creation order. Use report for items, next_cursor and has_more. Resume with cursor.",
     "required": [],
     "properties": {
-      "format": {"type": "string", "enum": ["details", "refs"]},
+      "format": {"type": "string", "enum": ["details", "refs", "report"]},
       "structured": {"type": "boolean"},
       "limit": {"type": "integer", "minimum": 1, "description": "Page size, default 25."},
       "cursor": {"type": "string"},
@@ -87,7 +87,7 @@
     }
   },
   "read": {
-    "description": "Read ref or ordered refs. For a rule and its evidence use linked_chars=600, link_depth=2. Select text or a PDF page. Resume one ref with cursor.",
+    "description": "Read ref or ordered refs (strings or per-ref selections). Use report for items[]. For a rule and evidence use linked_chars=600, link_depth=2.",
     "required": [],
     "properties": {
       "part": {
@@ -101,7 +101,24 @@
         ]
       },
       "ref": {"type": "string", "description": "Copy a ref or [[link]], never a title."},
-      "refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+      "format": {"type": "string", "enum": ["report"], "description": "Stable items with index, ok, ref, revision and error for single or multiple reads."},
+      "refs": {"type": "array", "minItems": 1, "items": {"oneOf": [
+        {"type": "string"},
+        {"type": "object", "required": ["ref"], "additionalProperties": false, "properties": {
+          "ref": {"type": "string"},
+          "start_line": {"type": "integer", "minimum": 1},
+          "end_line": {"type": "integer", "minimum": 1},
+          "section": {"type": "string"},
+          "paragraph": {"type": "integer", "minimum": 1},
+          "context_lines": {"type": "integer", "minimum": 0},
+          "physical_page": {"type": "integer", "minimum": 1},
+          "max_chars": {"type": "integer", "minimum": 1},
+          "cursor": {"type": "string"},
+          "view": {"type": "string", "enum": ["search_text"]},
+          "linked_chars": {"type": "integer", "minimum": 1},
+          "link_depth": {"type": "integer", "minimum": 1}
+        }}
+      ]}},
       "start_line": {"type": "integer", "minimum": 1, "description": "First line, inclusive."},
       "end_line": {"type": "integer", "minimum": 1, "description": "Last line, inclusive."},
       "section": {"type": "string", "description": "First matching Markdown heading and children."},

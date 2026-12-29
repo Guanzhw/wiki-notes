@@ -51,7 +51,13 @@
 
 把这些参数传给 `wiki_read`。行号从 1 开始，包含首尾，按全文计数。按标题定位时选择第一个同名 Markdown 井号标题，包含下级章节，到下一个同级或更高层级标题之前为止。匹配忽略大小写和围栏代码中的标题。可用 `paragraph=2` 选择第二个由空行分隔的文本块，指定章节后从标题下一行开始计数。多个条件先取交集，然后向两侧扩展 `context_lines` 行。
 
-`max_chars` 按 Unicode 字符截取，长行也能分段。只设预算时保留原始换行，按行或章节选取时用换行符 `\n` 连接。返回 `text`、`line_range`、`has_more` 和 `next_cursor`。续读传 `wiki_read(ref=上一项.ref, cursor=上一项.next_cursor)`，可调整预算。按顺序直接拼接 `text`。版本或正文变化会使旧游标失效。批量 `refs` 共用选择条件，每个 ref 各有预算和游标，续读时一次跟进一个 ref。
+`max_chars` 按 Unicode 字符截取，长行也能分段。只设预算时保留原始换行，按行或章节选取时用换行符 `\n` 连接。返回 `text`、`line_range`、`has_more` 和 `next_cursor`。续读传 `wiki_read(ref=上一项.ref, cursor=上一项.next_cursor)`，可调整预算。按顺序直接拼接 `text`。版本或正文变化会使旧游标失效。批量 `refs` 可混用字符串和带 `ref` 的对象。顶层选择条件作为默认值，同名选项以每项为准。续读多篇时，将各自的 `ref` 和 `next_cursor` 放在对应的对象里。单个顶层游标只能对应一篇。
+
+```json
+{"format":"report","refs":[{"ref":"INDEX.md","max_chars":200},{"ref":"objects/guide","section":"例外","paragraph":1},{"ref":"objects/paper","physical_page":3},"objects/notes#L2-L5"]}
+```
+
+使用 `format="report"` 时，`wiki_read` 无论单篇或多篇都返回有序的 `items[]`，逐项给出 `index`、`ok`、`ref`、`revision` 和 `error`。按 `ok` 判断成功，某一项失效时仍可读取其他项。宿主原生交付的附件通过 `attachment_number` 指向本次响应中从 1 开始计数的媒体块。MCP、Pi 和 OpenCode 的文本结果只有一份完整的 JSON。目录使用 `wiki_list(format="report")` 也可始终取得 `items`、`next_cursor` 和 `has_more`。旧调用的结果形状保持不变。
 
 PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_chars`。PDF 原件不接受行号、段落或章节选择。文本附件和文本原件都支持行号，旧的 `#L1-L5` 和 `part={"lines":[1,5]}` 仍可用。
 

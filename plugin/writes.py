@@ -41,6 +41,8 @@ def attachment(req, directory):
             raise ValueError("Attachment needs a filename and base64 bytes")
         data = base64.b64decode(asset["base64"], validate=True)
         filename, mime = asset.get("filename"), asset.get("media_type")
+    if not mime and isinstance(filename, str):
+        mime = mimetypes.guess_type(filename)[0]
     mime = mime or "application/octet-stream"
     if not isinstance(filename, str) or not isinstance(mime, str):
         raise ValueError("Expected a filename and media type string")

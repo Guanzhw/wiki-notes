@@ -126,6 +126,15 @@ test("OpenCode installers and current project reads", async t => {
     assert.deepEqual(hits.find(row => row.ref === page.ref).matched_queries, ["port", "url"]);
     const best = await api.execute("wiki_search", { queries: ["ORCHID-42", "port", "url"], format: "refs", limit: 1 });
     assert.deepEqual(JSON.parse(best), [page.ref]);
+    const report = await api.execute("wiki_read", {
+      format:"report", refs:[{ref:page.ref, max_chars:4}, "objects/missing", media.ref]});
+    const rows = JSON.parse(version === 2 ? report[0].text : report).items;
+    assert.equal(rows[0].text, "port");
+    assert.equal(rows[1].ok, false);
+    if (version === 2) {
+      assert.equal(rows[2].attachment_number, 1);
+      assert.equal(report[1].uri, "data:image/png;base64," + png);
+    }
     const batch = await api.execute("wiki_read", { refs: ["INDEX.md", "objects/missing", page.ref, media.ref] });
     const items = version === 2 ? batch.filter(part => part.type === "text").map(part => JSON.parse(part.text)) : JSON.parse(batch);
     assert.deepEqual(items[0].preview, listing.slice(1).reverse().map(row => row.title));

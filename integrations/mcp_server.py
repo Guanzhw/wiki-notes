@@ -103,7 +103,16 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
             if receipts:
                 reply["_meta"] = {"wiki-notes": receipts}
         return reply
-    if "refs" in request:
+    report = request.get("format") == "report"
+    if report:
+        rows = result["items"]
+        media = []
+        for row in rows:
+            if "data" in row or "page_png" in row:
+                row["attachment_number"] = len(media) + 1
+                media.extend(block for block in tool_result(row)["content"] if block["type"] != "text")
+        reply = {"content": media, "isError": not any(row["ok"] for row in rows)}
+    elif "refs" in request:
         rows = result
         reply = {"content": [block for row in rows for block in tool_result(row)["content"]],
                  "isError": all("error" in row for row in rows)}
@@ -121,6 +130,8 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         else {"ref": request.get("ref"), "text": row}
         for row in rows
     ]}
+    if report:
+        reply["content"].insert(0, {"type": "text", "text": json.dumps(reply["structuredContent"], ensure_ascii=False)})
     receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
                 if isinstance(row,dict) and row.get("representation") in ("text", "original", "document")]
     receipts.extend(linked_receipts(rows))
@@ -178,7 +189,7 @@ class Connection:
             # Codex prefers structuredContent over *all* content blocks. Keep
             # original media, verbatim source text and legacy arrays deliverable.
             if self.image_only and not result["isError"]:
-                legacy = not arguments.get("structured") and (
+                legacy = not arguments.get("structured") and arguments.get("format") != "report" and (
                     name in ("wiki_create", "wiki_edit", "wiki_delete", "wiki_list")
                     or (name == "wiki_search" and arguments.get("format") not in ("report", "grouped", "passages"))
                     or (name == "wiki_read" and not any(k in arguments for k in READ_OPTIONS))
