@@ -365,13 +365,61 @@ def table_set(records, tracks=TRACKS):
                         )
                     )
             for kind, rows in sorted(groups.items()):
-                out["categories"].append(
-                    dict(**args, kind=kind, **quality(rows), answer_tokens=tokens(rows))
-                )
+                out["categories"].append(dict(**args, kind=kind, **quality(rows), answer_tokens=tokens(rows)))
             for project, block in sorted({(r["project"], r["block"]) for r in steps}):
                 rows = [r for r in steps if r["project"] == project and r["block"] == block]
                 out["blocks"].append(dict(**args, project=project, block=block, **summary(rows)))
     return out
+
+
+def index_limit_count(records):
+    writes = [r for r in scenario(records, "long", "index") if r["type"] == "write"]
+    assert [r["project"] for r in writes] == [f"l{i:02d}" for i in range(1, 21)]
+    assert all(len(calls(r)) == 1 for r in writes)
+    return sum(calls(r)[0]["finish"] == "length" for r in writes)
+
+
+def index_cap_table(primary, diagnostic, checks):
+    assert index_limit_count(primary) >= 10
+    assert len(diagnostic) == 40 and len(checks) == 20
+    original = scenario(primary, "long", "index")
+    baseline = {r["key"]: r for r in original}
+    assert baseline.keys() == {r["key"] for r in diagnostic}
+    replayed = {c["project"]: c for c in checks}
+    assert len(replayed) == 20
+    for r in diagnostic:
+        old = baseline[r["key"]]
+        verification = replayed[r["project"]]
+        assert not any(
+            verification[k] for k in ("write_mismatch", "solve_mismatch", "different_tools", "changed_grade")
+        )
+        if r["type"] == "write":
+            assert old["inputs"] == r["inputs"]
+            assert verification["original_request"] == calls(old)[0]["request"]
+            assert calls(old)[0]["request"] != calls(r)[0]["request"]
+            assert calls(r)[0]["output"] <= 8192
+        else:
+            assert r["id"] == old["id"]
+            assert r["cap"] == 12000 and all(c["output"] <= 1200 for c in calls(r))
+    output = []
+    for cap, rows in ((3400, original), (8192, scenario(diagnostic, "long", "index"))):
+        w = [r for r in rows if r["type"] == "write"]
+        a = [r for r in rows if r["type"] == "answer"]
+        assert len(w) == len(a) == 20
+        output.append(
+            dict(
+                write_limit=cap,
+                accepted=sum(r["events"][-1]["result"]["valid"] for r in w),
+                cutoff=index_limit_count(rows),
+                changed_open=sum(
+                    r["memory"][0]["result"] != baseline[r["key"]]["memory"][0]["result"] for r in a
+                ),
+                newly_correct=sum(r["correct"] and not baseline[r["key"]]["correct"] for r in a),
+                newly_wrong=sum(not r["correct"] and baseline[r["key"]]["correct"] for r in a),
+                **summary(rows),
+            )
+        )
+    return output
 
 
 def evidence_table(records, replays):
@@ -487,9 +535,7 @@ def trajectory_table(trajectories):
         row = dict(arm=run["arm"])
         for project in ("continuous", "feedback", "travel"):
             row[project] = sum(
-                g["status"] == "pass"
-                for g in grades
-                if g["project"] == project and g["event_id"] != "before"
+                g["status"] == "pass" for g in grades if g["project"] == project and g["event_id"] != "before"
             )
         pilot = next(r for r in grades if r["project"] == "feedback" and r["event_id"] == "before")
         row.update(

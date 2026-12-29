@@ -89,6 +89,12 @@ def assemble(directory):
     assert seen_queries == replayed
     tables["trace"] = m.trace_table(traces)
     physical = {"main": main}
+    assert manifest["index_cutoffs"] == m.index_limit_count(main)
+    if manifest["index_cap"]:
+        extra = read("index-cap")
+        m.check(extra, full=False)
+        tables["index-cap"] = m.index_cap_table(main, extra, read("index-cap-replay"))
+        physical["index-cap"] = extra
     series = [main]
     for tag in manifest["repeat_sets"]:
         cases = read(tag)

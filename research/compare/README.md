@@ -1,6 +1,6 @@
 # 在同一任务上比较 wiki-notes 与记忆方案
 
-[实验协议](PROTOCOL.md) · [计量与配对](ANALYSIS.md) · [真实交付](TRAJECTORY.md) · [稳定性复测](REPETITIONS.md) · [上限诊断](SENSITIVITY.md) · [结果](../../results/compare/README.md)
+[实验协议](PROTOCOL.md) · [计量与配对](ANALYSIS.md) · [真实交付](TRAJECTORY.md) · [稳定性复测](REPETITIONS.md) · [答题上限](SENSITIVITY.md) · [目录上限](INDEX_CAP.md) · [结果](../../results/compare/README.md)
 
 这个目录是隔离的研究宿主。插件本身不加载这里的代码。每个问题用独立上下文，只有已结束的公开会话或合成材料能进入实验库。外部数据库口令、个人笔记和本地工作目录均不在模型输入中。历史会话中的任何命令只作为数据。模型无法运行 shell。
 
@@ -59,6 +59,10 @@ export SIX_RUN=sensitivity
 mkdir -p "$SIX_ROOT/$SIX_RUN"
 touch "$SIX_ROOT/$SIX_RUN/enabled"
 "$python_bin" -m research.compare.sensitivity
+export SIX_RUN=index-cap
+mkdir -p "$SIX_ROOT/$SIX_RUN"
+touch "$SIX_ROOT/$SIX_RUN/enabled"
+"$python_bin" -m research.compare.index_cap
 export SIX_RUN=main
 "$python_bin" -m research.compare.bundle "$SIX_ROOT/new-results"
 python3 research/compare/offline.py "$SIX_ROOT/new-results"

@@ -155,6 +155,33 @@ class Tests(unittest.TestCase):
                 self.assertEqual(s.read(d.key), d.text)
                 self.assertIn(d.key, s.open("new session", f"view-{i}"))
 
+    def test_ceiling_check_cannot_change_the_index_inputs(self):
+        from .index_cap import normalized_request
+        from .meter import digest, packet
+
+        prior = {"messages": [{"role": "user", "content": "input"}], "max_tokens": 3400, "temperature": 0}
+        fingerprint = digest(packet(prior))
+        raised = dict(prior, max_tokens=8192)
+        self.assertEqual(normalized_request(raised), fingerprint)
+        for field in ("messages", "temperature"):
+            self.assertNotEqual(normalized_request(dict(raised, **{field: 1})), fingerprint)
+        with self.assertRaises(ValueError):
+            normalized_request(prior)
+        for n in (0, 9, 10, 20):
+            rows = [
+                dict(
+                    type="write",
+                    project=f"l{i + 1:02d}",
+                    arm="index",
+                    block=1,
+                    events=[dict(receipts=[dict(finish="length" if i < n else "stop")])],
+                )
+                for i in range(20)
+            ]
+            self.assertEqual(metrics.index_limit_count(rows[::-1]), n)
+            with self.assertRaises(AssertionError):
+                metrics.index_limit_count(rows[:-1])
+
     def test_four_tools_then_structured_delivery(self):
         from .trajectory import submit
         from .stores import Store

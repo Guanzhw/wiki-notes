@@ -116,6 +116,19 @@ def prepare(dest, repeats, trajectory, high):
         checks, paid = gather_run(run, dest)
         manifest["runs"][run] = checks
         records.extend(paid)
+    manifest["index_cutoffs"] = metrics.index_limit_count(records)
+    diagnostic = BASE / "index-cap"
+    manifest["index_cap"] = (diagnostic / "records").is_dir()
+    if manifest["index_cap"]:
+        extra = audit.data(diagnostic)
+        info = audit.verify_rows(extra, root=diagnostic, full=False)
+        audit.private_match(extra, diagnostic, sealed=True)
+        proof = [load(p) for p in sorted((diagnostic / "replay").glob("*.json"))]
+        metrics.index_cap_table(records, extra, proof)
+        audit.export(dest / "index-cap.jsonl.gz", audit.clean(extra))
+        audit.export(dest / "index-cap-replay.jsonl.gz", proof)
+        manifest["runs"]["index-cap"] = info
+        records.extend(extra)
     if trajectory:
         checks, paid = trajectories(dest)
         manifest["runs"]["trajectory"] = checks
