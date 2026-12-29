@@ -126,12 +126,37 @@ def locations(text, doc, terms, req, ref):
                     fragment = f"page={page}"
                 elif doc == "search_text":
                     fragment = "search_text=" + fragment
+                offsets = {}
+                if radius and "snippet_chars" in req:
+                    offsets["_prefix"] = sum(len(line) + 1 for line in lines[max(0, i-radius):i])
                 yield matches, {
-                    "match_ref": ref + "#" + fragment, "snippet": snippet,
+                    **offsets, "match_ref": ref + "#" + fragment, "snippet": snippet,
                     "context": "\n".join(lines[max(0, i-radius):end+radius]) if radius else snippet,
                     "line_range": [i+1, end], "physical_page": page if doc == "pdf" else None,
                     "field": "search_text" if doc == "search_text" else "text",
                 }
+
+
+def excerpt(entry, term, budget):
+    """Crop after sorting. Never mutate hits reused by a repeated query."""
+    hit = entry.copy()
+    prefix = hit.pop("_prefix", 0)
+    positions = columns(hit["snippet"], term)
+    hit["columns"] = positions
+    if budget is None:
+        return hit
+    anchor = positions[0] - 1 if positions else 0
+    padding = max(0, budget - len(term)) // 2
+    hit["truncated"] = False
+    for field, offset in (("snippet", 0), ("context", prefix)):
+        text = hit[field]
+        start = max(0, min(anchor + offset - padding, len(text) - budget))
+        hit[field] = text[start:start + budget]
+        hit["truncated"] |= len(text) > budget
+        if field == "snippet":
+            hit["snippet_offset"] = start
+            hit["columns"] = [p for p in positions if start < p <= start + budget]
+    return hit
 
 
 def metadata(row, info, terms):
@@ -154,6 +179,9 @@ def search(project, req, queries, key=None):
     grouped = output == "grouped"
     if output not in ("compact", "details", "refs", "report", "grouped"):
         raise ValueError("Expected compact, details, refs, report or grouped for search format")
+    budget = positive(req["snippet_chars"], "snippet_chars") if "snippet_chars" in req else None
+    if budget and not grouped:
+        raise ValueError("Use format=grouped with snippet_chars")
     terms = {query: query.casefold().replace("\r\n", "\n").replace("\r", "\n") for query in queries}
     scoped = any(k in req for k in ("start_line", "end_line", "section", "physical_page"))
     if (grouped or scoped) and (not terms or "" in terms):
@@ -242,9 +270,7 @@ def search(project, req, queries, key=None):
         for q in queries:
             entries = groups[q]
             entries.sort(key=lambda hit: rank(hit, {terms[q]}), reverse=True)
-            page = entries[offset:stop]
-            for hit in page:
-                hit["columns"] = columns(hit["snippet"], terms[q])
+            page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
             results.append({"query": q, "hits": page, **paging([q], len(entries) > stop)})
         return {**summary, "groups": results, **paging(queries, any(g["has_more"] for g in results))}
     if terms:

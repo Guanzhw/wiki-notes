@@ -159,3 +159,30 @@ class Connections(unittest.TestCase):
         self.assertEqual(fast[-1]["title"], "修订")
         for edge in fast:
             self.assertEqual(self.read(edge["match_ref"])["text"], edge["snippet"])
+
+    def test_bounded_hits_preserve_paging_original_offsets_and_citations(self):
+        rng = random.Random(180)
+        for size in (1, 4, 8, 20, 900):
+            lines = ["序言", "", *["🍀" * rng.randrange(80) + "Straße" * 8 + "字" * rng.randrange(80)
+                                  for _ in range(3)], "尾行"]
+            ref = self.note("\r\n".join(lines))
+            args = dict(ref=ref, format="grouped", queries=["STRASSE", "STRASSE"], context_lines=2, limit=1)
+            full = self.tool("search", **{**args, "limit": 10})["groups"][0]["hits"]
+            page = self.tool("search", **args, snippet_chars=size)
+            for i, original in enumerate(full):
+                a, b = page["groups"]
+                self.assertEqual(a, b)
+                hit, = a["hits"]
+                self.assertEqual(hit["match_ref"], original["match_ref"])
+                for field in ("snippet", "context"):
+                    self.assertLessEqual(len(hit[field]), size)
+                    self.assertIn(hit[field], original[field])
+                    self.assertIn("Straße" if size >= 6 else "S", hit[field])
+                start = hit["snippet_offset"]
+                self.assertEqual(hit["snippet"], self.read(hit["match_ref"])["text"][start:start+size])
+                self.assertEqual(hit["columns"], [x for x in original["columns"] if start < x <= start + size])
+                if page["has_more"]:
+                    page = self.tool("search", **args, snippet_chars=size, cursor=page["next_cursor"])
+            self.assertFalse(page["has_more"])
+        for bad in [dict(snippet_chars=0, format="grouped"), dict(snippet_chars=25)]:
+            self.assertTrue(call_tool(self.root, "wiki_search", {"query": "x", **bad})["isError"])
