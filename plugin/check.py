@@ -51,7 +51,7 @@ def linked_text(project, db, resolve, row, options, session, links):
             row["links_truncated"] |= child["has_more"]
 
 
-def fragment_error(project, row, fragment, counts):
+def fragment_error(project, db, row, fragment, counts):
     """Validate text bounds only. Do not launch a PDF renderer or media player."""
     try:
         options, _ = read_options({}, fragment)
@@ -67,6 +67,8 @@ def fragment_error(project, row, fragment, counts):
     key = row["id"], view
     if key not in counts:
         try:
+            if view:
+                row = project.get(db, row["id"])
             counts[key] = len(project.text(row, view).splitlines())
         except (ValueError, OSError):
             return "text_unavailable"
@@ -75,45 +77,60 @@ def fragment_error(project, row, fragment, counts):
     return None
 
 
-def check(project, resolve, focus=None):
+def check(project, resolve, focus=None, *, backlinks_only=False):
+    if type(backlinks_only) is not bool:
+        raise ValueError("Expected a boolean for backlinks_only")
     incoming = set()
     links, broken, external = [], [], []
     copies = defaultdict(list)
     counts = {}
     with project.transaction() as db:
-        rows = {r["id"]: r for r in db.execute(project.select_objects(db) + " ORDER BY o.rowid")}
+        query = "SELECT id,title,media_type,filename,file FROM objects ORDER BY rowid"
+        rows = {r["id"]: r for r in db.execute(query)}
         if focus is not None and focus not in rows:
             raise ValueError("Unknown object reference")
         for key, row in rows.items():
             source = project.ref(key)
-            if key != INDEX:
+            if not backlinks_only and key != INDEX:
                 with (project.root / row["file"]).open("rb") as file:
                     copies[hashlib.file_digest(file, "sha256").digest()].append(source)
             if row["media_type"]:
                 continue
-            for n, target in citations(project.body(row).decode()):
+            text = project.body(row).decode()
+            lines = None
+            for n, target in citations(text):
                 edge = {"ref": source, "line": n, "target": target}
                 try:
                     owner, dest, fragment = resolve(target, project.project)
                 except (ValueError, TypeError):
-                    if focus in (None, key):
+                    if not backlinks_only and focus in (None, key):
                         broken.append(edge)
                     continue
                 if owner != project.project or target.startswith("wiki-notes://"):
-                    if focus in (None, key):
+                    if not backlinks_only and focus in (None, key):
                         external.append(edge)
+                    continue
+                if backlinks_only:
+                    if focus not in (None, dest) or (dest not in rows and dest != CATALOG):
+                        continue
+                    if lines is None:
+                        lines = text.splitlines()
+                    links.append({**edge, "target": project.ref(dest), "title": row["title"],
+                                  "match_ref": f"{source}#L{n}", "snippet": lines[n-1]})
                     continue
                 if key != dest:
                     incoming.add(dest)
                 if dest in rows or dest == CATALOG:
                     if fragment and dest in rows and focus in (None, key):
-                        reason = fragment_error(project, rows[dest], fragment, counts)
+                        reason = fragment_error(project, db, rows[dest], fragment, counts)
                         if reason:
                             broken.append({**edge, "reason": reason})
                     if focus in (None, dest):
                         links.append({**edge, "target": project.ref(dest)})
                 elif focus in (None, key):
                     broken.append(edge)
+    if backlinks_only:
+        return {"backlinks": links}
     return {
         "backlinks": links, "broken_links": broken, "external_links": external,
         "orphans": [project.ref(k) for k in rows if k != INDEX and k not in incoming and focus in (None, k)],

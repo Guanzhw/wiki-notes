@@ -132,3 +132,30 @@ class Connections(unittest.TestCase):
             self.assertFalse(self.tool("check", ref=root)["broken_links"])
             self.tool("edit", ref=page, before=body, after="")
             self.assertEqual(self.tool("check", ref=root)["broken_links"][0]["reason"], "out_of_range")
+
+    def test_backlink_lookup_matches_full_graph_and_skips_binaries(self):
+        from plugin.store import Project
+        import hashlib
+
+        (self.root / "large.zip").write_bytes(bytes(4 * 1024 * 1024))
+        dest = self.tool("create", attachment_path="large.zip")["ref"]
+        pages = [self.note("\n" * i + f"用途 {i} [[{dest}|批注]] [[{dest}]]", title=f"页面 {i}")
+                 for i in range(1, 7)]
+        self.tool("edit", ref=pages[-1], field="title", before="页面 6", after="修订")
+        self.tool("delete", ref=pages[0])
+        full = self.tool("check", ref=dest)["backlinks"]
+        original = Project.body
+
+        def only_text(project, row):
+            self.assertFalse(row["media_type"])
+            return original(project, row)
+
+        with patch.object(Project, "body", only_text), patch.object(hashlib, "file_digest", side_effect=AssertionError):
+            report = self.tool("check", ref=dest, backlinks_only=True)
+        self.assertEqual(set(report), {"backlinks"})
+        fast = report["backlinks"]
+        self.assertEqual(len(fast), 10)
+        self.assertEqual([{k: x[k] for k in ("ref", "line", "target")} for x in fast], full)
+        self.assertEqual(fast[-1]["title"], "修订")
+        for edge in fast:
+            self.assertEqual(self.read(edge["match_ref"])["text"], edge["snippet"])
