@@ -69,7 +69,7 @@ PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_ch
 
 ### 核查链接与解析结果
 
-`wiki_check()` 从当前项目的 INDEX、页面和文本原件中识别 `[[ref|标题]]`。返回 `backlinks`、`broken_links`、`orphans`、`duplicates` 和 `external_links`。孤立条目指没有其他本地条目指向的对象。重复组按正文或附件原始字节相同判定。检查目标是否存在，跳过片段有效性检查，跨项目链接只列出。传 `ref` 可聚焦该页的反向链接、出站坏链和重复组。
+`wiki_check()` 从当前项目的 INDEX、页面和文本原件中识别 `[[ref|标题]]`。返回 `backlinks`、`broken_links`、`orphans`、`duplicates` 和 `external_links`。孤立条目指没有其他本地条目指向的对象。重复组按正文或附件原始字节相同判定。检查目标是否存在，并校验文本行号的完整范围（包括文本附件和显式的 search_text）。超出范围会在 broken_links 报告 out_of_range。即便行号失效，对仍存在对象的引用也保留在 backlinks，便于回查。跨项目链接只列出。不会核实 PDF 页数、媒体时长或行内事实是否变化。传 `ref` 可聚焦该页的反向链接、出站坏链和重复组。
 
 常规 MCP 客户端可直接读取 `structuredContent`。单次和批量读取都从 `items[]` 取值，媒体字节仍在原生内容块中。目录始终提供 `items`、`has_more`、`next_cursor`。Pi 也通过 `details` 提供对象。Codex 会优先采用结构化结果，因此带图片的读取和旧调用保留原内容块，避免丢失图片或改变原文。跨宿主脚本可以使用 `wiki_list(structured=true)`、`wiki_read(structured=true, ref=...)` 以及搜索的 `grouped` 或 `report` 格式。
 

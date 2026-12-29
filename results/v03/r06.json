@@ -1,0 +1,257 @@
+{
+  "round": "06",
+  "fixture": "267f5107f723e5c6ad3be3508461a121084f9f42e2eb9e72bd222d630ef7405e",
+  "commits": {
+    "A": "01cafcaeb8aa3eb144729b2acf53d9b18f9ed90a",
+    "B": "79a41a96acb122cf6fcc8da1663fa9991dad7e96"
+  },
+  "pi": "1.7.0",
+  "model": "openai/gpt-6-luna",
+  "harness": "fbba53bcaf86b938293a09f422a76a205ab3cfe67896192d8b1f693572713f93",
+  "results": [
+    {
+      "answer": "0",
+      "correct": false,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "ef0b1cdc332d3de58b5700bbed3bfad1c13230e9111458ae887c8934cd4a6d7f"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        false
+      ],
+      "tool_chars": 646,
+      "receipts": [
+        {
+          "id_hash": "75ed233db0f54a97a3443f8d406de314f7ee63144aca7020c3e0fededb3ae711",
+          "input": 1744,
+          "output": 19,
+          "estimate_usd": 0.000227425
+        },
+        {
+          "id_hash": "42e3139e808bbc37bbee96c4bb89cdc73eac3098fcd3a3f706f884c73e2b3788",
+          "input": 2047,
+          "output": 5,
+          "estimate_usd": 5.8085e-05
+        }
+      ],
+      "ms": 2337,
+      "arm": "A",
+      "case": "range-0",
+      "turn": 0
+    },
+    {
+      "answer": "1",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "628bd24cfaf125ec4926cc6842deb30491159a3d07f0009881af80757282715b"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 826,
+      "receipts": [
+        {
+          "id_hash": "9b0d2f5a708ec16999d0610c3790e9847a6218a3221d92c1fd7e54d1f811e3bd",
+          "input": 1746,
+          "output": 19,
+          "estimate_usd": 0.000227675
+        },
+        {
+          "id_hash": "66e27dbb3da178fce99df037194994366ab14e7a16ce5597248c78ab2621a8e6",
+          "input": 2128,
+          "output": 5,
+          "estimate_usd": 6.798e-05
+        }
+      ],
+      "ms": 2110,
+      "arm": "B",
+      "case": "range-0",
+      "turn": 0
+    },
+    {
+      "answer": "2",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "11ca9132fca1f5f7aa067d0933701767a79c1921ee71331973e6fa46cf6d036c"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1010,
+      "receipts": [
+        {
+          "id_hash": "5c95968bc6e14095aff9c6b0207f5c649fbce5b1f9cbdb59518bd2d0de6e6d4b",
+          "input": 1742,
+          "output": 19,
+          "estimate_usd": 0.000227175
+        },
+        {
+          "id_hash": "01a4d9023d5f38c5b4ba38d51c6c3046dc50702832776205f6cba5c082e59017",
+          "input": 2181,
+          "output": 5,
+          "estimate_usd": 7.5065e-05
+        }
+      ],
+      "ms": 1515,
+      "arm": "B",
+      "case": "range-1",
+      "turn": 0
+    },
+    {
+      "answer": "0",
+      "correct": false,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "13b5422ae1aa6e039501dd4f2e9b494ae3b992667c5f8c75e788519c69f9591d"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        false,
+        false
+      ],
+      "tool_chars": 646,
+      "receipts": [
+        {
+          "id_hash": "3db3c94dc4858bcae4dc4f10a7ad8e5d6a3778258f643e8aacc0a119d8a0f7aa",
+          "input": 1739,
+          "output": 19,
+          "estimate_usd": 0.0002268
+        },
+        {
+          "id_hash": "0a6545722c6e93bb021a12924c3919042e52249663b030dfa5032d26914095c7",
+          "input": 2027,
+          "output": 5,
+          "estimate_usd": 5.616e-05
+        }
+      ],
+      "ms": 1976,
+      "arm": "A",
+      "case": "range-1",
+      "turn": 0
+    },
+    {
+      "answer": "0",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "4b18d87d1a3f5683a73d26ca40e447bbc75662e828bf7a3de047658a3a84a074"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 492,
+      "receipts": [
+        {
+          "id_hash": "4245eb74703b7fac7bf810e358074de86b8e61ecbb1f2653bbf11a473101d5a8",
+          "input": 1737,
+          "output": 19,
+          "estimate_usd": 0.00022655
+        },
+        {
+          "id_hash": "fe10ef4d809980a3760ecaff55551958cbba4fc0674c628bbf7720bd2cd843c8",
+          "input": 1956,
+          "output": 5,
+          "estimate_usd": 4.7515e-05
+        }
+      ],
+      "ms": 2008,
+      "arm": "A",
+      "case": "range-2",
+      "turn": 0
+    },
+    {
+      "answer": "0",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "4b18d87d1a3f5683a73d26ca40e447bbc75662e828bf7a3de047658a3a84a074"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 492,
+      "receipts": [
+        {
+          "id_hash": "a0d81c0ef33f3f5d7e8e22f625226c90382e6169c2e76cca2faf82d50d130570",
+          "input": 1740,
+          "output": 19,
+          "estimate_usd": 0.000226925
+        },
+        {
+          "id_hash": "cad8e193e7370750b8967df4f6fe7e2fed84031021e86086d59d260e3b1353f9",
+          "input": 1959,
+          "output": 5,
+          "estimate_usd": 4.7545e-05
+        }
+      ],
+      "ms": 1955,
+      "arm": "B",
+      "case": "range-2",
+      "turn": 0
+    }
+  ]
+}
