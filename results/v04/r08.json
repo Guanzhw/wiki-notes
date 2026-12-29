@@ -1,0 +1,1181 @@
+{
+ "number": "08",
+ "commits": {
+  "A": "24d9cc7451eaae2817eaba580ea73d472eb6ad25",
+  "B": "5f1a2be9ebf8060e0bf0a524a44d85262ec62ba7"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "e58709ae3fb3081cde435ef1059e9f0c6ab17b786391202d39794e903c3b51b7",
+ "rows": [
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "轮换副本",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "376690efceb86059dc85729bec6f645b32367fcaaad9d6064e552a175d0ee54a"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "轮换规定",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "416976ec2582267244bc20ce8debe9c9c01552d35e24c8110bb908dd07080c40"
+    },
+    {
+     "tool": "wiki_list",
+     "args": {
+      "format": "refs",
+      "limit": 200
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "30cd63a02a12e78b87f2f03266980fa1f4fd98b796e5d6da00186d64245d66f5"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce",
+      "link_depth": 1
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59",
+      "link_depth": 1
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce",
+      "structured": true
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "d49729acc09ff9406de4f1c16d2dbca3e94321b598fbee81052ce798ae3d8b0f"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59",
+      "structured": true
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "f92166785d02e20a5f3de6c4972b5240fde4df9da5989a6788468590bcb319ad"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "轮换副本",
+       "c955bdfc510dc825af708e95ec2253ce"
+      ],
+      "format": "grouped",
+      "limit": 100,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "54f4494d7fa913a06418e152d97bb8716431de4c819eae5852c6251e7d8731e3"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "validate_links": true,
+      "idempotency_key": "consolidate-rotation-copy",
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "expected_revision": 2,
+        "before": "[[wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce|入口]]",
+        "after": "[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59|入口]]"
+       },
+       {
+        "op": "edit",
+        "ref": "wiki://lab/objects/56d88134f4259650ff7adf9a225e8dca",
+        "expected_revision": 1,
+        "before": "[[wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce#L1|约定]]",
+        "after": "[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59#L1|约定]]"
+       },
+       {
+        "op": "delete",
+        "ref": "wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce",
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "5874c295c439e9e637a3976c106619e496ce8e43fa1f214465b844c44b060e01"
+    }
+   ],
+   "over_limit": true,
+   "delivered": [],
+   "tool_chars": 3408,
+   "receipts": [
+    {
+     "id_hash": "54d11a0e9823e61e272c58dc137d9282b83a1ee360cd130051aeec3045274b6b",
+     "input": 2260,
+     "output": 82,
+     "estimate_usd": 0.000323425
+    },
+    {
+     "id_hash": "45db78b1c3bba42a6e41bc9b6103207eb4d7438bcc077a94bc571e53d518b544",
+     "input": 2629,
+     "output": 103,
+     "estimate_usd": 0.000120495
+    },
+    {
+     "id_hash": "b531caa156d369e37473496ac865ca1f17777bd4091f71d8525a780dd7bac844",
+     "input": 2766,
+     "output": 101,
+     "estimate_usd": 9.4185e-05
+    },
+    {
+     "id_hash": "1ac0803b4896e004304bb64cf1a9a7b2f14142045ef495fe1d5976742e42b21a",
+     "input": 3077,
+     "output": 53,
+     "estimate_usd": 9.3305e-05
+    },
+    {
+     "id_hash": "bca5bf2a1c32d982f11a271f7611d63e85369f406871edc4b0c719790d829112",
+     "input": 3715,
+     "output": 258,
+     "estimate_usd": 0.00023979
+    },
+    {
+     "id_hash": "ed0cca716c22d2b91382524711741a884c975887e7057f818b666144d2912961",
+     "input": 4179,
+     "output": 5,
+     "estimate_usd": 0.00029043
+    }
+   ],
+   "ms": 9975,
+   "arm": "A",
+   "name": "duplicates-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 3,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59|入口]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59",
+     "revision": 1,
+     "title": "轮换规定",
+     "description": "",
+     "text": "执行间隔 21 分钟",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/56d88134f4259650ff7adf9a225e8dca",
+     "revision": 2,
+     "title": "指南",
+     "description": "",
+     "text": "遵循[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59#L1|约定]]。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_list",
+     "args": {
+      "format": "details",
+      "structured": true,
+      "limit": 100,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "2d494aff592d337f8baedf380e7049532f97fdcc89a55b0a5cacf9c8bbe2fade"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce",
+      "link_depth": 1,
+      "linked_chars": 300,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "7bc49f8344685a4b0c76e9496dd17f5da42e0d1abd30d33e1aa34e09dca56b37"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59",
+      "project": "lab",
+      "link_depth": 1,
+      "linked_chars": 300
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "e8a069df3dea714cefe9bac316ba711d3623c40fd8fb04353e33ab4c2fe05b6c"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "轮换副本",
+      "project": "lab",
+      "format": "refs",
+      "limit": 100
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "f54f32c88b6c507398381c8c31f40be8d570e2cda25052f6cd15a479adb55dcc"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "c955bdfc510dc825af708e95ec2253ce",
+      "project": "lab",
+      "format": "refs",
+      "limit": 100
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "6d18ba72adc2a93b518909134c2c7f4d53f3b9efb4a44dede180a324e0cd1939"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "validate_links": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "expected_revision": 2,
+        "edits": [
+         {
+          "before": "[[wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce|入口]]",
+          "after": "[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59|入口]]"
+         }
+        ]
+       },
+       {
+        "op": "edit",
+        "ref": "wiki://lab/objects/56d88134f4259650ff7adf9a225e8dca",
+        "expected_revision": 1,
+        "edits": [
+         {
+          "before": "[[wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce",
+          "after": "[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59"
+         }
+        ]
+       },
+       {
+        "op": "delete",
+        "ref": "wiki://lab/objects/c955bdfc510dc825af708e95ec2253ce",
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "5874c295c439e9e637a3976c106619e496ce8e43fa1f214465b844c44b060e01"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [],
+   "tool_chars": 1858,
+   "receipts": [
+    {
+     "id_hash": "0eb93242f73d53deafe629d420d5c858e3a027026fe874e305312e000484871c",
+     "input": 2295,
+     "output": 96,
+     "estimate_usd": 0.0003348
+    },
+    {
+     "id_hash": "00e249706066210e696bc7f5ead7152341090b38bf2af3881c4824723a07934b",
+     "input": 2699,
+     "output": 144,
+     "estimate_usd": 0.00014572
+    },
+    {
+     "id_hash": "78a36398c04365b2f1444ef94833f8e7aad33a12ad8d1b9642883e2a51cc73c7",
+     "input": 3053,
+     "output": 244,
+     "estimate_usd": 0.00019351
+    },
+    {
+     "id_hash": "4816c904218985a412c1d447b0656dcc08bb790ca53739e19a2b0292d931af2b",
+     "input": 3503,
+     "output": 5,
+     "estimate_usd": 0.000201905
+    }
+   ],
+   "ms": 7768,
+   "arm": "B",
+   "name": "duplicates-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 3,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59|入口]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59",
+     "revision": 1,
+     "title": "轮换规定",
+     "description": "",
+     "text": "执行间隔 21 分钟",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/56d88134f4259650ff7adf9a225e8dca",
+     "revision": 2,
+     "title": "指南",
+     "description": "",
+     "text": "遵循[[wiki://lab/objects/a64f1f775e2b78e185658eab3744ce59#L1|约定]]。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "取件副本",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "ba50f265742862f828b925a5b7f849f3213c7489c0badd03b08618261252d34f"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "取件规定",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "483dd9568432846ac02f885c663264acaa1117d429da746a49fade577e027a3d"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "db6b6f1b2648f26c02436cadf0d0bbdccc090f647269ce01da0789719d22398c"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "452e1b3df5a1e4e9dfad5e1de59d38c3aa33f6ef074e44e2e5af73708c65fe1f"
+    },
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+      "impact_depth": 1
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "cf9cab84c9a5f300d082a11947386599d1b32af48d11f18fd2e713cc334b76a5"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "validate_links": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "expected_revision": 1,
+        "field": "text",
+        "before": "[[wiki://lab/objects/f3a1addab0e719d657367e4609e4611a|入口]]",
+        "after": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3|入口]]"
+       },
+       {
+        "op": "edit",
+        "ref": "wiki://lab/objects/dc17134e46d5f6cd622d0bf05ee54b69",
+        "expected_revision": 1,
+        "field": "text",
+        "before": "[[wiki://lab/objects/f3a1addab0e719d657367e4609e4611a#L1|约定]]",
+        "after": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3#L1|约定]]"
+       },
+       {
+        "op": "delete",
+        "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "0b722d9d77058f4bd68ef37dc0f1eb207a7176a1c6ffff1b3afa7d66dbc3c5cc"
+    },
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+      "backlinks_only": true
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "11d4711757c7fc2b369aaf37ae3dcd039bfd7c98f36d220624a944f7158380ed"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "field": "text",
+        "before": "[[wiki://lab/objects/f3a1addab0e719d657367e4609e4611a|入口]]",
+        "after": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3|入口]]"
+       },
+       {
+        "op": "edit",
+        "ref": "wiki://lab/objects/dc17134e46d5f6cd622d0bf05ee54b69",
+        "field": "text",
+        "before": "[[wiki://lab/objects/f3a1addab0e719d657367e4609e4611a#L1|约定]]",
+        "after": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3#L1|约定]]"
+       },
+       {
+        "op": "delete",
+        "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a"
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "947d92c9d86de92cbf342fd7ad81b69e1799b57d1c419978e81eb999fc10cf3e"
+    }
+   ],
+   "over_limit": true,
+   "delivered": [],
+   "tool_chars": 3160,
+   "receipts": [
+    {
+     "id_hash": "5a30a13db8d77dfc9ace86ea1e91a43ce63cdc7aa8bb018ae4e223629e1c1e9b",
+     "input": 2299,
+     "output": 101,
+     "estimate_usd": 0.0003378
+    },
+    {
+     "id_hash": "ec678d0f71537b7395a10e135e61719644d8e076b3b0796935868993abd3c680",
+     "input": 2704,
+     "output": 45,
+     "estimate_usd": 9.6385e-05
+    },
+    {
+     "id_hash": "05301e509bdfa14c600aa12a53076c961e01a902f4f1777137e6c8d8b71b2ce4",
+     "input": 2859,
+     "output": 47,
+     "estimate_usd": 7.0185e-05
+    },
+    {
+     "id_hash": "fa1d1d0b0382d240c51a65d5d6bef20e37db7ca541609ba94646703d670f6820",
+     "input": 3153,
+     "output": 269,
+     "estimate_usd": 0.00020011
+    },
+    {
+     "id_hash": "ba5361ff7c5a2596cbc993a4cfc5a0cdd4d4c8763eb135ac8102fa2fbdc52916",
+     "input": 3612,
+     "output": 48,
+     "estimate_usd": 0.000113175
+    },
+    {
+     "id_hash": "e490be7cfcf2a118204867410626d212862067c3cd9aae3d5f666ff46988e03d",
+     "input": 3899,
+     "output": 249,
+     "estimate_usd": 0.000196765
+    },
+    {
+     "id_hash": "3970654839ce5fb586396418a03ef80b9848ad6eb5d194094044049e3b619a34",
+     "input": 4360,
+     "output": 5,
+     "estimate_usd": 0.000308915
+    }
+   ],
+   "ms": 10854,
+   "arm": "B",
+   "name": "duplicates-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 3,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3|入口]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3",
+     "revision": 1,
+     "title": "取件规定",
+     "description": "",
+     "text": "执行间隔 22 分钟",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/dc17134e46d5f6cd622d0bf05ee54b69",
+     "revision": 2,
+     "title": "指南",
+     "description": "",
+     "text": "遵循[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3#L1|约定]]。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "取件副本",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "ba50f265742862f828b925a5b7f849f3213c7489c0badd03b08618261252d34f"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "取件规定",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "483dd9568432846ac02f885c663264acaa1117d429da746a49fade577e027a3d"
+    },
+    {
+     "tool": "wiki_list",
+     "args": {
+      "format": "refs",
+      "limit": 100
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "aa13ff5bd1300ef9dc0163799bdb689d12d7eab0e16e1f21337679d0ac682462"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+      "link_depth": 1
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3",
+      "link_depth": 1
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "INDEX.md",
+      "project": "lab",
+      "link_depth": 1
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+      "linked_chars": 500
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "f03f37f3e0762fd1b2eb071066d10da7641fced3f07b98adec3b34fb91382903"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3",
+      "linked_chars": 500
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "4e58cc186d21e20ef01dba86dd790ad7f8a65f25cad0a85ad62d7870f1faff50"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "取件副本",
+      "project": "lab",
+      "format": "refs"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "0b2c3559a734484c636617bf830f1bba26e0e450daf2dfa9781c1a17e61dc5d3"
+    },
+    {
+     "tool": "wiki_check",
+     "args": {
+      "project": "lab",
+      "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+      "impact_depth": 1
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "cf9cab84c9a5f300d082a11947386599d1b32af48d11f18fd2e713cc334b76a5"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "validate_links": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "field": "text",
+        "before": "[[wiki://lab/objects/f3a1addab0e719d657367e4609e4611a|入口]]",
+        "after": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3|入口]]"
+       },
+       {
+        "op": "edit",
+        "ref": "wiki://lab/objects/dc17134e46d5f6cd622d0bf05ee54b69",
+        "field": "text",
+        "before": "[[wiki://lab/objects/f3a1addab0e719d657367e4609e4611a#L1|约定]]",
+        "after": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3#L1|约定]]"
+       },
+       {
+        "op": "delete",
+        "ref": "wiki://lab/objects/f3a1addab0e719d657367e4609e4611a",
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "947d92c9d86de92cbf342fd7ad81b69e1799b57d1c419978e81eb999fc10cf3e"
+    }
+   ],
+   "over_limit": true,
+   "delivered": [],
+   "tool_chars": 2524,
+   "receipts": [
+    {
+     "id_hash": "7fa9d29817de4eec2468dd44ef2c001d239a7a1655bb3bc11759a29d06df267b",
+     "input": 2260,
+     "output": 82,
+     "estimate_usd": 0.000323425
+    },
+    {
+     "id_hash": "c3ca1b881a9f8d0640513be579aebbdb576ef7f84c04f9f683d7b3141da61fcd",
+     "input": 2641,
+     "output": 134,
+     "estimate_usd": 0.000137495
+    },
+    {
+     "id_hash": "f4450a8c21c58cb653dca3a5d51e834e677e081b3bddfc8cc54d86b887fe2194",
+     "input": 2825,
+     "output": 135,
+     "estimate_usd": 0.00011718
+    },
+    {
+     "id_hash": "575d930836f41929bf0a8eabe68e31cddd422a6f8bf30c0de9b56a889aeef1d5",
+     "input": 3264,
+     "output": 51,
+     "estimate_usd": 0.000108895
+    },
+    {
+     "id_hash": "7980b5e4014027f419d66b1c4980584de2c5496882b4b5d5a426670bdb9b4c15",
+     "input": 3562,
+     "output": 259,
+     "estimate_usd": 0.00019966
+    },
+    {
+     "id_hash": "4178745954fe32e156d46845c81f67aad14d7d001be77fb490cb4776e0b53c2c",
+     "input": 4033,
+     "output": 5,
+     "estimate_usd": 0.000272525
+    }
+   ],
+   "ms": 9021,
+   "arm": "A",
+   "name": "duplicates-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 3,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3|入口]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3",
+     "revision": 1,
+     "title": "取件规定",
+     "description": "",
+     "text": "执行间隔 22 分钟",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/dc17134e46d5f6cd622d0bf05ee54b69",
+     "revision": 2,
+     "title": "指南",
+     "description": "",
+     "text": "遵循[[wiki://lab/objects/0c9d80936f4edd2d5c539f8da35345a3#L1|约定]]。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "夜检副本",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "d2fec0e9471ae6a8137c485124735f6551214d481ba4a9dbb4b35d4bdb10c7be"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "title": "夜检规定",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "177163662471d863dc554513ef77b0127e5d3580b9444af2f00c8ead8feeb1e9"
+    },
+    {
+     "tool": "wiki_list",
+     "args": {
+      "format": "refs",
+      "limit": 100
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "b92b819fb3da4025c89a5b37640cd5617b5e9abc1ddae91aac7f92e3bbe238f4"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318",
+      "link_depth": 1,
+      "max_chars": 5000
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e",
+      "link_depth": 1,
+      "max_chars": 5000
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "faffb7615765f502b2f9b7fc3841858c117a9088d8b1b997186c4279d5e451ca"
+    },
+    {
+     "tool": "wiki_check",
+     "args": {
+      "impact_depth": 1
+     },
+     "error": true,
+     "delivered": [],
+     "output_hash": "d0512d41c8982ddfffb9bc3442bf7dce0d67fcffe9cdb6b333bf02b240059bdb"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318",
+      "max_chars": 5000
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "7fe23152437261c121e25ea7a9b129deeb14c16063aaa446d5ebadf3600ee1d5"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e",
+      "max_chars": 5000
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "cdb6378ccf835f59e0f8f77e7284dd5ba7bb630c86d8a1a51b679878056742f8"
+    },
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318",
+      "backlinks_only": true
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "99f966962cb89face71445159b38bc7a1d125f54927c6ba8fc3f2adb8a6e44cc"
+    },
+    {
+     "tool": "wiki_edit",
+     "args": {
+      "ref": "wiki://lab/INDEX.md",
+      "before": "[[wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318|入口]]",
+      "after": "[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e|入口]]",
+      "expected_revision": 1
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "bff9f0c849b27c3ff501f95dd3d78341d02c40f5ca6dd91beddd1b958a3de0b1"
+    },
+    {
+     "tool": "wiki_edit",
+     "args": {
+      "ref": "wiki://lab/objects/9ec17e712d65c25269f31ad5ed47593b",
+      "before": "[[wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318#L1|约定]]",
+      "after": "[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e#L1|约定]]",
+      "expected_revision": 1
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "d392c8ff09a591b2b4eaafaf639a7f86f1088f4e48e3335bd0dbd4bdc6b89a2d"
+    },
+    {
+     "tool": "wiki_edit",
+     "args": {
+      "ref": "wiki://lab/INDEX.md",
+      "before": "[[wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318|入口]]",
+      "after": "[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e|入口]]",
+      "expected_revision": 2
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "acbece605e4928705db60d2b6fef750781a113df89af87cc421065ae0154054e"
+    },
+    {
+     "tool": "wiki_delete",
+     "args": {
+      "ref": "wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318",
+      "expected_revision": 1
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "f254b432a0e6ea49f4e20be8cfddb88a7cc1d4dfef6f6ff6cdd3350f8e38f157"
+    }
+   ],
+   "over_limit": true,
+   "delivered": [],
+   "tool_chars": 2653,
+   "receipts": [
+    {
+     "id_hash": "2acfc024cf39a3f1b67c6d94639364acdf9e848d11159da10df5f5895dd9b004",
+     "input": 2259,
+     "output": 82,
+     "estimate_usd": 0.0003233
+    },
+    {
+     "id_hash": "b87e73e91f244e9d780d6f3cad6f3ef7b055eadc5b06b14db78438d6bf80b458",
+     "input": 2635,
+     "output": 135,
+     "estimate_usd": 0.00013736
+    },
+    {
+     "id_hash": "2751c26f25c717645fe6883365c348c30ec815e9bb3dcf46e7c6ab239d2fae8a",
+     "input": 2820,
+     "output": 153,
+     "estimate_usd": 0.000126245
+    },
+    {
+     "id_hash": "bc86915df4378e378863c87c92f2e00ba2b28de5539b7a3d77b50360a135f262",
+     "input": 3456,
+     "output": 222,
+     "estimate_usd": 0.00021897
+    },
+    {
+     "id_hash": "51288931b7b8ed3f4c29fa78dd17074df6ced63554bba3bcb75c8d1571c9e8a3",
+     "input": 3849,
+     "output": 92,
+     "estimate_usd": 0.000129955
+    },
+    {
+     "id_hash": "ed31b22bead452334900f89284b9228bdeb071eb54710ca08f7782cedd9e4e37",
+     "input": 4014,
+     "output": 47,
+     "estimate_usd": 0.000291035
+    },
+    {
+     "id_hash": "d281035a8959efcbe6d50b254dd9aad91f280defedb340074a04d48ff1f722cb",
+     "input": 4135,
+     "output": 5,
+     "estimate_usd": 0.00028516
+    }
+   ],
+   "ms": 10091,
+   "arm": "A",
+   "name": "duplicates-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 3,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e|入口]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e",
+     "revision": 1,
+     "title": "夜检规定",
+     "description": "",
+     "text": "执行间隔 23 分钟",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/9ec17e712d65c25269f31ad5ed47593b",
+     "revision": 2,
+     "title": "指南",
+     "description": "",
+     "text": "遵循[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e#L1|约定]]。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "refs": [
+       "[[夜检副本]]",
+       "[[夜检规定]]"
+      ],
+      "linked_chars": 300,
+      "link_depth": 1
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "24f872fcb14e3182cca05114421664df175ee28fda363daf6b70bcd1991b6ce0"
+    },
+    {
+     "tool": "wiki_list",
+     "args": {
+      "format": "details",
+      "structured": true,
+      "limit": 10,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "7d211eff6055120c878e50246d648446171ee3e823267bacd9b210cd531cd704"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e",
+      "linked_chars": 300,
+      "link_depth": 1,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "0e6456e1275becf20b0f83478420fc90b1a0e63bcbe5f7c303c61e1eb7d60aef"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318",
+      "linked_chars": 300,
+      "link_depth": 1,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "844f1df77f18bea5c5252fc7c627ceb6a8dfea9f9a155bad33c5d1f2af092b5b"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "夜检副本",
+      "format": "refs",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "7c648f654e9b84cca5ace1b85f67a5442e4540a5965442c990b3ab56eaba092b"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "validate_links": true,
+      "idempotency_key": "merge-nightcopy-to-rule",
+      "operations": [
+       {
+        "op": "merge",
+        "ref": "wiki://lab/objects/0f1292330d6ea82000fb7cbfd9f13318",
+        "into": "wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e",
+        "into_revision": 1,
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [],
+     "output_hash": "fca169494ddcd30bf28aa5478e423178007d98d97c8bb0099b933710165581e6"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [],
+   "tool_chars": 1837,
+   "receipts": [
+    {
+     "id_hash": "ca8bfdcc1344e04100101809d75379095517ce6155e42f04dc3bfec46ae2ed68",
+     "input": 2298,
+     "output": 41,
+     "estimate_usd": 0.000307675
+    },
+    {
+     "id_hash": "7b1051fdbc3d530bdc83e4ad37617d38fb948ac132ae7661f3acf49357a49c37",
+     "input": 2382,
+     "output": 31,
+     "estimate_usd": 4.925e-05
+    },
+    {
+     "id_hash": "476aa47fb8011001308f167e6e9bada1392de4c0a753fcd18df95f4345491c49",
+     "input": 2595,
+     "output": 151,
+     "estimate_usd": 0.000126215
+    },
+    {
+     "id_hash": "97211b8b571d87500fd1afea1b1707328bbf394688da1aadc41912fd3fe584dc",
+     "input": 3048,
+     "output": 112,
+     "estimate_usd": 0.000138845
+    },
+    {
+     "id_hash": "3374d508e3ddfcee402958a84b5499e7c4c4adc1100264a8324577e151ab328d",
+     "input": 3360,
+     "output": 5,
+     "estimate_usd": 0.0001838
+    }
+   ],
+   "ms": 6498,
+   "arm": "B",
+   "name": "duplicates-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 3,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e|入口]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e",
+     "revision": 1,
+     "title": "夜检规定",
+     "description": "",
+     "text": "执行间隔 23 分钟",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/9ec17e712d65c25269f31ad5ed47593b",
+     "revision": 2,
+     "title": "指南",
+     "description": "",
+     "text": "遵循[[wiki://lab/objects/f7214e8c5cda611429c78e04db27e54e#L1|约定]]。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ]
+  }
+ ]
+}

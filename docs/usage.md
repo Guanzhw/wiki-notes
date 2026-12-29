@@ -262,3 +262,15 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 ### 搜索时取回命中行引用的依据
 
 `wiki_search(format="grouped", queries=["行业标准", "本地例外"], linked_chars=400)` 会在每个命中的 `linked` 中返回直接引用的文本。每次调用的每个查询组有独立的 400 字关联预算，由组内当前页所有命中按顺序分享。只展开本项目笔记、文本原件及 INDEX 的正文命中行，不展开相邻行、只命中标题的条目或附件内的双括号。依据按原始命中行定位，即使摘要被截短也可取回。查看 `links_truncated` 和单项错误，再决定是否单独阅读。
+
+### 合并已经确认的重复页
+
+先用 `wiki_check` 找到重复内容，读回两页判断用途、标题、描述和跨项目引用。两篇可编辑页面的正文须完全相同。下例会在同一事务中将本项目可编辑页面及 INDEX 的可解析入链转向 `into`，保留标签和片段，然后删除 `ref`。保留页沿用自己的元数据，外部收藏、其他项目及纯文本地址不会重定向。若有原始材料引用待删页，合并会失败，避免改写原件。
+
+```json
+{"dry_run":true,"validate_links":true,"operations":[
+  {"op":"merge","ref":"wiki://lab/objects/copy","into":"wiki://lab/objects/main","expected_revision":2,"into_revision":4}
+]}
+```
+
+检查 `items[].rewritten` 中的变更和差异，核实后再提交。提交时按当时的入链重算，预演不会锁住引用这些页面的其他笔记。合并必须由调用方明确指定，不自动推断两份资料的用途相同。
