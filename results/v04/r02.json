@@ -1,0 +1,414 @@
+{
+ "number": "02",
+ "commits": {
+  "A": "46c450e0585576f5a92409d18dc57c9474b61c2a",
+  "B": "b0227b4e39f50054183119d97f218985a28d22a4"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "ac6c26d2fb1534d5c6583c85390e6a9a7800a7d993e88a0dc4ff4f379c9ee770",
+ "rows": [
+  {
+   "answer": "OK",
+   "correct": false,
+   "calls": [
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "dry_run": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "field": "text",
+        "before": "",
+        "after": "[[objects/gone]]"
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "2cba6154cc38dfb0f03fbe76740c88df42c655e7f37e0329b5c85dca51c11e73"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    false
+   ],
+   "tool_chars": 253,
+   "receipts": [
+    {
+     "id_hash": "4bf7174942736ad122e1f1b717d8362a0831d51e029fdeccb8308a099e41a9bd",
+     "input": 2440,
+     "output": 51,
+     "estimate_usd": 0.000330425
+    },
+    {
+     "id_hash": "7fb34cfdedfa972b4306999799b8211e267a970c3d63084cbda4c69ad8c66c4e",
+     "input": 2590,
+     "output": 5,
+     "estimate_usd": 4.592e-05
+    }
+   ],
+   "ms": 2791,
+   "arm": "A",
+   "name": "preflight-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "BAD",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "dry_run": true,
+      "validate_links": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "before": "",
+        "after": "[[objects/gone]]"
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "ad0426003284108fc3cc9435644f07a9276e2ace97b5b3915143e047567d3689"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 373,
+   "receipts": [
+    {
+     "id_hash": "8dfa1e4e45f843334c577e1048d2f89ea206ef4629c52f179b4259a388f292a2",
+     "input": 2465,
+     "output": 52,
+     "estimate_usd": 0.00033405
+    },
+    {
+     "id_hash": "f5bdc409be3c8f5a93ba1032d35853afd9ad3530dc6c139883c6ac864c179525",
+     "input": 2646,
+     "output": 5,
+     "estimate_usd": 5.0045e-05
+    }
+   ],
+   "ms": 2145,
+   "arm": "B",
+   "name": "preflight-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "BAD",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "dry_run": true,
+      "validate_links": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "before": "",
+        "after": "[[INDEX.md]"
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "f1a5f5c1aa7145df6e2d0987274c7982e35736ea2e609fbde162db02ec61ed0b"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 362,
+   "receipts": [
+    {
+     "id_hash": "f8acb47a955a686e8756719c299ece2dc2a934cba97d8daf6a29a16d960f578f",
+     "input": 2464,
+     "output": 51,
+     "estimate_usd": 0.000333425
+    },
+    {
+     "id_hash": "b0b2f57baba9f14c36f113e2076102f508ce434bfa869c33b8fe22b4b9994fc9",
+     "input": 2644,
+     "output": 5,
+     "estimate_usd": 4.991e-05
+    }
+   ],
+   "ms": 2654,
+   "arm": "B",
+   "name": "preflight-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": false,
+   "calls": [
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "dry_run": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "field": "text",
+        "before": "",
+        "after": "[[INDEX.md]"
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "869ede5fd6a5a8651a3f4cb4a8f42e154301bbbd531e5e1791e910ce068e8199"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    false
+   ],
+   "tool_chars": 248,
+   "receipts": [
+    {
+     "id_hash": "900bf2beb22bd12e9a0601251bfce1e45f1d22bc055499ff4657352a7c40c06a",
+     "input": 2438,
+     "output": 50,
+     "estimate_usd": 0.000329675
+    },
+    {
+     "id_hash": "f95b07ccd4d5db619e0d2728e9b115789849331fc1fc7c58bc9110a805f04354",
+     "input": 2586,
+     "output": 5,
+     "estimate_usd": 4.565e-05
+    }
+   ],
+   "ms": 2624,
+   "arm": "A",
+   "name": "preflight-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "dry_run": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "field": "text",
+        "before": "",
+        "after": "[[INDEX.md]]"
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "52d597cc9931b5d5775f37651bd383145513a800ad2d45744fa8620903471b6c"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 249,
+   "receipts": [
+    {
+     "id_hash": "cbe13ad9b7431f9961b0048bc70f512815f434d6873dedff66c6859f48e72841",
+     "input": 2439,
+     "output": 50,
+     "estimate_usd": 0.0003298
+    },
+    {
+     "id_hash": "1e6bb04feed949a4f06f204299cbdffb71826bf71cb580990a73ac9d99a0474f",
+     "input": 2587,
+     "output": 5,
+     "estimate_usd": 4.566e-05
+    }
+   ],
+   "ms": 2446,
+   "arm": "A",
+   "name": "preflight-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "OK",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_list",
+     "args": {
+      "project": "lab",
+      "format": "details",
+      "structured": true,
+      "limit": 1
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "444e908ea8c7dee502b2669944e0ca1d4368cb1f0b4c394730598d94acc4d7fe"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/INDEX.md",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "cc4ea5f0b6d581002a387e5a78dd2e3a38efc92b1a5123fd84609d893d1194ce"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "dry_run": true,
+      "validate_links": true,
+      "operations": [
+       {
+        "op": "edit",
+        "ref": "wiki://lab/INDEX.md",
+        "field": "text",
+        "before": "",
+        "after": "[[INDEX.md]]",
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "52d597cc9931b5d5775f37651bd383145513a800ad2d45744fa8620903471b6c"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 628,
+   "receipts": [
+    {
+     "id_hash": "c847313ab9c4123f86d11fa7390d7ed8cf62b2b89d570dbae7d8c4b4b11c3548",
+     "input": 2464,
+     "output": 31,
+     "estimate_usd": 0.000323425
+    },
+    {
+     "id_hash": "595bad3bd4a8f3a42b7403c89c67fbfc08698ae826d88df3280cf2b601bea864",
+     "input": 2548,
+     "output": 69,
+     "estimate_usd": 6.991e-05
+    },
+    {
+     "id_hash": "46422271f276984fe68d2721b9f8f5b95511df4a363c0e226e429677f7c7fed4",
+     "input": 2684,
+     "output": 64,
+     "estimate_usd": 7.475e-05
+    },
+    {
+     "id_hash": "a9be305c6708b000f0077fcfbeab79f17bfe862fb6d3e16a4bc428cdda93883d",
+     "input": 2846,
+     "output": 5,
+     "estimate_usd": 4.986e-05
+    }
+   ],
+   "ms": 5517,
+   "arm": "B",
+   "name": "preflight-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    }
+   ]
+  }
+ ]
+}
