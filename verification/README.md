@@ -1,6 +1,6 @@
 # Lean 4 验证
 
-在仓库根目录安装 [elan](https://lean-lang.org/install/) 后执行 `python3 -B verification/check.py`。只在这个目录选择 Lean 4.24.0，依赖 Lean 自带的标准库。首次构建可能下载工具链。可用 `cd verification && lake build` 单独检查证明。运行插件、安装 npm 包、常规 Python 测试均无需 Lean。
+先安装 [elan](https://lean-lang.org/install/)，再从仓库根目录运行 `python3 -B verification/check.py`。只在这个目录选择 Lean 4.24.0，依赖 Lean 自带的标准库。首次构建可能下载工具链。可用 `cd verification && lake build` 单独检查证明。运行插件、安装 npm 包、常规 Python 测试均无需 Lean。
 
 ## 范围
 
@@ -9,3 +9,13 @@
 - [差分测试](check.py) 将相同的输入交给 Lean 可执行程序和隔离的 Python 临时库。按引用页分别制造更正前、后两组引用，比较有效原文及每条警告的来源、数量。逐步检查批次状态、每项错误和版本、数据库实际正文和版本。附加 `--history` 可使用 Git 标签核验已知反例，需 Python 3.12 和完整标签。
 
 Lean 检验的是上述数学模型。引用是否已经变化由测试的写入顺序独立确定，未形式化 Markdown 解析、文件系统、SQLite、指纹算法、网络、崩溃恢复或并发锁。Python 运行时仍须独立测试多进程和真实宿主。首次使用相同清单指规范化后的输入相同。已提交的重试记录由此项目持有，模型不推断外部清理、损坏或迁移。
+
+## 复核
+
+```sh
+python3 -B verification/check.py --history
+```
+
+[入口模块](Wiki.lean) 会对 Wiki 命名空间里的声明递归核对公理依赖，仅接受 Lean 通常使用的 `propext`、`Classical.choice` 和 `Quot.sound`。指定工具链的编译警告也会造成构建失败。随后 [Main.lean](Main.lean) 用同一批定义生成期望值。差分脚本在独立 Python 进程中加载当前实现和各历史实现。历史版本会输出预期的反例，只有当前差异为零且历史计数符合[对照表](../results/v05/bindings.md)时整个命令才成功。
+
+[0.5.0 验收结果](../results/v05/README.md) 把确定性检查和真实模型的答题结果分开报告。

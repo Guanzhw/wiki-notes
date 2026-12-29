@@ -8,3 +8,42 @@
 - 主指标为 16 道可答题中答对且全部标注用户回合全文送达的题数，另列总正确、4 道缺证、调用失败与截断、完整建库及查询 token。指定原句出现在工具返回中不证明实际推理正确。缓存全额计入，建索引成本分列。每组每题一次。保留集仅用于封版复核，不根据保留集重新选策略或调参。
 
 研发验证单独引入 Lean。先验证历史版本中重复引用会漏掉警告的反例，再验证任意顺序下的证据与警告、原子失败与预演、版本条件与重复请求。以可执行模型和 Python 真实库进行差分核验。修复可复现的程序问题时优先数据一致性，逐项保留属性测试。模型策略变化要求同题主要指标改善，或正确性和证据都持平且总成本至少节约 5%。外部验证不与原有合成百题合并计分。
+
+## 复核 0.5.0
+
+见[验收报告](../../results/v05/README.md)和[检索格式的取舍条件](passages.md)。用带有完整标签的仓库和 Python 3.12。下列命令不访问网络，也不需要 Go 密钥。
+
+```sh
+python3 -B research/go/report.py
+python3 -B -m unittest research.go.test_results
+```
+
+第一条核对数据和脚本摘要、分组、配对、回执标识、模型和计费字段、证据覆盖、调用限制及体积合计。第二条同时核对被测 Git 版本、入选条件、未提交目录的处理，并在 0.4.0 和 0.5.0 候选上重放上一系列的 100 次交接和 6 道引用恢复题。历史任务只重放工具请求，不重新向模型提问。
+
+若要从公开数据重选两组题并重新判分，先下载固定版本的 [LongMemEval-S](https://github.com/xiaowu0162/LongMemEval)，约 277 MB。最后两行用当前插件实测搜索响应并核对逐题字符数。
+
+```sh
+work=$(mktemp -d)
+data="$work/longmemeval_s_cleaned.json"
+curl --fail --location "$(python3 -B -c 'from research.go.longmem import SOURCE; print(SOURCE)')" --output "$data"
+python3 -B research/go/report.py --data "$data"
+python3 -B research/go/size.py "$data" > "$work/size.json"
+cmp "$work/size.json" results/v05/size.json
+```
+
+## 重新调用模型
+
+这一步会使用 OpenCode Go 订阅额度。仅在已配置 `OPENCODE_API_KEY` 的终端中执行。脚本每题先检查额度，只使用 [Go 接口](https://opencode.ai/docs/go/)。会将公开评测题及该题临时库的相关文本发给模型。无需用户知识库、宿主进程或可执行命令工具。两次运行的生成结果、用量和时延可有差别。下列命令沿用上一步的临时目录，分别检出原始测量提交。
+
+```sh
+git clone --quiet --no-hardlinks . "$work/base"
+git clone --quiet --no-hardlinks . "$work/new"
+git -C "$work/base" checkout --quiet --detach 98e03b1
+git -C "$work/new" checkout --quiet --detach 87c6851
+python3 -B "$work/base/research/go/live.py" "$data" "$work/pilot.json" --split pilot --arms AB --live
+python3 -B "$work/new/research/go/live.py" "$data" "$work/candidate.json" --split pilot --arms A --live
+python3 -B "$work/base/research/go/live.py" "$data" "$work/control.json" --split holdout --arms A --live
+python3 -B "$work/new/research/go/live.py" "$data" "$work/final.json" --split holdout --arms A --live
+```
+
+脚本逐题保存。使用相同的提交、测量程序、分组和输出路径可从未运行的题目继续。已记为失败的题保留原结果。复核文件保存了短答、回执摘要、工具参数名及散列，无法据此独立证明账单真实性、恢复工具原文或确定每次调用具体使用了哪种搜索格式。原始语料和服务密钥均不进入仓库。
