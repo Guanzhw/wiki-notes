@@ -19,6 +19,29 @@ T0 = time.monotonic
 CEILINGS = {"rolling": 90, "weekly": 85, "monthly": 85}
 
 
+class Pace:
+    """Do not bunch up calls on the common subscription. Count waiting separately."""
+
+    def __init__(self, gap=2.1):
+        self.gap = gap
+        self.lock = threading.Lock()
+        self.next = 0.0
+
+    def wait(self):
+        with self.lock:
+            pause = self.next - T0()
+            if pause > 0:
+                time.sleep(pause)
+            self.next = T0() + self.gap
+
+    def defer(self, seconds):
+        with self.lock:
+            self.next = max(self.next, T0() + seconds)
+
+
+PACE = Pace()
+
+
 def packet(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
@@ -106,12 +129,17 @@ class Meter:
         return data["content"] if data["receipt"]["finish"] == "stop" else ""
 
     def send(self, key, payload, fingerprint, checkpoint):
+        entered = T0()
         with GATE:
             if not (RUN / "enabled").is_file():
                 raise RuntimeError("Live run is not enabled")
-            start = T0()
-            attempts = []
-            for attempt in range(4):
+            attempts = [load(p) for p in sorted((RUN / "failures").glob(key + "-*.json"))]
+            offset = len(attempts)
+            for attempt in range(7):
+                PACE.wait()
+                if not attempt:
+                    start = T0()
+                    queued = ms(entered)
                 stage = "allowance"
                 try:
                     budget = allowance()
@@ -127,6 +155,7 @@ class Meter:
                         request=fingerprint,
                         ms=ms(start),
                         api_ms=ms(sent),
+                        queued_ms=queued,
                         checks=budget,
                         key=key,
                         retries=attempts,
@@ -137,10 +166,15 @@ class Meter:
                 except (httpx.HTTPError, json.JSONDecodeError) as exc:
                     code = getattr(getattr(exc, "response", None), "status_code", 0)
                     attempts.append(dict(stage=stage, code=code, at_ms=ms(start), error=type(exc).__name__))
-                    save(RUN / "failures" / f"{key}-{attempt}.json", attempts[-1])
-                    if (code and code < 500 and code not in (408, 429)) or attempt == 3:
+                    save(RUN / "failures" / f"{key}-{offset + attempt}.json", attempts[-1])
+                    if (code and code < 500 and code not in (408, 429)) or attempt == 6:
                         raise
-                    time.sleep(2**attempt)
+                    retry = getattr(getattr(exc, "response", None), "headers", {}).get("Retry-After", "")
+                    pause = float(retry) if retry.isdigit() else 0
+                    if code == 429:
+                        PACE.defer(max(pause, 8 * (attempt + 1)))
+                    else:
+                        time.sleep(max(pause, 2**attempt))
         raise RuntimeError("No response")
 
 

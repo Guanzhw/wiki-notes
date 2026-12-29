@@ -167,3 +167,22 @@ class Properties(unittest.TestCase):
         rec, _ = solve(Store("none", self.base), "x", 12000, database=db, meter=m)
         self.assertEqual("timeout", rec["failure"])
         self.assertEqual(15, rec["regret"])
+
+    def test_separated_starts_and_cooldown(self):
+        from . import meter
+
+        clock = [0.0]
+
+        def wait(seconds):
+            clock[0] += seconds
+
+        with patch.object(meter, "T0", lambda: clock[0]), patch.object(meter.time, "sleep", wait):
+            pace = meter.Pace(gap=2.1)
+            for _ in range(7):
+                before = clock[0]
+                pace.wait()
+                self.assertGreaterEqual(clock[0] - before, 2.099 if before else 0)
+            before = clock[0]
+            pace.defer(19)
+            pace.wait()
+            self.assertGreaterEqual(clock[0] - before, 18.99)
