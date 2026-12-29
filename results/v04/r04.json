@@ -1,0 +1,562 @@
+{
+ "number": "04",
+ "commits": {
+  "A": "371c05b8c13e67821c1a68519178b70ae61f7261",
+  "B": "0b0d126b4b01f3f8189d2428ac5ae380bfb55061"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "859ccd1a81dd281536a94746f5ef350f6151e8201ce9b540caf2e50fe646a972",
+ "rows": [
+  {
+   "answer": "63",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/5933aff93db7304599e5ad205df92eca",
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "a51a39268b78587d79a135f9dd45829a46f54ae366d3a923fc3e8e7a5797e702"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4ede7f64e1b2114b56ac082d5b65101f",
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false,
+      true
+     ],
+     "output_hash": "dbcfba4f3b071307218679172acaf660530990052b5b0ee7695d2810be683bff"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/e369749e6a2a6a2d3144d499eb08250b0.md#L2"
+     },
+     "error": true,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "acfaef4a2072d0e311018c7701c3548918ad7a48bd11926928886b21956f79a7"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/e369749e6a26a2d3144d499eb08250b0",
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "6872bc30587f81cadc8ff4e3f7a9adcb8593811fa36068e9b89cffe45be8adbd"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 1052,
+   "receipts": [
+    {
+     "id_hash": "bf1cee1d0e59e778840166ca36f952031b98138782bbe9df6890b2ec19ee4bc6",
+     "input": 1796,
+     "output": 43,
+     "estimate_usd": 0.000245925
+    },
+    {
+     "id_hash": "df43cdd4025876c5b39134e0746cbbcd45915d86813ece2985132abf44c007ac",
+     "input": 1976,
+     "output": 48,
+     "estimate_usd": 6.473e-05
+    },
+    {
+     "id_hash": "0fdcff232ab00f39e8140ada88616bf21006b02a05cca351d1b6ce0534818bd2",
+     "input": 2173,
+     "output": 52,
+     "estimate_usd": 7.0655e-05
+    },
+    {
+     "id_hash": "c293bc4db0a883dd4f9d1ae90303d1fa150ff1a767045e951e32f2787121c4ce",
+     "input": 2240,
+     "output": 50,
+     "estimate_usd": 5.5375e-05
+    },
+    {
+     "id_hash": "30b502ad1d7a84c089ac6d4688f275e7cf4f3dce5cffe6e37242220e1f5187be",
+     "input": 2433,
+     "output": 5,
+     "estimate_usd": 4.9295e-05
+    }
+   ],
+   "ms": 6063,
+   "arm": "A",
+   "name": "organic-0",
+   "turn": 0
+  },
+  {
+   "answer": "63",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/5933aff93db7304599e5ad205df92eca",
+      "max_chars": 4000
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "f78e54db1064031dab01cfb3a767577c34402c4708b8ad0ac40d8f82175a8a20"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4ede7f64e1b2114b56ac082d5b65101f",
+      "max_chars": 3000
+     },
+     "error": false,
+     "delivered": [
+      false,
+      true
+     ],
+     "output_hash": "c6c4145f85a2b32b8f5ac3196f693960a743260949707de1aeb1afe6ee2d4955"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/e369749e6a26a2d3144d499eb08250b0.md",
+      "start_line": 1,
+      "end_line": 5
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "4a239d22ac6b621ebdc55300c8a7620dfaa5f0afa36ad70f63b32ae5ba68c7bd"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 1217,
+   "receipts": [
+    {
+     "id_hash": "2fedced237bd42f8259fd5b3f34ea48c677ce1f2f0d00c23131784a4d0799e71",
+     "input": 1796,
+     "output": 45,
+     "estimate_usd": 0.000246925
+    },
+    {
+     "id_hash": "e1d523ca0df2a5fa239d39ae46e7043236656c3f068424646cfb2c4f30c75730",
+     "input": 1995,
+     "output": 50,
+     "estimate_usd": 6.8105e-05
+    },
+    {
+     "id_hash": "88c60980578458b493a45971d58fcba09c2ce9abd05026f5e3f6e3efd6cf4609",
+     "input": 2211,
+     "output": 57,
+     "estimate_usd": 7.572e-05
+    },
+    {
+     "id_hash": "bb448f1b04d0714393cb4686bcb0c587b3db7f8d6d59937daf1ba2d5766b85e6",
+     "input": 2428,
+     "output": 26,
+     "estimate_usd": 6.2505e-05
+    }
+   ],
+   "ms": 4882,
+   "arm": "B",
+   "name": "organic-0",
+   "turn": 0
+  },
+  {
+   "answer": "62",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/a030519d8059330b2eae718732329d96",
+      "max_chars": 4000
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "69239bd85dc98874bf482b2bd7c47589222a85cc408d090f21e3163452219e60"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/c858b1f6a492183aa0b94dd4a9b8d22d",
+      "max_chars": 4000,
+      "linked_chars": 500
+     },
+     "error": false,
+     "delivered": [
+      true,
+      true
+     ],
+     "output_hash": "162e92c79ac658002e312fe2ec0105cb06aa67227ca3a240aaf221bbcea1389e"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 980,
+   "receipts": [
+    {
+     "id_hash": "d01a4d0f2abbac5567a8ecbeab522db70ebcf1e285726e29b1a4717cde8cd962",
+     "input": 1795,
+     "output": 45,
+     "estimate_usd": 0.0002468
+    },
+    {
+     "id_hash": "a9e8e1f46d0f381839b8a45bb19633923b57dac91d25d97d55a4877522a48a52",
+     "input": 1995,
+     "output": 56,
+     "estimate_usd": 7.122e-05
+    },
+    {
+     "id_hash": "7145931bcd057c198cd10a445e2a653a6f91f0a73adae7621a30491f8f722ce6",
+     "input": 2284,
+     "output": 5,
+     "estimate_usd": 5.8845e-05
+    }
+   ],
+   "ms": 3633,
+   "arm": "B",
+   "name": "organic-1",
+   "turn": 0
+  },
+  {
+   "answer": "62",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/a030519d8059330b2eae718732329d96"
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "a5578a1821c198552f5c8d1bcb7c2cfa9882a9414cfe3d428230a6a7ffab5734"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/c858b1f6a492183aa0b94dd4a9b8d22d"
+     },
+     "error": false,
+     "delivered": [
+      false,
+      true
+     ],
+     "output_hash": "8aef2b15241d2c4a0488f2a0cf5cd8dba1f8a8bd93230b7c87eddda121b375b8"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/f6c1ebe53790cd9be2d1c417cca96449.md",
+      "part": "L2-L4"
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "e9cfb88b4712ca861d04c695d5f86dce771379cbba87d10ab84f650cd34b90a5"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 696,
+   "receipts": [
+    {
+     "id_hash": "51112e7b09b3c5a878a139732f9cece3211401cd1e48434ae77cb6990ed47928",
+     "input": 1798,
+     "output": 39,
+     "estimate_usd": 0.000244175
+    },
+    {
+     "id_hash": "214b2e61127fe8e227d449b2a42ff90e712fed96cdfbc5310db27cf5ea137bb0",
+     "input": 1975,
+     "output": 45,
+     "estimate_usd": 6.2875e-05
+    },
+    {
+     "id_hash": "b99a4e7da7424139428f2df822ee45fd03bf61e74bcd5a2973cdd7e9c6cba741",
+     "input": 2169,
+     "output": 53,
+     "estimate_usd": 7.077e-05
+    },
+    {
+     "id_hash": "25c13a0dde13763759e8898acde272d5e06e8588749d87c4a7dfc5de28c78727",
+     "input": 2239,
+     "output": 5,
+     "estimate_usd": 3.321e-05
+    }
+   ],
+   "ms": 4724,
+   "arm": "A",
+   "name": "organic-1",
+   "turn": 0
+  },
+  {
+   "answer": "50",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "山口",
+      "project": "lab",
+      "format": "details"
+     },
+     "error": false,
+     "delivered": [
+      false,
+      true
+     ],
+     "output_hash": "83d435ebacc3b0ccdda1f4a119e2da392935b5c7d821d17e8150386346abe9ab"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/d52d45f38c98ef2000834671c33aa88c.md",
+      "part": "L1-L5",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "677cb9db552dd3608874dd192662c10d1b3a71c5678da45067ae878d69eba423"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 624,
+   "receipts": [
+    {
+     "id_hash": "0cbf8b0e7b64b88d1d2ac90164e18b10a5516c240f59a1e0c1c030413f2b3234",
+     "input": 1800,
+     "output": 28,
+     "estimate_usd": 0.000238925
+    },
+    {
+     "id_hash": "ec79c0f7a96c33d4ececc8843448255e5b9533343e29afe176d376eab3800f3c",
+     "input": 2075,
+     "output": 57,
+     "estimate_usd": 8.1145e-05
+    },
+    {
+     "id_hash": "cc6ff892eb7158be93730dfdb0e0e6dd93298338be9f0de6626ae815088186d8",
+     "input": 2155,
+     "output": 32,
+     "estimate_usd": 4.702e-05
+    }
+   ],
+   "ms": 4107,
+   "arm": "A",
+   "name": "organic-2",
+   "turn": 0
+  },
+  {
+   "answer": "50",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/c94868cd31f0cc64a6623fde82134ea9"
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "bc72e01d98254b44e9561f898e057783ab4056a9382ba3a7c3b2f821a3bd6ba5"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/865e5fd312ecbeef3e25038822685f6f",
+      "project": "lab",
+      "linked_chars": 1000
+     },
+     "error": false,
+     "delivered": [
+      true,
+      true
+     ],
+     "output_hash": "d869b397d7eaa7be8eb67fa48122a46ae2581aba215c04f7fa5c7fe75bba7aa3"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 926,
+   "receipts": [
+    {
+     "id_hash": "2da443ad7f632edd80a2dd79c23f4ebef14ec70c49f0ca292fd110d5135ba4b7",
+     "input": 1797,
+     "output": 40,
+     "estimate_usd": 0.00024455
+    },
+    {
+     "id_hash": "2bc96844e7db07a94edd36c0f86ab65f52cde4743fd2786c9d7eadaa180777bd",
+     "input": 1972,
+     "output": 51,
+     "estimate_usd": 6.5615e-05
+    },
+    {
+     "id_hash": "364b7070209457943ee1f85d4bbc3d4c29c044b4fd4f1d36b88da0a8f6d85af0",
+     "input": 2252,
+     "output": 5,
+     "estimate_usd": 5.749e-05
+    }
+   ],
+   "ms": 3506,
+   "arm": "B",
+   "name": "organic-2",
+   "turn": 0
+  },
+  {
+   "answer": "17",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/e63bd583f5478cc987f54cc20c34f82a",
+      "section": "周期",
+      "max_chars": 2000
+     },
+     "error": true,
+     "delivered": [
+      false
+     ],
+     "output_hash": "642e231c48376ff98c47f1784e24827607acc98cb4eb4039b9e6f9576d7023b3"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/e63bd583f5478cc987f54cc20c34f82a",
+      "max_chars": 3000
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "61ea3b29739c6955a2852192dbf008e02fa099fd8d064e22651cf525c8260af8"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 388,
+   "receipts": [
+    {
+     "id_hash": "a169f946e3138e16096b31c84957b09333983ed1c5d536b49d28b8906ede2ba0",
+     "input": 1792,
+     "output": 51,
+     "estimate_usd": 0.000249425
+    },
+    {
+     "id_hash": "2eded058792e28c978cd965b2bf6b49d05914782b0af5f719df8e81c5a7e7938",
+     "input": 1860,
+     "output": 47,
+     "estimate_usd": 5.019e-05
+    },
+    {
+     "id_hash": "3a5a8cc7883b6ab1a6d23f2e89c6596069ffb3113271a9ff6533781c0c6e6176",
+     "input": 2064,
+     "output": 5,
+     "estimate_usd": 4.687e-05
+    }
+   ],
+   "ms": 3887,
+   "arm": "B",
+   "name": "organic-3",
+   "turn": 0
+  },
+  {
+   "answer": "17",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/e63bd583f5478cc987f54cc20c34f82a"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "50de5777ae9317e6503d3f27b5682da76d0011edbe1ae7cb139a32823a7bf44a"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 333,
+   "receipts": [
+    {
+     "id_hash": "908d2dfdca14d653ca94ed6ef71632865f743aea7af11dbb1880e0543e93d4b7",
+     "input": 1791,
+     "output": 41,
+     "estimate_usd": 0.0002443
+    },
+    {
+     "id_hash": "dc46d9144342a70bae2b87d6816d0cd5120569b2777d747854903f10f27f22a5",
+     "input": 1972,
+     "output": 5,
+     "estimate_usd": 4.3305e-05
+    }
+   ],
+   "ms": 3045,
+   "arm": "A",
+   "name": "organic-3",
+   "turn": 0
+  }
+ ]
+}
