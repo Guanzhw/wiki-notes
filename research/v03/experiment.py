@@ -53,12 +53,22 @@ def seed(runtime, store, case):
 
 def collect(output, expected, evidence):
     receipts, tools, texts, answer = [], [], [], None
+    pending = {}
     for line in output.splitlines():
         if not line.startswith("{"):
             continue
         event = json.loads(line)
         if event["type"] == "tool_execution_start":
-            tools.append({"tool": event["toolName"], "args": event["args"]})
+            call = {"tool": event["toolName"], "args": event["args"]}
+            pending[event["toolCallId"]] = call
+            tools.append(call)
+        if event["type"] == "tool_execution_end":
+            call = pending.pop(event["toolCallId"])
+            call["error"] = event["isError"]
+            content = event["result"]["content"]
+            call["delivered"] = [any(w in item.get("text", "") for item in content)
+                                 and not event["isError"] for w in evidence]
+            call["output_hash"] = digest(json.dumps(content, sort_keys=True).encode())
         if event["type"] == "tool_execution_end" and not event["isError"]:
             texts.extend(item["text"] for item in event["result"]["content"] if item["type"] == "text")
         if event["type"] != "message_end" or event["message"]["role"] != "assistant":
@@ -73,7 +83,7 @@ def collect(output, expected, evidence):
                          "estimate_usd": round(usage["cost"]["total"], 9)})
         if msg["stopReason"] == "stop":
             answer = "".join(t["text"] for t in msg["content"] if t["type"] == "text").strip()
-    if answer is None or not receipts:
+    if answer is None or not receipts or pending:
         raise ValueError("Missing final response")
     return dict(answer=answer, correct=answer == expected, calls=tools, over_limit=len(tools) > 6,
                 delivered=[any(w in text for text in texts) for w in evidence],
@@ -169,6 +179,9 @@ def verify(data, path):
             assert (row["case"], row["turn"]) == (name, t)
             assert row["correct"] == (row["answer"] == answer)
             assert len(row["delivered"]) == len(evidence)
+            if data["round"] != "01":
+                assert row["delivered"] == [any(c["delivered"][j] for c in row["calls"])
+                                            for j in range(len(evidence))]
             assert row["over_limit"] == (len(row["calls"]) > 6)
             assert total(row) > 0
             for item in row["receipts"]:
