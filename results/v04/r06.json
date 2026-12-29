@@ -1,0 +1,339 @@
+{
+ "number": "06",
+ "commits": {
+  "A": "abdb5844f8643506090aaa0ca25a8a00f1b64226",
+  "B": "cf358c31edb99520bfbdd0d323792933f0e33e49"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "51471072d1d496d357430cea6a10705ebf219e6a8eff491f0c1fe4071247246f",
+ "rows": [
+  {
+   "answer": "386",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "返港条件"
+      ],
+      "format": "grouped",
+      "snippet_chars": 200,
+      "session": "lab"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "cb389316342d961859f3bacc69d6f0bc75578c8e74deaa8385dcf6095301bf95"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/687a5b2c35a26874b196b4c3176cdfe9.md",
+      "part": "L2-L2",
+      "max_chars": 200,
+      "session": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "43418b63b84b2089e13dd36e13f940cc8ecb33413b28c659356d63d0df04af37"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1203,
+   "receipts": [
+    {
+     "id_hash": "019cac93ef68b4624543461018161292f32b537d76d665a9d66437dcd22a28a3",
+     "input": 1811,
+     "output": 36,
+     "estimate_usd": 0.0002443
+    },
+    {
+     "id_hash": "08c81dd47eada6c98d9a5df24db6d776a346b82f3f0d0307a6e222018d59fba8",
+     "input": 2139,
+     "output": 65,
+     "estimate_usd": 9.188e-05
+    },
+    {
+     "id_hash": "99254755bb1773ca08a188cc38235c01f14b9d6a5397fb925ec7aac35562cec1",
+     "input": 2366,
+     "output": 5,
+     "estimate_usd": 5.2535e-05
+    }
+   ],
+   "ms": 3841,
+   "arm": "A",
+   "name": "search-0",
+   "turn": 0
+  },
+  {
+   "answer": "386",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "返港条件"
+      ],
+      "format": "grouped",
+      "linked_chars": 200,
+      "limit": 10
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "3724d9d4900c489df5a9794f4feca7aeef829e4c9b90d70506709e60dcd714d4"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 927,
+   "receipts": [
+    {
+     "id_hash": "dfac7767c7b0a23a66b421b7da8d0f6ed22c83108700cf70dd2093fcd088bd4b",
+     "input": 1845,
+     "output": 36,
+     "estimate_usd": 0.00024855
+    },
+    {
+     "id_hash": "886838125022e03831e32b3e45616723f853c6b61f507da77c5d85816baba62c",
+     "input": 2233,
+     "output": 5,
+     "estimate_usd": 6.972e-05
+    }
+   ],
+   "ms": 2689,
+   "arm": "B",
+   "name": "search-0",
+   "turn": 0
+  },
+  {
+   "answer": "387",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "霜冻限制"
+      ],
+      "format": "grouped",
+      "linked_chars": 200,
+      "snippet_chars": 200,
+      "limit": 20
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "3d623675a4f7c6a80d4b65448d3bc93fbf9320f23fc6dc01d915a3e241341a9d"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 964,
+   "receipts": [
+    {
+     "id_hash": "82839f5b660fe00536dae33ea7782815c076e0e06b461f9d2216e148d803c6e9",
+     "input": 1850,
+     "output": 42,
+     "estimate_usd": 0.000252175
+    },
+    {
+     "id_hash": "9920bc126ccb88130be7a0bb0bdf15866b9e1e8512ca723882a0f5df691ab561",
+     "input": 2252,
+     "output": 5,
+     "estimate_usd": 7.152e-05
+    }
+   ],
+   "ms": 3069,
+   "arm": "B",
+   "name": "search-1",
+   "turn": 0
+  },
+  {
+   "answer": "387",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "霜冻限制",
+      "format": "grouped",
+      "snippet_chars": 100,
+      "limit": 10,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "a70a1da848fefba84d74d66ddeccc2053f5b6a93e4d6cd7782bd52ef0707bcd4"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/38452ead3596f87254a6a090fc2e8a16#L2",
+      "linked_chars": 200,
+      "link_depth": 1,
+      "max_chars": 400,
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "4286a75620e8c16fabf32493817a0f6e75451a85a81232ff5723a682557afab8"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1378,
+   "receipts": [
+    {
+     "id_hash": "29968079a052ef8b30313160849a643a7de90e53674839d5368eb91d03ac6086",
+     "input": 1815,
+     "output": 40,
+     "estimate_usd": 0.0002468
+    },
+    {
+     "id_hash": "ae1f9281dedb7c1228c11eff81896dad454b8a41cfff9829d32d593921c848fb",
+     "input": 2148,
+     "output": 64,
+     "estimate_usd": 9.2045e-05
+    },
+    {
+     "id_hash": "476105f7e190a5dcff37ac8bd662c91f9650081f2b69bca208cfed8759d5c43d",
+     "input": 2441,
+     "output": 5,
+     "estimate_usd": 6.0875e-05
+    }
+   ],
+   "ms": 3817,
+   "arm": "A",
+   "name": "search-1",
+   "turn": 0
+  },
+  {
+   "answer": "388",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "queries": [
+       "月末结算"
+      ],
+      "format": "grouped",
+      "snippet_chars": 200
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "8b37cb3c9c140deb652c8ceef9a65299f4fb74d27a2fd385a398463ad77a1fd1"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/0b22cc76f41021bff6e2da5b0ffff5e0.md#L2",
+      "max_chars": 200
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "d2b14d31cad7883ce1934d6622f2ec0740d400674815389f01c6ca35fa9ff1d7"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1201,
+   "receipts": [
+    {
+     "id_hash": "ebd07dc8f3080988fcaaf8a90f6f1c8b9803c4ccddf57e071a7c9f126f577ea7",
+     "input": 1815,
+     "output": 33,
+     "estimate_usd": 0.0002433
+    },
+    {
+     "id_hash": "f63f5ea9adea261d98aa68beea6af79406deea950d304d01dcd34c897ca16bff",
+     "input": 2147,
+     "output": 58,
+     "estimate_usd": 8.892e-05
+    },
+    {
+     "id_hash": "2ba93caf9080fb4c432bc91eeeb6c4e0c01d7863f053d169b0fda48f9e96f98e",
+     "input": 2367,
+     "output": 5,
+     "estimate_usd": 5.174e-05
+    }
+   ],
+   "ms": 3925,
+   "arm": "A",
+   "name": "search-2",
+   "turn": 0
+  },
+  {
+   "answer": "388",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "月末结算",
+      "format": "grouped",
+      "linked_chars": 200,
+      "limit": 10
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "d832b1452855df4f4f052ad4a3e3fc2a15f788bfa4f4a5e8590259202e12e4ab"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 927,
+   "receipts": [
+    {
+     "id_hash": "f5b2e3a2c19e397ab4015c51f067a9cc729371ee109b15f44c51dbd50d5cc9d5",
+     "input": 1846,
+     "output": 36,
+     "estimate_usd": 0.000248675
+    },
+    {
+     "id_hash": "d928994b0504519801075ebda0856ecb2d7c23d2a9a6389a1dcba2b70549cd49",
+     "input": 2242,
+     "output": 5,
+     "estimate_usd": 7.073e-05
+    }
+   ],
+   "ms": 2217,
+   "arm": "B",
+   "name": "search-2",
+   "turn": 0
+  }
+ ]
+}
