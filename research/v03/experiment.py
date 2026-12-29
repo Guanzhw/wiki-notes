@@ -109,9 +109,24 @@ def session(binary, runtime, temp, store, question, expected, evidence, write):
         return {**collect(result.stdout, expected, evidence), "ms": round(1000 * (time.monotonic() - start))}
 
 
+def snapshot(runtime, store):
+    cmd = [sys.executable, "-B", runtime / "plugin/wiki_notes.py", "--store", store, "--project", "lab"]
+
+    def call(op, **fields):
+        response = subprocess.check_output(cmd, input=json.dumps(dict(op=op, **fields))+"\n", text=True)
+        value = json.loads(response)
+        assert value["ok"]
+        return value["result"]
+
+    page = call("list", limit=25, structured=True)
+    assert not page["has_more"]
+    return [{k: item.get(k) for k in ("ref", "title", "kind", "text", "description", "arxiv", "revision")}
+            for item in call("read", refs=page["items"], structured=True)]
+
+
 def load_cases(path):
     module = runpy.run_path(str(path))
-    return {arm: list(module["cases"](arm)) for arm in "AB"}
+    return {arm: list(module["cases"](arm)) for arm in ("ABC" if "postcondition" in module else "AB")}
 
 
 def run(args, path, file):
@@ -123,6 +138,9 @@ def run(args, path, file):
     specs = load_cases(path)
     commits = {arm: git("rev-parse", (ref or before["commits"][arm]) + "^{commit}").decode().strip()
                for arm, ref in zip("AB", (args.base, args.candidate))}
+    if "C" in specs:
+        commits["C"] = git("rev-parse", "v0.2.0^{commit}").decode().strip()
+    grade = runpy.run_path(str(path)).get("postcondition")
     data = dict(round=args.number, fixture=digest(path.read_bytes()), commits=commits, pi=host, model=MODEL,
                 harness=digest(Path(__file__).read_bytes()), results=[])
     checkpoint = out.with_suffix(".partial")
@@ -138,7 +156,7 @@ def run(args, path, file):
             with tarfile.open(fileobj=io.BytesIO(git("archive", commit, "plugin", "integrations", "package.json"))) as src:
                 src.extractall(root / arm, filter="data")
         for i in range(len(specs["A"])):
-            for arm in ("AB" if i % 2 == 0 else "BA"):
+            for arm in (list(specs) if i % 2 == 0 else list(reversed(specs))):
                 case = specs[arm][i]
                 name = case["name"]
                 if any(r["case"] == name and r["arm"] == arm for r in data["results"]):
@@ -147,10 +165,21 @@ def run(args, path, file):
                 store = root / f"store-{i}-{arm}"
                 subprocess.run([sys.executable, "-B", __file__, "seed", str(code), str(store)], check=True,
                                input=json.dumps(case), text=True)
+                if grade:
+                    before_state = snapshot(code, store)
                 for turn, (prompt, expected, evidence) in enumerate(case["turns"]):
                     row = session(binary, code, root, store, prompt, expected, evidence,
                                   turn in case.get("writes", []))
                     row.update(arm=arm, case=name, turn=turn)
+                    if grade:
+                        after = snapshot(code, store)
+                        ok = grade(name, turn, before_state, after)
+                        row.update(state_ok=ok, correct=(row["correct"] and ok))
+                        if not turn:
+                            row["initial"] = before_state
+                        if before_state != after:
+                            row["state"] = after
+                        before_state = after
                     data["results"].append(row)
                     print(arm, name, turn, repr(row["answer"])[:110], row["correct"], row["delivered"],
                           [c["tool"] for c in row["calls"]], total(row), flush=True)
@@ -167,6 +196,9 @@ def verify(data, path):
     assert data["fixture"] == digest(path.read_bytes())
     assert data["pi"] == "1.7.0" and data["model"] == MODEL
     specs = load_cases(path)
+    grade = runpy.run_path(str(path)).get("postcondition")
+    assert set(data["commits"]) == set(specs)
+    assert len(data["results"]) == sum(len(c["turns"]) for cases in specs.values() for c in cases)
     assert [c["name"] for c in specs["A"]] == [c["name"] for c in specs["B"]]
     assert [c["turns"] for c in specs["A"]] == [c["turns"] for c in specs["B"]]
     seen = set()
@@ -177,7 +209,15 @@ def verify(data, path):
         assert len(rows) == len(keys)
         for row, (name, t, answer, evidence) in zip(rows, keys):
             assert (row["case"], row["turn"]) == (name, t)
-            assert row["correct"] == (row["answer"] == answer)
+            ok = True
+            if grade:
+                if not t:
+                    state = row["initial"]
+                after = row.get("state", state)
+                ok = grade(name, t, state, after)
+                assert row["state_ok"] == ok
+                state = after
+            assert row["correct"] == (row["answer"] == answer and ok)
             assert len(row["delivered"]) == len(evidence)
             if data["round"] != "01":
                 assert row["delivered"] == [any(c["delivered"][j] for c in row["calls"])
