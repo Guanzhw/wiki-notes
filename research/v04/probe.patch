@@ -1,0 +1,43 @@
+diff --git a/integrations/test_citation_consistency.py b/integrations/test_citation_consistency.py
+index 0721b7a..8552e18 100644
+--- a/integrations/test_citation_consistency.py
++++ b/integrations/test_citation_consistency.py
+@@ -101,18 +100,0 @@ class CitationConsistency(unittest.TestCase):
+-    def test_bare_target_requires_an_explicit_line_even_with_a_single_citation(self):
+-        for refs in (1, 2):
+-            raw = self.note(f"limit {refs}\nother", "source")
+-            owner = self.note(" ".join(f"[[{raw}#L{n+1}]]" for n in range(refs)))
+-            self.edit(raw, "limit", "revised")
+-            op = dict(op="confirm_citation", ref=owner, target=raw, expected_revision=1, target_revision=2)
+-            before = self.w.read(owner)
+-            for dry in (True, False):
+-                result = self.w.batch([op], dry_run=dry)
+-                self.assertFalse(result["committed"])
+-                item, = result["items"]
+-                self.assertFalse(item["ok"])
+-                self.assertIn("target", item["error"])
+-                self.assertIn("#L", item["error"])
+-                self.assertEqual(self.w.read(owner), before)
+-                self.assertEqual(self.preview(owner)["reason"], "changed_citation")
+-            self.assertTrue(self.w.batch([{**op, "target": raw+"#L1"}])["committed"])
+-
+diff --git a/integrations/tools.json b/integrations/tools.json
+index 0b91095..a2a33df 100644
+--- a/integrations/tools.json
++++ b/integrations/tools.json
+@@ -39 +39 @@
+-    "description": "Atomic project writes. Preview with dry_run. Check committed and items. For confirm_citation supply the citing ref, expected_revision, target INCLUDING its #Lx or #Lx-Ly suffix, and target_revision. Retry with idempotency_key.",
++    "description": "Atomic project writes. Preview with dry_run. Check committed and items. To confirm a verified line citation, use confirm_citation with both revisions. Retry with idempotency_key.",
+@@ -55 +55 @@
+-            "target": {"type": "string", "description": "confirm_citation only. Copy the exact cited ref including the line fragment (e.g. source.md#L7). A bare ref fails. Verify the passage first."},
++            "target": {"type": "string", "description": "confirm_citation only. After checking the original, confirm its existing ref#Lx at target_revision without changing text."},
+diff --git a/plugin/anchors.py b/plugin/anchors.py
+index c9c12e7..6041cbe 100644
+--- a/plugin/anchors.py
++++ b/plugin/anchors.py
+@@ -104,4 +104 @@ def confirm(project, db, owner, row, target, key_for):
+-    if not fragment:
+-        raise ValueError("Missing line fragment in target. Retry with the exact ref#Lx or ref#Lx-Ly "
+-                         "from the citing page after verifying that passage.")
+-    if owner["media_type"]:
++    if not fragment or owner["media_type"]:

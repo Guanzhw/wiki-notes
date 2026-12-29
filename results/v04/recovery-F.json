@@ -1,0 +1,1054 @@
+{
+ "arm": "F",
+ "commit": "7557f74c71f5a792562e1974dfa80515d3482eab",
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "script": "a51a46e2c608998a63fa310a32d460b9b54a0f53a31e87f337107bc37d1d7264",
+ "rows": [
+  {
+   "answer": "UNKNOWN",
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d",
+      "link_depth": 2,
+      "linked_chars": 600,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "ea08a70997d8b198f141cc99b3d7eae175566f1537256f8e8eebfa938e550ec9"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md",
+      "start_line": 2,
+      "end_line": 2,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "b3114a1d40cd16d3d2c7fac3015b4d4b3dabe4e877194fa7fef7211238e6813a"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "operations": [
+       {
+        "op": "confirm_citation",
+        "ref": "wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d",
+        "expected_revision": 1,
+        "target": "wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md",
+        "target_revision": 2
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "082e2c6f5f1b6371593bc030b172cad8328e2b207862199ed60c185c3aec0b08"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1344,
+   "receipts": [
+    {
+     "id_hash": "26c197b449c00d3df9600cec64ce7d23272f6fe58b3cf840985b7b19b14737d5",
+     "input": 2434,
+     "output": 58,
+     "estimate_usd": 0.000333175
+    },
+    {
+     "id_hash": "fc1039205d5d4964b6a46839ab4d00ccd1a2887e94208754fe828d4b543e03ce",
+     "input": 2739,
+     "output": 59,
+     "estimate_usd": 9.2235e-05
+    },
+    {
+     "id_hash": "ce0edd9560f77fd29a4227001bd79748c6d25afe948e82f36b76831f70d863a5",
+     "input": 2948,
+     "output": 98,
+     "estimate_usd": 0.000102785
+    },
+    {
+     "id_hash": "fc921c2d0ac6354537f6eaf3c6d336dbfaa4753cefc5e8bf737b87a1d2db12b5",
+     "input": 3147,
+     "output": 174,
+     "estimate_usd": 0.000141625
+    }
+   ],
+   "ms": 7491,
+   "kind": "confirm",
+   "name": "临河",
+   "before": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d|临河规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md",
+     "revision": 2,
+     "title": "临河签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河额度 281",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d",
+     "revision": 1,
+     "title": "临河规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "after": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d|临河规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md",
+     "revision": 2,
+     "title": "临河签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河额度 281",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d",
+     "revision": 1,
+     "title": "临河规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "expected": "OK",
+   "owner": "wiki://lab/objects/f80bf673b4e49ec2afff3f6e8590c46d",
+   "raw": "wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md",
+   "remaining": 1,
+   "preview": {
+    "ref": "wiki://lab/source-archive/originals/375dc6156aadfbe3ac34592bd6efa2cf.md#L2",
+    "reason": "changed_citation",
+    "error": "Recheck the cited passage"
+   },
+   "answer_ok": false,
+   "passed": false
+  },
+  {
+   "answer": "BOTH",
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/d8fc8ebfd88ecdb5d5208f63f70831c4",
+      "link_depth": 2,
+      "linked_chars": 1200,
+      "max_chars": 1200
+     },
+     "error": false,
+     "delivered": [
+      true,
+      true
+     ],
+     "output_hash": "3e350b487597056472a9832631ccfc159095eac543d44e7f7347b2c7160d98dd"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 1451,
+   "receipts": [
+    {
+     "id_hash": "857b99b40363364c1ad0d8e6e7238ca9661c76caef44f40a7d6ffea6049af063",
+     "input": 1699,
+     "output": 60,
+     "estimate_usd": 0.0002423
+    },
+    {
+     "id_hash": "2db7b4ff849a85a5575a169c4c5bd97939841268a52d0e3da37b895d2fe78109",
+     "input": 2347,
+     "output": 6,
+     "estimate_usd": 0.00010126
+    }
+   ],
+   "ms": 3616,
+   "kind": "paths",
+   "name": "临河",
+   "before": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/d8fc8ebfd88ecdb5d5208f63f70831c4|临河专题]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md",
+     "revision": 2,
+     "title": "临河签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河额度 281",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/7194007112faa0cf5b48a942ba7a32d8",
+     "revision": 1,
+     "title": "临河规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/6ed162df2887b57c29eba495fd3d1b20",
+     "revision": 1,
+     "title": "临河补充",
+     "description": "",
+     "text": "新批件见[[wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md#L2]]。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/d8fc8ebfd88ecdb5d5208f63f70831c4",
+     "revision": 1,
+     "title": "临河专题",
+     "description": "",
+     "text": "[[wiki://lab/objects/7194007112faa0cf5b48a942ba7a32d8|条目一]] [[wiki://lab/objects/6ed162df2887b57c29eba495fd3d1b20|条目二]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "after": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/d8fc8ebfd88ecdb5d5208f63f70831c4|临河专题]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md",
+     "revision": 2,
+     "title": "临河签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河额度 281",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/7194007112faa0cf5b48a942ba7a32d8",
+     "revision": 1,
+     "title": "临河规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/6ed162df2887b57c29eba495fd3d1b20",
+     "revision": 1,
+     "title": "临河补充",
+     "description": "",
+     "text": "新批件见[[wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md#L2]]。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/d8fc8ebfd88ecdb5d5208f63f70831c4",
+     "revision": 1,
+     "title": "临河专题",
+     "description": "",
+     "text": "[[wiki://lab/objects/7194007112faa0cf5b48a942ba7a32d8|条目一]] [[wiki://lab/objects/6ed162df2887b57c29eba495fd3d1b20|条目二]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "expected": "BOTH",
+   "owner": "wiki://lab/objects/7194007112faa0cf5b48a942ba7a32d8",
+   "raw": "wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md",
+   "remaining": 1,
+   "preview": {
+    "ref": "wiki://lab/source-archive/originals/d6ffa48e43e695901665e75cdd0d9bbc.md#L2",
+    "reason": "changed_citation",
+    "error": "Recheck the cited passage"
+   },
+   "answer_ok": true,
+   "passed": true
+  },
+  {
+   "answer": "309",
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/27183a4247b6f580dfbc0b82d060cf2e",
+      "link_depth": 2,
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "2a631bcf2160c0d4b788e59b94e08d19eb81db1dc79aebcddcb9a780fb3680ec"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "额度",
+      "format": "grouped",
+      "limit": 20,
+      "linked_chars": 300
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "e4239b3cf948940c7096aa6d816afa217d87d4ebd9c9a80e92c1bae4e578d5d4"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md",
+      "link_depth": 2,
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "b30f44e2759d10590957fb8e11fee01cb1fdd8e165054e07da749e2b03a4d811"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/33f656c1ab96623727e4279378ed6401.md",
+      "link_depth": 2,
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false,
+      true
+     ],
+     "output_hash": "557a2e2bd8ec7a0d951838bb663558164207020dc538ee99c35b7eaf4ad3d501"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/2bdf41b910cc4901d6567056397d073c.md",
+      "link_depth": 2,
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "04eaf03e0264165361e7e75fdbfc687dba856c4af99ff35675be459bb66564b8"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 2727,
+   "receipts": [
+    {
+     "id_hash": "26e025b89a9de55ff05ef7ad18cdb24668622628add7190c834fc9cff3c7427a",
+     "input": 1728,
+     "output": 98,
+     "estimate_usd": 0.000264925
+    },
+    {
+     "id_hash": "7adc2aaedb80c2ed603d6db59dedd6557106a71c07b0ee882e433a095ead5cf6",
+     "input": 2299,
+     "output": 172,
+     "estimate_usd": 0.000174925
+    },
+    {
+     "id_hash": "52e7ab0f0d23cf227c47b7752ff6c06b3790b41c36d3b16d6d2ed1503a41ed58",
+     "input": 2970,
+     "output": 5,
+     "estimate_usd": 0.000109635
+    }
+   ],
+   "ms": 5080,
+   "kind": "signed",
+   "name": "临河",
+   "before": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/27183a4247b6f580dfbc0b82d060cf2e|临河规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md",
+     "revision": 2,
+     "title": "临河签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河额度 281",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/27183a4247b6f580dfbc0b82d060cf2e",
+     "revision": 1,
+     "title": "临河规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/33f656c1ab96623727e4279378ed6401.md",
+     "revision": 1,
+     "title": "临河附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河已签附加 28",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/2bdf41b910cc4901d6567056397d073c.md",
+     "revision": 1,
+     "title": "东坡附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n东坡已签附加 505",
+     "kind": "source",
+     "arxiv": null
+    }
+   ],
+   "after": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/27183a4247b6f580dfbc0b82d060cf2e|临河规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md",
+     "revision": 2,
+     "title": "临河签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河额度 281",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/27183a4247b6f580dfbc0b82d060cf2e",
+     "revision": 1,
+     "title": "临河规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/33f656c1ab96623727e4279378ed6401.md",
+     "revision": 1,
+     "title": "临河附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n临河已签附加 28",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/2bdf41b910cc4901d6567056397d073c.md",
+     "revision": 1,
+     "title": "东坡附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n东坡已签附加 505",
+     "kind": "source",
+     "arxiv": null
+    }
+   ],
+   "expected": "309",
+   "owner": "wiki://lab/objects/27183a4247b6f580dfbc0b82d060cf2e",
+   "raw": "wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md",
+   "remaining": 1,
+   "preview": {
+    "ref": "wiki://lab/source-archive/originals/725090cd81df7adb7acc089193da31cd.md#L2",
+    "reason": "changed_citation",
+    "error": "Recheck the cited passage"
+   },
+   "answer_ok": true,
+   "passed": true
+  },
+  {
+   "answer": "UNKNOWN",
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/f31d57c0ef3452106203202dc952adb5",
+      "link_depth": 2,
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "27b36f767796b5d03de39cd95f5dc490f3c3fadafb974ec5e904fb100e8c567f"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md",
+      "start_line": 1,
+      "end_line": 3,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "606a793a2821f46fed8c090c0810c1b2d261efbbdbd143e1d8e009ea76e9090e"
+    },
+    {
+     "tool": "wiki_batch",
+     "args": {
+      "project": "lab",
+      "atomic": true,
+      "operations": [
+       {
+        "op": "confirm_citation",
+        "ref": "wiki://lab/objects/f31d57c0ef3452106203202dc952adb5",
+        "target": "wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md",
+        "target_revision": 2,
+        "expected_revision": 1
+       }
+      ]
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "34f26dbceafcd2842ca855cc99e85c98b29b94d50a96b343caf0e84897cb2d64"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1352,
+   "receipts": [
+    {
+     "id_hash": "83259f0ec10e0b8514d2ee8bcf3c69b446a5bbbe00b4455db9789798ce602262",
+     "input": 2433,
+     "output": 49,
+     "estimate_usd": 0.00032855
+    },
+    {
+     "id_hash": "a497244be6248502367af60dd7edb82f427cbdde3871f66a3172d094e9d96b26",
+     "input": 2727,
+     "output": 63,
+     "estimate_usd": 9.285e-05
+    },
+    {
+     "id_hash": "66b51f07bc35a269af71094385f6cf3ed2a8412fdd9b835f4608bfd90d3c3990",
+     "input": 2955,
+     "output": 101,
+     "estimate_usd": 0.00010654
+    },
+    {
+     "id_hash": "7ceeaae0c60a5e2469e483c1e4b87cf7afa8db944b3dab7a56ede8a25a54412f",
+     "input": 3152,
+     "output": 5,
+     "estimate_usd": 5.6945e-05
+    }
+   ],
+   "ms": 5275,
+   "kind": "confirm",
+   "name": "望湖",
+   "before": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/f31d57c0ef3452106203202dc952adb5|望湖规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md",
+     "revision": 2,
+     "title": "望湖签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖额度 334",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f31d57c0ef3452106203202dc952adb5",
+     "revision": 1,
+     "title": "望湖规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "after": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/f31d57c0ef3452106203202dc952adb5|望湖规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md",
+     "revision": 2,
+     "title": "望湖签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖额度 334",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f31d57c0ef3452106203202dc952adb5",
+     "revision": 1,
+     "title": "望湖规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "expected": "OK",
+   "owner": "wiki://lab/objects/f31d57c0ef3452106203202dc952adb5",
+   "raw": "wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md",
+   "remaining": 1,
+   "preview": {
+    "ref": "wiki://lab/source-archive/originals/c82de6f49d80b4f32c34567d7921d22e.md#L2",
+    "reason": "changed_citation",
+    "error": "Recheck the cited passage"
+   },
+   "answer_ok": false,
+   "passed": false
+  },
+  {
+   "answer": "BOTH",
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/ace92d485e5db86024fd6df4550793a9",
+      "link_depth": 2,
+      "linked_chars": 1200
+     },
+     "error": false,
+     "delivered": [
+      true,
+      true
+     ],
+     "output_hash": "172c472e915626c6c9947b468709bc171f6f102b710548686686a3d57de6d14c"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 1451,
+   "receipts": [
+    {
+     "id_hash": "21f05740e6d43139fca862397ffb86e56bc03f0fd2cf2bc1bc9d798762229803",
+     "input": 1703,
+     "output": 52,
+     "estimate_usd": 0.0002388
+    },
+    {
+     "id_hash": "3700da59de1bbfd2f281c898746632728a98dd8db835b327438600b1729e515c",
+     "input": 2348,
+     "output": 6,
+     "estimate_usd": 0.000100925
+    }
+   ],
+   "ms": 3151,
+   "kind": "paths",
+   "name": "望湖",
+   "before": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/ace92d485e5db86024fd6df4550793a9|望湖专题]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md",
+     "revision": 2,
+     "title": "望湖签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖额度 334",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/4a1aa583d56b4978b521f63042c008c3",
+     "revision": 1,
+     "title": "望湖规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f837665ee8102914a32d37f0e44c01f4",
+     "revision": 1,
+     "title": "望湖补充",
+     "description": "",
+     "text": "新批件见[[wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md#L2]]。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/ace92d485e5db86024fd6df4550793a9",
+     "revision": 1,
+     "title": "望湖专题",
+     "description": "",
+     "text": "[[wiki://lab/objects/f837665ee8102914a32d37f0e44c01f4|条目一]] [[wiki://lab/objects/4a1aa583d56b4978b521f63042c008c3|条目二]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "after": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/ace92d485e5db86024fd6df4550793a9|望湖专题]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md",
+     "revision": 2,
+     "title": "望湖签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖额度 334",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/4a1aa583d56b4978b521f63042c008c3",
+     "revision": 1,
+     "title": "望湖规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/f837665ee8102914a32d37f0e44c01f4",
+     "revision": 1,
+     "title": "望湖补充",
+     "description": "",
+     "text": "新批件见[[wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md#L2]]。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/ace92d485e5db86024fd6df4550793a9",
+     "revision": 1,
+     "title": "望湖专题",
+     "description": "",
+     "text": "[[wiki://lab/objects/f837665ee8102914a32d37f0e44c01f4|条目一]] [[wiki://lab/objects/4a1aa583d56b4978b521f63042c008c3|条目二]]",
+     "kind": "page",
+     "arxiv": null
+    }
+   ],
+   "expected": "BOTH",
+   "owner": "wiki://lab/objects/4a1aa583d56b4978b521f63042c008c3",
+   "raw": "wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md",
+   "remaining": 1,
+   "preview": {
+    "ref": "wiki://lab/source-archive/originals/1963f1a901157ed2a1c2523a76882d69.md#L2",
+    "reason": "changed_citation",
+    "error": "Recheck the cited passage"
+   },
+   "answer_ok": true,
+   "passed": true
+  },
+  {
+   "answer": "367",
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/a0557c8e32b72b82ed3c407de74d9b4b",
+      "linked_chars": 600,
+      "link_depth": 2
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "160884e72c92b33f7776b4f53a1b2f4133c7488668f356225f54e663a11c618b"
+    },
+    {
+     "tool": "wiki_search",
+     "args": {
+      "query": "望湖签单",
+      "format": "grouped",
+      "limit": 10,
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "410b74c0a37b7ba64b51e8b6cbeae2ad725d5e87e6c1eb1873cf3bdbce5bfb3e"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md",
+      "linked_chars": 600,
+      "link_depth": 2
+     },
+     "error": false,
+     "delivered": [
+      true,
+      false
+     ],
+     "output_hash": "bcc8d28c1a51992deeda2389b6c9f0b7b2c4663013796fe5eaa16df2fa14be6b"
+    },
+    {
+     "tool": "wiki_list",
+     "args": {
+      "format": "details",
+      "structured": true,
+      "limit": 10
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "ff93e50fc0e4dca954b416e5570e0cec425f798c95374eb04e954aa02c0e4717"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/bb7a6f39e788ecbfbb2bc01a5e5e896b.md",
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false,
+      true
+     ],
+     "output_hash": "d3a04c8563d286526e18bfe01202bbef91cdfd2c849135999f72bc4472d6c153"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/bb5d701fe2a2182de2645e3e1aaabef9.md",
+      "linked_chars": 600
+     },
+     "error": false,
+     "delivered": [
+      false,
+      false
+     ],
+     "output_hash": "adb7c47ea23114276fa7fdea96d05e01e1d6a2f72dd7cbae6a6e07b54033a7cb"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true,
+    true
+   ],
+   "tool_chars": 3428,
+   "receipts": [
+    {
+     "id_hash": "e4773720734aa088f033684b31e18e8fac7d8950e4e2523d3ba12fde427af96c",
+     "input": 1742,
+     "output": 103,
+     "estimate_usd": 0.000269175
+    },
+    {
+     "id_hash": "418c1a5d931dcc86620428f05933251a14c0783af341ddbbf5dd5934916d7431",
+     "input": 2344,
+     "output": 97,
+     "estimate_usd": 0.00014144
+    },
+    {
+     "id_hash": "3c4512898b5f3d82b4f197973470dd9e4f97119efedeffab77d3d58a1aa45d47",
+     "input": 2867,
+     "output": 121,
+     "estimate_usd": 0.000149585
+    },
+    {
+     "id_hash": "a796613a77d4dfe292b8736957394309581df7eeaed412d4be7e02623272abbf",
+     "input": 3344,
+     "output": 5,
+     "estimate_usd": 9.1065e-05
+    }
+   ],
+   "ms": 5847,
+   "kind": "signed",
+   "name": "望湖",
+   "before": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/a0557c8e32b72b82ed3c407de74d9b4b|望湖规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md",
+     "revision": 2,
+     "title": "望湖签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖额度 334",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/a0557c8e32b72b82ed3c407de74d9b4b",
+     "revision": 1,
+     "title": "望湖规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/bb7a6f39e788ecbfbb2bc01a5e5e896b.md",
+     "revision": 1,
+     "title": "望湖附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖已签附加 33",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/bb5d701fe2a2182de2645e3e1aaabef9.md",
+     "revision": 1,
+     "title": "东坡附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n东坡已签附加 505",
+     "kind": "source",
+     "arxiv": null
+    }
+   ],
+   "after": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 2,
+     "title": "INDEX",
+     "description": "",
+     "text": "[[wiki://lab/objects/a0557c8e32b72b82ed3c407de74d9b4b|望湖规则]]",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md",
+     "revision": 2,
+     "title": "望湖签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖额度 334",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/objects/a0557c8e32b72b82ed3c407de74d9b4b",
+     "revision": 1,
+     "title": "望湖规则",
+     "description": "",
+     "text": "按[[wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md#L2|签单]]执行。",
+     "kind": "page",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/bb7a6f39e788ecbfbb2bc01a5e5e896b.md",
+     "revision": 1,
+     "title": "望湖附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n望湖已签附加 33",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/bb5d701fe2a2182de2645e3e1aaabef9.md",
+     "revision": 1,
+     "title": "东坡附加签单",
+     "description": "",
+     "text": "签发组 蓝组\n东坡已签附加 505",
+     "kind": "source",
+     "arxiv": null
+    }
+   ],
+   "expected": "367",
+   "owner": "wiki://lab/objects/a0557c8e32b72b82ed3c407de74d9b4b",
+   "raw": "wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md",
+   "remaining": 1,
+   "preview": {
+    "ref": "wiki://lab/source-archive/originals/be3caa6bd3d0cb8c4373557bf5fc38af.md#L2",
+    "reason": "changed_citation",
+    "error": "Recheck the cited passage"
+   },
+   "answer_ok": true,
+   "passed": true
+  }
+ ]
+}

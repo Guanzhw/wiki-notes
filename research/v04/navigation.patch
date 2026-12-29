@@ -1,0 +1,22 @@
+diff --git a/integrations/pi/package.json b/integrations/pi/package.json
+index 692aea8..c2be25c 100644
+--- a/integrations/pi/package.json
++++ b/integrations/pi/package.json
+@@ -3 +3 @@
+-  "version": "0.3.9",
++  "version": "0.4.0",
+diff --git a/package.json b/package.json
+index ac962e0..173f29b 100644
+--- a/package.json
++++ b/package.json
+@@ -3 +3 @@
+-  "version": "0.3.9",
++  "version": "0.4.0",
+diff --git a/plugin/wiki_notes.py b/plugin/wiki_notes.py
+index 10097dd..346da46 100644
+--- a/plugin/wiki_notes.py
++++ b/plugin/wiki_notes.py
+@@ -127,0 +128,3 @@ def prepare(store, target, req, peers):
++    if state["text"].strip():
++        sections.append("If this INDEX names the topic, start with wiki_read on its linked ref. "
++                        "Check the original for missing facts or changed citations before drawing a conclusion.")
