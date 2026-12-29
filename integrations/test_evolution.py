@@ -69,3 +69,23 @@ class Evolution(unittest.TestCase):
         self.assertTrue(self.w.batch([delete, dict(op="delete", ref="INDEX.md")], validate_links=True)["ok"])
         self.edit("INDEX.md", "", "[[bad]")
         self.assertEqual(self.w.request("check")["broken_links"][0]["reason"], "malformed")
+
+    def test_a_citation_crossing_a_cursor_is_emitted_on_completion_once(self):
+        source = self.create("A\nB\n未选", kind="source")
+        first = f"[[{source}#L1|🍀]]"
+        second = f"[[{source}#L2]]"
+        for eol in ["\r\n", "\n", "\u2028"]:
+            full = eol.join(["# 例", f"🍁{first}", "`[[absent]]`", second, "# 后", "尾"])
+            root = self.create(full)
+            for opts, text in [({}, full), (dict(section="例"), "\n".join(full.splitlines()[:4]))]:
+                for n in (1, 2, 17, 24, 40, len(first), len(first)+1, 2000):
+                    current = self.w.read(root, max_chars=n, linked_chars=20, **opts)
+                    seen, received = [], ""
+                    while True:
+                        received += current["text"]
+                        seen.extend(r["text"] for r in current["linked"])
+                        self.assertEqual(seen, [s for s, ref in [("A", first), ("B", second)] if ref in received])
+                        if not current["has_more"]:
+                            break
+                        current = self.w.read(root, cursor=current["next_cursor"], max_chars=max(2, n))
+                    self.assertEqual(received, text)

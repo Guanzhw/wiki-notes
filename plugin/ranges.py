@@ -78,7 +78,9 @@ def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=N
                 if match is None:
                     if malformed is not None:
                         malformed.append((n, line[opening.start():].strip()))
-                elif pos + match.start() >= start and (end is None or pos + match.end() <= end):
+                # A cursor can split even the opening brackets. Assign the
+                # citation to the window containing its final character.
+                elif pos + match.end() > start and (end is None or pos + match.end() <= end):
                     yield n, match[1]
         pos += len(raw.splitlines()[0]) + 1 if normalized else len(raw)
 
