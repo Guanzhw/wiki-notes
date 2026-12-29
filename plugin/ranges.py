@@ -150,6 +150,8 @@ def window(result, options, cursor, *, pdf=False, links=None):
     selected_lines = None
     part = result.get("part") or {}
     selection = {k: options[k] for k in ("start_line", "end_line", "paragraph", "section") if k in options}
+    if options.get("citation") and part and "lines" not in part:
+        raise ValueError("Expected text line citation")
     if "lines" in part:
         if "start_line" in selection or "end_line" in selection:
             raise ValueError("Supply a line locator or start_line/end_line")
@@ -158,6 +160,8 @@ def window(result, options, cursor, *, pdf=False, links=None):
         raise ValueError("Use physical_page for a PDF, not text line selectors")
     if selection:
         lines = text.splitlines()
+        if options.get("citation") and selection.get("end_line", 0) > len(lines):
+            raise ValueError("Citation exceeds current line count")
         span = bounds(lines, selection)
         if span is None:
             raise ValueError("Section or paragraph not found")

@@ -140,7 +140,7 @@
     }
   },
   "check": {
-    "description": "Inspect local wiki links, backlinks, broken targets, orphans and duplicate content. External links are listed separately. No changes.",
+    "description": "Check local backlinks, broken targets and text line ranges, orphans and duplicates. External links listed separately. Media page bounds are not checked.",
     "required": [],
     "properties": {
       "ref": {"type": "string", "description": "Optionally focus on one target and its incoming or outgoing links."},

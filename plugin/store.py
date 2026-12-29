@@ -112,6 +112,17 @@ class Project:
             raise ValueError("Unknown object reference")
         return row
 
+    def text(self, row, view=None):
+        if view == "search_text":
+            if not row["search_text"]:
+                raise ValueError("This attachment has no supplied search_text")
+            return row["search_text"]
+        data = self.body(row)
+        try:
+            return decode_text(data, row["media_type"]) if row["media_type"] else data.decode()
+        except ValueError as exc:
+            raise ExtractionError(str(exc)) from exc
+
     def read_row(self, db, key, session, options, cursor, delivery, *, links=None):
         row = self.get(db, key)
         result = self.info(row)
@@ -127,8 +138,6 @@ class Project:
         decode = local or delivery in ("images", "text", "host-files", "mcp")
         doc = document_kind(mime, row["filename"]) if mime and decode else None
         if "view" in options:
-            if not row["search_text"]:
-                raise ValueError("This attachment has no supplied search_text")
             doc = "search_text"
         if part and "page" in part and doc != "pdf" and (decode or not mime):
             raise ValueError("physical_page requires a PDF")
@@ -142,14 +151,8 @@ class Project:
                 window(result, options, cursor, pdf=True)
         elif not mime or doc in ("text", "search_text"):
             if doc == "search_text":
-                text = row["search_text"]
                 result["view"] = doc
-            else:
-                data = self.body(row)
-                try:
-                    text = decode_text(data, mime) if mime else data.decode()
-                except ValueError as exc:
-                    raise ExtractionError(str(exc)) from exc
+            text = self.text(row, options.get("view"))
             result.update(representation="text", text=text)
             if row["kind"] == "source":
                 result["extraction_status"] = "ready"

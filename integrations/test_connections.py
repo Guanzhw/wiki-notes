@@ -107,3 +107,28 @@ class Connections(unittest.TestCase):
                 part = self.read(root, max_chars=len(sample), cursor=start["next_cursor"])
                 self.assertEqual(part["text"], sample)
                 self.assertFalse(part["linked"])
+
+    def test_full_extent_of_text_citations_must_exist_after_shrinking(self):
+        for n in [1, 3, 7]:
+            body = "\n".join(str(i) for i in range(n)) + "\n"
+            (self.root / "a.txt").write_text(body)
+            items = [(self.note(body), ""), (self.note(body, kind="source"), "")]
+            for transcript in (False, True):
+                opts = {"search_text": body} if transcript else {}
+                ref = self.tool("create", attachment_path="a.txt", **opts)["ref"]
+                items.append((ref, "search_text=" if transcript else ""))
+            for ref, prefix in items:
+                with self.subTest(size=n, ref=ref, prefix=prefix):
+                    refs = [f"{ref}#{prefix}{part}" for part in (f"L{n}", f"L1-L{n+1}", f"L{n+1}", "L0")]
+                    root = self.note("\n".join(f"[[{link}]]" for link in refs))
+                    bad = self.tool("check", ref=root)["broken_links"]
+                    self.assertEqual([r["target"] for r in bad], refs[1:])
+                    self.assertEqual([r["reason"] for r in bad], ["out_of_range", "out_of_range", "invalid_locator"])
+                    results = self.read(root, linked_chars=100)["linked"]
+                    self.assertEqual([r.get("text") for r in results], [str(n-1), None, None, None])
+                    self.assertTrue(all("error" in r for r in results[1:]))
+            page = items[0][0]
+            root = self.note(f"[[{page}#L1-L{n}]]")
+            self.assertFalse(self.tool("check", ref=root)["broken_links"])
+            self.tool("edit", ref=page, before=body, after="")
+            self.assertEqual(self.tool("check", ref=root)["broken_links"][0]["reason"], "out_of_range")
