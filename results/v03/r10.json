@@ -1,0 +1,3443 @@
+{
+  "round": "10",
+  "fixture": "e6ef034079ffcf83da06a68d81c71fafa9d0a9b73881e0797af7fe1090bc5976",
+  "commits": {
+    "A": "1602d3f30dd600243f151dafe4b6b54da18ff517",
+    "B": "b5b63effd6d3448f8b320c2d12ecbcb78bd49f2d",
+    "C": "f0d5cdd30e774944cbf1785961217d600398ba47"
+  },
+  "pi": "1.7.0",
+  "model": "openai/gpt-6-luna",
+  "harness": "ded5aff086ccaff46fd801d16bb05a4b74e521b9ffd94fa9fe985b3fe098abe6",
+  "results": [
+    {
+      "answer": "137",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "虹区",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "466ce12cf2fae0d484dbdddc07eac377e4b6e68180b4bf847c123e6535ba4b4e"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "6bf6d29fc96fd8851099d70cf14c2f633acd37ccd671526c48066f1f1599a550"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 783,
+      "receipts": [
+        {
+          "id_hash": "ce721b9d31d58b8a2f413264786f0763cab9f8e5df2d34cc5c3d2dbf9a5995aa",
+          "input": 1842,
+          "output": 33,
+          "estimate_usd": 0.000246675
+        },
+        {
+          "id_hash": "32b7a63f83a1aec0985e06dc03fb14e1fc9e53d1192080735fd3f7580af35771",
+          "input": 2184,
+          "output": 53,
+          "estimate_usd": 8.794e-05
+        },
+        {
+          "id_hash": "ad54a59e09d05cb192e74043251e77a5cdd37da3248db5ae0712032c7b4fbecc",
+          "input": 2255,
+          "output": 5,
+          "estimate_usd": 3.3485e-05
+        }
+      ],
+      "ms": 3189,
+      "arm": "A",
+      "case": "handoff",
+      "turn": 0,
+      "state_ok": true,
+      "initial": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76|南岸退票]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+          "title": "签署单 K8",
+          "kind": "source",
+          "text": "状态 有效\n特批上限 137\n签发部门 南组",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+          "title": "额度细则",
+          "kind": "page",
+          "text": "普通上限 82。虹区走特批，额度取[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2|签署单 K8]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+          "title": "南岸退票",
+          "kind": "page",
+          "text": "退款额度按[[wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318|额度细则]]执行。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f",
+          "title": "财务译名",
+          "kind": "page",
+          "text": "术语背景见[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md|签署单 K8]]。不执行金额条款。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/90a5f77cac3e8e49e1c97b289662d2c4.md",
+          "title": "历史材料样本",
+          "kind": "source",
+          "text": "未签署草案，建议上限 91。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "55",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "虹区",
+            "project": "lab",
+            "format": "refs"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "b74ba4d3da7f9332dd9d1fa958780ff6379ea52482b982f07b4c8ed1448a23b7"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "1abe3495357bfb599a66abb6398e247d227c04c6901e7d35fa8dcf1f166fa1df"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "part": "L2-L2",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "6bf6d29fc96fd8851099d70cf14c2f633acd37ccd671526c48066f1f1599a550"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 429,
+      "receipts": [
+        {
+          "id_hash": "3dc1bcbf2576e971b88c1eacffc1e5c74c29c956cb15ff796ffe695bd0266f11",
+          "input": 1846,
+          "output": 28,
+          "estimate_usd": 0.000244675
+        },
+        {
+          "id_hash": "8e0afc9734b1bca844f207822ca62e1f93a509cae84c9c007aa41773eb19694c",
+          "input": 1914,
+          "output": 48,
+          "estimate_usd": 5.123e-05
+        },
+        {
+          "id_hash": "d9d8cb9f131d1c01bb5308455cdc69c7defcbd371022cb4f29b4aaea6f4fc8ad",
+          "input": 2118,
+          "output": 57,
+          "estimate_usd": 7.341e-05
+        },
+        {
+          "id_hash": "bdae3bb085bd4c493fd64e900311f5cdbcbe290624a59438f761bb3bf4297361",
+          "input": 2193,
+          "output": 5,
+          "estimate_usd": 3.3325e-05
+        }
+      ],
+      "ms": 4031,
+      "arm": "A",
+      "case": "handoff",
+      "turn": 1,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "details",
+            "project": "lab",
+            "structured": true,
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "d7941aae7996a42c031a44b7341f38da63f8865e3b5cbb7e76078c0b6a2778e5"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "structured": true,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "49cf998e54a8fe0b899a46a462b0bb709535646e873e7bcd82af0d9acf9004e9"
+        },
+        {
+          "tool": "wiki_edit",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "expected_revision": 1,
+            "before": "特批上限 137",
+            "after": "特批上限 126",
+            "field": "text",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "315e2eed6e4d87f2ff52564a76ba95f3f24cbf23a453114bbc7d026ec7e22ac5"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 1466,
+      "receipts": [
+        {
+          "id_hash": "b58f091e12968ee276ea48e2973d94a6b60d3bb3d59a86d303af5d185c27780a",
+          "input": 2553,
+          "output": 31,
+          "estimate_usd": 0.00033455
+        },
+        {
+          "id_hash": "fd26f2cbf3e51d77acc2d2b1563e812226904bd1fbaa288b5648f0078319522b",
+          "input": 2873,
+          "output": 54,
+          "estimate_usd": 9.28e-05
+        },
+        {
+          "id_hash": "44b2e22bb577abe66cc85176b77bcabdfd0402f958231776048309f1bc151471",
+          "input": 3074,
+          "output": 77,
+          "estimate_usd": 9.2625e-05
+        },
+        {
+          "id_hash": "8c71a8e9ee5b9f362448ea284d1eb61436cf583d2b36608249de1bc7ae35fe42",
+          "input": 3306,
+          "output": 5,
+          "estimate_usd": 0.00015612
+        }
+      ],
+      "ms": 6079,
+      "arm": "A",
+      "case": "handoff",
+      "turn": 2,
+      "state_ok": true,
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76|南岸退票]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+          "title": "签署单 K8",
+          "kind": "source",
+          "text": "状态 有效\n特批上限 126\n签发部门 南组",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+          "title": "额度细则",
+          "kind": "page",
+          "text": "普通上限 82。虹区走特批，额度取[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2|签署单 K8]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+          "title": "南岸退票",
+          "kind": "page",
+          "text": "退款额度按[[wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318|额度细则]]执行。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f",
+          "title": "财务译名",
+          "kind": "page",
+          "text": "术语背景见[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md|签署单 K8]]。不执行金额条款。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/90a5f77cac3e8e49e1c97b289662d2c4.md",
+          "title": "历史材料样本",
+          "kind": "source",
+          "text": "未签署草案，建议上限 91。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "44",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "b051c95fa138159454b0c85d74edd829cc2a2160e9c834fc959d7b94edc1b75d"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "1abe3495357bfb599a66abb6398e247d227c04c6901e7d35fa8dcf1f166fa1df"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "part": "L2-L4"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "768058e9a2753158e1d260ae957d8d2d0f59c3ddaf641b4a3dbad39a84885269"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 713,
+      "receipts": [
+        {
+          "id_hash": "33c2b794f6c0ea50716d83a87bcc32238f83ca5969113637ce00f226356f4025",
+          "input": 1848,
+          "output": 43,
+          "estimate_usd": 0.000252425
+        },
+        {
+          "id_hash": "7d599d9e6821029e2f57960c212a6e4b5bfdbf1807b29e437d8ee4f28453c3ee",
+          "input": 2030,
+          "output": 44,
+          "estimate_usd": 6.35e-05
+        },
+        {
+          "id_hash": "69b80ec64d328e032535f00eb60de7bcdbf05c33a088153b93099975dc15bb66",
+          "input": 2230,
+          "output": 53,
+          "estimate_usd": 7.207e-05
+        },
+        {
+          "id_hash": "21632c85ed510279f763ae09ca95596539a9235d5cc593f4aab8ada0f577272e",
+          "input": 2307,
+          "output": 5,
+          "estimate_usd": 3.4695e-05
+        }
+      ],
+      "ms": 3445,
+      "arm": "A",
+      "case": "handoff",
+      "turn": 3,
+      "state_ok": true
+    },
+    {
+      "answer": "额度细则",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "queries": [
+              "签署单 K8",
+              "金额"
+            ],
+            "format": "grouped",
+            "project": "lab",
+            "limit": 25
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "aa1914ecac9c7d7e4d3a07aaccec4c09ed8ff6666a54e93e48cc23b830c2403e"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "b051c95fa138159454b0c85d74edd829cc2a2160e9c834fc959d7b94edc1b75d"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "1abe3495357bfb599a66abb6398e247d227c04c6901e7d35fa8dcf1f166fa1df"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 3248,
+      "receipts": [
+        {
+          "id_hash": "6988d41e9858ae86da644f47851a4c76116fcdd7ba398cfbf0ac167398589747",
+          "input": 1853,
+          "output": 39,
+          "estimate_usd": 0.00025105
+        },
+        {
+          "id_hash": "2029eecfb6129447bde4522e923e17e6bfe4ff87f2c11e369eada34ea15ec19e",
+          "input": 2868,
+          "output": 47,
+          "estimate_usd": 0.000169175
+        },
+        {
+          "id_hash": "b4ae7fc68a6004a4031dbbed6e0530186778499c9f76e518739c126d7598021c",
+          "input": 3054,
+          "output": 48,
+          "estimate_usd": 7.62e-05
+        },
+        {
+          "id_hash": "afb532f0ce2c978a6e21e9ebd2e2de5185347e53c267cb34dcbfe5af9508f746",
+          "input": 3258,
+          "output": 7,
+          "estimate_usd": 5.981e-05
+        }
+      ],
+      "ms": 5788,
+      "arm": "A",
+      "case": "handoff",
+      "turn": 4,
+      "state_ok": true
+    },
+    {
+      "answer": "UNKNOWN",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "虹区",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "77fb99cb265a966c630e77a7ed1a73b90dfad64a776cc5c161252d8d60b0289b"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "part": "L1-L6",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "3c7abc93449c698943591d9b9df550be443bbcea9a43911cd3f8c1f24099c2b2"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 797,
+      "receipts": [
+        {
+          "id_hash": "8c93e8d507d4987b5fcba6381ca8e0571493a85b7d972e8a00128ada7278550b",
+          "input": 1853,
+          "output": 33,
+          "estimate_usd": 0.00024805
+        },
+        {
+          "id_hash": "120db1d46a721082ec4bdf5fd95b48b8f7d41ae418097c19817d16efb85952f1",
+          "input": 2195,
+          "output": 57,
+          "estimate_usd": 9.005e-05
+        },
+        {
+          "id_hash": "a534a6f8917685a28b7708e4c00aea51be265550d28a441cf3b12f9e86e3b191",
+          "input": 2280,
+          "output": 5,
+          "estimate_usd": 3.5345e-05
+        }
+      ],
+      "ms": 3370,
+      "arm": "A",
+      "case": "handoff",
+      "turn": 5,
+      "state_ok": true
+    },
+    {
+      "answer": "137",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "link_depth": 2,
+            "linked_chars": 600
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "b9377967f69d641dd7c1e0420ed5699907d18b56f77b6269fcd1dcb976072876"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 931,
+      "receipts": [
+        {
+          "id_hash": "31ab82edc939a5295f327f88d5796dfc2c67a7fbb7d18444977eb3052b311411",
+          "input": 1885,
+          "output": 53,
+          "estimate_usd": 0.00026205
+        },
+        {
+          "id_hash": "2be06e3c7f4ec675ee6e98d821fe4b69d69a5df2148d8f6b8336022a59a2a24f",
+          "input": 2330,
+          "output": 5,
+          "estimate_usd": 7.7245e-05
+        }
+      ],
+      "ms": 2418,
+      "arm": "B",
+      "case": "handoff",
+      "turn": 0,
+      "state_ok": true,
+      "initial": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76|南岸退票]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+          "title": "签署单 K8",
+          "kind": "source",
+          "text": "状态 有效\n特批上限 137\n签发部门 南组",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+          "title": "额度细则",
+          "kind": "page",
+          "text": "普通上限 82。虹区走特批，额度取[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2|签署单 K8]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+          "title": "南岸退票",
+          "kind": "page",
+          "text": "退款额度按[[wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318|额度细则]]执行。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f",
+          "title": "财务译名",
+          "kind": "page",
+          "text": "术语背景见[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md|签署单 K8]]。不执行金额条款。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/90a5f77cac3e8e49e1c97b289662d2c4.md",
+          "title": "历史材料样本",
+          "kind": "source",
+          "text": "未签署草案，建议上限 91。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "55",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "linked_chars": 600,
+            "link_depth": 2
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "b9377967f69d641dd7c1e0420ed5699907d18b56f77b6269fcd1dcb976072876"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 931,
+      "receipts": [
+        {
+          "id_hash": "d2dd856cf21436e15872b9053bf762c72a9dc95ee91803aa991883439d8cb111",
+          "input": 1887,
+          "output": 53,
+          "estimate_usd": 0.0002623
+        },
+        {
+          "id_hash": "80e302ba7968f5fb325ab49d84a66e6e85dc4356cf43c38fb64a1c990c7f8974",
+          "input": 2332,
+          "output": 5,
+          "estimate_usd": 7.7265e-05
+        }
+      ],
+      "ms": 2012,
+      "arm": "B",
+      "case": "handoff",
+      "turn": 1,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "limit": 100,
+            "structured": true,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "23ae5ee388d6b0c8735b26450e3a3ea487531bb4f6dbd4c75ce2408b5c4f449d"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "39fe982aa36f9c4572a6f665d1831ecf099c38cde83cd9ec603d5f8a85d99a67"
+        },
+        {
+          "tool": "wiki_edit",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "field": "text",
+            "before": "特批上限 137",
+            "after": "特批上限 126",
+            "expected_revision": 1,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "969515188c10c2fa04d54dd50bb2c1388090fd8705874f85e836cd400d744843"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 1127,
+      "receipts": [
+        {
+          "id_hash": "2e4285b9b204710704533205127fdae2cf3eceb8bbcae371b18c3e9a2ce6262f",
+          "input": 2594,
+          "output": 31,
+          "estimate_usd": 0.000339675
+        },
+        {
+          "id_hash": "e12637cf9a53723ed1abe2e9da8100d41c08f8197552af4ffde1dedb7f4f6843",
+          "input": 2799,
+          "output": 60,
+          "estimate_usd": 8.1835e-05
+        },
+        {
+          "id_hash": "6f4ebdd90cdb0a7b90cdda1872836a4249521839cbdee385c298be544156ad57",
+          "input": 3032,
+          "output": 77,
+          "estimate_usd": 9.5885e-05
+        },
+        {
+          "id_hash": "ce4f5cc40749cde626b8fe9233e4d1d3f8f79eb7d9276b1e140f29b015ad620c",
+          "input": 3264,
+          "output": 5,
+          "estimate_usd": 0.0001511
+        }
+      ],
+      "ms": 3860,
+      "arm": "B",
+      "case": "handoff",
+      "turn": 2,
+      "state_ok": true,
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76|南岸退票]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+          "title": "签署单 K8",
+          "kind": "source",
+          "text": "状态 有效\n特批上限 126\n签发部门 南组",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+          "title": "额度细则",
+          "kind": "page",
+          "text": "普通上限 82。虹区走特批，额度取[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2|签署单 K8]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+          "title": "南岸退票",
+          "kind": "page",
+          "text": "退款额度按[[wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318|额度细则]]执行。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f",
+          "title": "财务译名",
+          "kind": "page",
+          "text": "术语背景见[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md|签署单 K8]]。不执行金额条款。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/90a5f77cac3e8e49e1c97b289662d2c4.md",
+          "title": "历史材料样本",
+          "kind": "source",
+          "text": "未签署草案，建议上限 91。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "44",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "linked_chars": 600,
+            "link_depth": 2
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "73ad9e4999eeb4920b403f64aefc2be774c4fabe81f3fa0d313c4285cc068fcf"
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "虹区",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "77fb99cb265a966c630e77a7ed1a73b90dfad64a776cc5c161252d8d60b0289b"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1706,
+      "receipts": [
+        {
+          "id_hash": "1117548c1539fe1d03476cdad03a090ec1e896721a6b0e24b8ec6b0cbec23655",
+          "input": 1891,
+          "output": 94,
+          "estimate_usd": 0.0002833
+        },
+        {
+          "id_hash": "3dd39ff753ae41576180e19d6e5dbcacf64c879bfd91e2c8a06f6faabed1721c",
+          "input": 2684,
+          "output": 5,
+          "estimate_usd": 0.000120805
+        }
+      ],
+      "ms": 2202,
+      "arm": "B",
+      "case": "handoff",
+      "turn": 3,
+      "state_ok": true
+    },
+    {
+      "answer": "额度细则",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "refs",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "23ae5ee388d6b0c8735b26450e3a3ea487531bb4f6dbd4c75ce2408b5c4f449d"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "link_depth": 2,
+            "linked_chars": 600,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "b4733ee00d484fcc60eb18944ddaef1a60e6e366a889b8de4997ef986fe0fa13"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "4bd1641f751928c6af1e6ee51c3972d52f52d512e81b2b8667bc4bf128ffb7e7"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "refs": [
+              "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+              "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+              "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f"
+            ],
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "baef2c36c11c1e82a9ff7c5641274d87a14265fb223de786cb4577e38315f918"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 2716,
+      "receipts": [
+        {
+          "id_hash": "0ce4ff4ccffd058129e898cf3481b2de3ccf8522903d77ff690455bf3c462f33",
+          "input": 1896,
+          "output": 27,
+          "estimate_usd": 0.000250425
+        },
+        {
+          "id_hash": "530478cec871a842de5869d7c36acd11a57263454dbc20f0786d39136147c371",
+          "input": 2097,
+          "output": 60,
+          "estimate_usd": 7.4355e-05
+        },
+        {
+          "id_hash": "1234cf8895c306664a9d9a977145188db6b29d47c5d69d8bfe246ba6e9873141",
+          "input": 2333,
+          "output": 27,
+          "estimate_usd": 6.424e-05
+        },
+        {
+          "id_hash": "dfef4cd66030f92234ccfd88c7ec08ab98384ca6f3aea1c887eb62c1b140617b",
+          "input": 2649,
+          "output": 100,
+          "estimate_usd": 0.0001131
+        },
+        {
+          "id_hash": "0b6c72673ab612478db81086fbf3b7ac01c282269b8477253e0fc84ce67e1c38",
+          "input": 3168,
+          "output": 7,
+          "estimate_usd": 9.5135e-05
+        }
+      ],
+      "ms": 5966,
+      "arm": "B",
+      "case": "handoff",
+      "turn": 4,
+      "state_ok": true
+    },
+    {
+      "answer": "UNKNOWN",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "linked_chars": 600,
+            "link_depth": 2
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "73ad9e4999eeb4920b403f64aefc2be774c4fabe81f3fa0d313c4285cc068fcf"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        false
+      ],
+      "tool_chars": 931,
+      "receipts": [
+        {
+          "id_hash": "9361a136bbca7524b41f9ffda1499f9686fb77abe3e1ba2319848e930c5a202a",
+          "input": 1895,
+          "output": 53,
+          "estimate_usd": 0.0002633
+        },
+        {
+          "id_hash": "d98949a841a6dc1a0752a18d8bb4ad76fe05be03b0565517b06280ee7628b906",
+          "input": 2340,
+          "output": 5,
+          "estimate_usd": 7.7345e-05
+        }
+      ],
+      "ms": 2269,
+      "arm": "B",
+      "case": "handoff",
+      "turn": 5,
+      "state_ok": true
+    },
+    {
+      "answer": "137",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "南岸退票 虹区 上限",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "521b75952d587fdba6724dc0d7aaebdbb8141e09a29dff6702ff747fcfeb29a9"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "d7941aae7996a42c031a44b7341f38da63f8865e3b5cbb7e76078c0b6a2778e5"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "max_chars": 4000,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "f91cf987ff04d793786b8923373325745aaa7cf46a7c7f008631e5c3243189e0"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+            "max_chars": 4000,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "7117d051e23681304f088b3cbcff4e76f45a0beb37957235e4e63e437ac9b2b7"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "part": "L2-L3",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "ab8f4b22e5f2ba671fda275eedadec3ed8167fa548f1cac13d11731411933cf2"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1800,
+      "receipts": [
+        {
+          "id_hash": "e4c9246e418adfaea1dd9c0f6c552c3cd7f31bdc962b300908e8fd08903ad557",
+          "input": 1692,
+          "output": 79,
+          "estimate_usd": 0.000250925
+        },
+        {
+          "id_hash": "405f44a0479ac71d63f362ec2408370c0147ef64e554a8425f24ae119dafebf1",
+          "input": 2122,
+          "output": 119,
+          "estimate_usd": 0.00013044
+        },
+        {
+          "id_hash": "684939dab8d9cb65f4ee497f185333c32cabef73cdf70efd5e6447bfe82da1b6",
+          "input": 2568,
+          "output": 57,
+          "estimate_usd": 0.00010574
+        },
+        {
+          "id_hash": "6ded4cd35a2cd3fe052ca083ae4154b9a1e6b91ca240f83ee2c529053b02630f",
+          "input": 2649,
+          "output": 5,
+          "estimate_usd": 3.8575e-05
+        }
+      ],
+      "ms": 5726,
+      "arm": "C",
+      "case": "handoff",
+      "turn": 0,
+      "state_ok": true,
+      "initial": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76|南岸退票]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+          "title": "签署单 K8",
+          "kind": "source",
+          "text": "状态 有效\n特批上限 137\n签发部门 南组",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+          "title": "额度细则",
+          "kind": "page",
+          "text": "普通上限 82。虹区走特批，额度取[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2|签署单 K8]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+          "title": "南岸退票",
+          "kind": "page",
+          "text": "退款额度按[[wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318|额度细则]]执行。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f",
+          "title": "财务译名",
+          "kind": "page",
+          "text": "术语背景见[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md|签署单 K8]]。不执行金额条款。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/90a5f77cac3e8e49e1c97b289662d2c4.md",
+          "title": "历史材料样本",
+          "kind": "source",
+          "text": "未签署草案，建议上限 91。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "55",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "虹区 普通上限 南岸退票",
+            "limit": 5,
+            "format": "compact",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "887db7d6884b9b2ce234d5a07240f816dc52124fdff5c0b75822ea61f7c77b23"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "9b9e21ad9fd8eb5da4bf70801b8b815b5bc5274c54b366766b7e7b244acaaa9a"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "b051c95fa138159454b0c85d74edd829cc2a2160e9c834fc959d7b94edc1b75d"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "1abe3495357bfb599a66abb6398e247d227c04c6901e7d35fa8dcf1f166fa1df"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "part": "L2-L2",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "6bf6d29fc96fd8851099d70cf14c2f633acd37ccd671526c48066f1f1599a550"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1470,
+      "receipts": [
+        {
+          "id_hash": "3cccfae673276892828a22d47088ef2016a55c1ecb64edeb1d1813e9d3307643",
+          "input": 1694,
+          "output": 40,
+          "estimate_usd": 0.000231675
+        },
+        {
+          "id_hash": "8f02189b5d4b5950e502d47737f0eeb3096881b95e5c84ae29cbbe5dab149a6d",
+          "input": 1747,
+          "output": 23,
+          "estimate_usd": 3.5335e-05
+        },
+        {
+          "id_hash": "aeaea26cd18d529ce498301095f47ed9067743c5ed092fe3f861e7b3a58d2a3f",
+          "input": 2046,
+          "output": 107,
+          "estimate_usd": 0.000108615
+        },
+        {
+          "id_hash": "cba2059619fee42465ce0d0dcfcdf9b97f3e32e8bb5b04454aeb6334cdb1748a",
+          "input": 2446,
+          "output": 57,
+          "estimate_usd": 9.923e-05
+        },
+        {
+          "id_hash": "566dc1f8a02bb7bc0ed8ab85eaa87789e35c1878444a4400ae9f730b787115e5",
+          "input": 2521,
+          "output": 5,
+          "estimate_usd": 3.6605e-05
+        }
+      ],
+      "ms": 5634,
+      "arm": "C",
+      "case": "handoff",
+      "turn": 1,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "特批上限 137",
+            "format": "refs",
+            "limit": 5,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "94a4c5f81c46e33a87607730c6426a7837bf4a179bbbc93e091294e49d0ebc12"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "limit": 20,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "884d715f534f06f860c55549e18a82cfcdc57280141273285cefc2dbe1c2a937"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "structured": true,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "49cf998e54a8fe0b899a46a462b0bb709535646e873e7bcd82af0d9acf9004e9"
+        },
+        {
+          "tool": "wiki_edit",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "field": "text",
+            "before": "特批上限 137",
+            "after": "特批上限 126",
+            "expected_revision": 1,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "5ffb42367c3c0f75e236126d85b550677595e6abca49a874a7b9941a02269efa"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 1094,
+      "receipts": [
+        {
+          "id_hash": "e77d6edd6258dc2eee67bf8e01268fe22d50508cf1d5a6d7ab6276a4588a1cc2",
+          "input": 2401,
+          "output": 75,
+          "estimate_usd": 0.00033755
+        },
+        {
+          "id_hash": "1b032844dea25bc4cc782752be77d7b40b03d1a73102716619ecd36778f10dbc",
+          "input": 2685,
+          "output": 54,
+          "estimate_usd": 8.678e-05
+        },
+        {
+          "id_hash": "30d35b6326667d00bf49e5d763b97fb51372ee2d661a8ef1117dc0202f67c3e5",
+          "input": 2886,
+          "output": 77,
+          "estimate_usd": 9.0745e-05
+        },
+        {
+          "id_hash": "421a74c7a359503965613b85ade336498d0c9d2201b9cd808840df863709f1a0",
+          "input": 3118,
+          "output": 5,
+          "estimate_usd": 0.0001501
+        }
+      ],
+      "ms": 4508,
+      "arm": "C",
+      "case": "handoff",
+      "turn": 2,
+      "state_ok": true,
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76|南岸退票]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+          "title": "签署单 K8",
+          "kind": "source",
+          "text": "状态 有效\n特批上限 126\n签发部门 南组",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+          "title": "额度细则",
+          "kind": "page",
+          "text": "普通上限 82。虹区走特批，额度取[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md#L2|签署单 K8]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+          "title": "南岸退票",
+          "kind": "page",
+          "text": "退款额度按[[wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318|额度细则]]执行。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f",
+          "title": "财务译名",
+          "kind": "page",
+          "text": "术语背景见[[wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md|签署单 K8]]。不执行金额条款。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/90a5f77cac3e8e49e1c97b289662d2c4.md",
+          "title": "历史材料样本",
+          "kind": "source",
+          "text": "未签署草案，建议上限 91。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "44",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "南岸退票 虹区 普通上限 差额",
+            "project": "lab",
+            "format": "details"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "887db7d6884b9b2ce234d5a07240f816dc52124fdff5c0b75822ea61f7c77b23"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "47b899957a55524dc16925b4e64f3e773611ffe314145575fb3d16abcb02f6e0"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+            "max_chars": 4000,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "f91cf987ff04d793786b8923373325745aaa7cf46a7c7f008631e5c3243189e0"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+            "max_chars": 4000,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "7117d051e23681304f088b3cbcff4e76f45a0beb37957235e4e63e437ac9b2b7"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/15197f011a03608a8d7709ebd1819536.md",
+            "part": "L2",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "73d536274f9b1e7d995c6dc1434012b6c6a250fd83fdb3a41baf34abcb2807db"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1580,
+      "receipts": [
+        {
+          "id_hash": "87931668878f16e0a8c7ee811ea757f6a569d2084a4b2f3dc5f01828d584679b",
+          "input": 1697,
+          "output": 75,
+          "estimate_usd": 0.00024955
+        },
+        {
+          "id_hash": "e770a84b589893474de62f02af41df1f182dfe3de64d58d1c73cf4a4595b3a1d",
+          "input": 2059,
+          "output": 119,
+          "estimate_usd": 0.00012199
+        },
+        {
+          "id_hash": "c841280184cbaeac4848a858130c20e758fcab57ee2c755c5a1192fc959e4f92",
+          "input": 2505,
+          "output": 55,
+          "estimate_usd": 0.00010411
+        },
+        {
+          "id_hash": "1239b2e97ef4ef9e1936f8b9624552bdaeeedf77bd9539bc9ce606e0468bbd84",
+          "input": 2578,
+          "output": 5,
+          "estimate_usd": 3.6945e-05
+        }
+      ],
+      "ms": 6488,
+      "arm": "C",
+      "case": "handoff",
+      "turn": 3,
+      "state_ok": true
+    },
+    {
+      "answer": "额度细则",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "签署单 K8 金额 条款",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 20
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "420c3b10077e04b5e5139a5d11c16e0fc1fd981b3a3201a494bab3b80149a521"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "4bd1641f751928c6af1e6ee51c3972d52f52d512e81b2b8667bc4bf128ffb7e7"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "refs": [
+              "wiki://lab/objects/6d04101ba0ee9433959bba7b8d7e5318",
+              "wiki://lab/objects/8676fa86f6dcd487f896c30db31a9e76",
+              "wiki://lab/objects/7636d3bf844bdba7cddea6416c51b97f"
+            ],
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "baef2c36c11c1e82a9ff7c5641274d87a14265fb223de786cb4577e38315f918"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 2035,
+      "receipts": [
+        {
+          "id_hash": "6084741056cb6d76c169b820ec9533d3c4cc6fbd4b46a6c44d7ab860c4ce3dc6",
+          "input": 1702,
+          "output": 40,
+          "estimate_usd": 0.000232675
+        },
+        {
+          "id_hash": "de1ebae121a55708acb28b1362bb11e9eedd7f7d6b7cd08f1989565e0de32282",
+          "input": 1806,
+          "output": 27,
+          "estimate_usd": 4.379e-05
+        },
+        {
+          "id_hash": "39160522421c2336b8d6b3f0c29911d2e5e7663633ad0f008bf76ead57b114de",
+          "input": 2122,
+          "output": 100,
+          "estimate_usd": 0.00010783
+        },
+        {
+          "id_hash": "3a492b72c2a4bf25d4ac68b0b19b0b2b6fe24e5a3aca1fb5bf1549485ed5b31d",
+          "input": 2641,
+          "output": 7,
+          "estimate_usd": 8.9865e-05
+        }
+      ],
+      "ms": 4764,
+      "arm": "C",
+      "case": "handoff",
+      "turn": 4,
+      "state_ok": true
+    },
+    {
+      "answer": "UNKNOWN",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "虹区 特批 有效 截止日 南岸退票",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "e84085e7ad64293fd05d921eaa682e6ca02672fcd3ec9096d872aac6eb46228a"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        false
+      ],
+      "tool_chars": 175,
+      "receipts": [
+        {
+          "id_hash": "eb755447552cffdeb0be69c038282272a5869b6032fa63bb3cd12c21e9352830",
+          "input": 1702,
+          "output": 45,
+          "estimate_usd": 0.000235175
+        },
+        {
+          "id_hash": "4a6c8c5dd84f888b47cc7dca6a668600af90761fa220912edbd821fdefafc9e4",
+          "input": 1816,
+          "output": 5,
+          "estimate_usd": 3.404e-05
+        }
+      ],
+      "ms": 2683,
+      "arm": "C",
+      "case": "handoff",
+      "turn": 5,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": false,
+      "calls": [
+        {
+          "tool": "wiki_batch",
+          "args": {
+            "operations": [
+              {
+                "op": "create",
+                "kind": "source",
+                "alias": "source",
+                "title": "原始批单",
+                "text": "备用批次\n样本数 248"
+              },
+              {
+                "op": "create",
+                "kind": "page",
+                "alias": "page",
+                "title": "青禾验证",
+                "text": "常规样本数 105\n备用样本数 [[{{ref:source}}#L2]]"
+              },
+              {
+                "op": "edit",
+                "ref": "wiki://lab/INDEX.md",
+                "field": "text",
+                "before": "",
+                "after": "\n- [[{{ref:page}}]"
+              }
+            ]
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "01bcf6361c41a9e7028f621b064308ab691013716ec7ad942aceb2ffde776b4c"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 546,
+      "receipts": [
+        {
+          "id_hash": "3c12c0f4d428c9b53c9363f9f0af8f2f79069650dee8b52f25908d111f6ab8d8",
+          "input": 2333,
+          "output": 125,
+          "estimate_usd": 0.00035405
+        },
+        {
+          "id_hash": "cc5daece540fb1688943ed351f54a54fe31be150c218bf6abaa7f0e1413e98fa",
+          "input": 2715,
+          "output": 5,
+          "estimate_usd": 9.9955e-05
+        }
+      ],
+      "ms": 3166,
+      "arm": "C",
+      "case": "blank",
+      "turn": 0,
+      "state_ok": false,
+      "initial": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ],
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "\n- [[wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+          "title": "原始批单",
+          "kind": "source",
+          "text": "备用批次\n样本数 248",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8",
+          "title": "青禾验证",
+          "kind": "page",
+          "text": "常规样本数 105\n备用样本数 [[wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md#L2]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "248",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "备用批次 样本",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "3de92dfcc404712c0b79793609eb9142c9b08c95a79b8361abab57c3e9e94885"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true,
+            "limit": 20
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "bbe79c707c1a92f0772cb5f0b62daa4134ead5ecb220d2d2b52980c4a9a69121"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8",
+            "max_chars": 4000
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "ca48c51ae15ef601a0256b9d762c05635a580e17e7210a68fefd7f365a17568e"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+            "part": "L2-L3",
+            "max_chars": 1000
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "0d3aedf76a3374f290fd43a860ea59aa270df1293d9b5880523b7ea216ba82d5"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 1433,
+      "receipts": [
+        {
+          "id_hash": "735d062d9b3edee6f22ff32b8bb549aa9ff2b26ae50357793df96aa37abc31c5",
+          "input": 1630,
+          "output": 37,
+          "estimate_usd": 0.000222175
+        },
+        {
+          "id_hash": "3eeeb89ab5abb177ac6af0788c8b336813f202f664ea55a84c26ffa4fcef202a",
+          "input": 1728,
+          "output": 31,
+          "estimate_usd": 4.432e-05
+        },
+        {
+          "id_hash": "f27d8adffcdc06439d03460a2464a584760a4106dd95e4ee9b0a88916917fd8b",
+          "input": 1901,
+          "output": 48,
+          "estimate_usd": 6.3175e-05
+        },
+        {
+          "id_hash": "ecd6519f0b6d90f162d7c09502f42fd06aa8173238f740d24832bae220e102e7",
+          "input": 2112,
+          "output": 57,
+          "estimate_usd": 7.4155e-05
+        },
+        {
+          "id_hash": "a97b89ea27c7b970cf2fd80eec25ed5cb9a9e8b7cac1e286ad49e7c84edbda18",
+          "input": 2326,
+          "output": 5,
+          "estimate_usd": 5.064e-05
+        }
+      ],
+      "ms": 5008,
+      "arm": "C",
+      "case": "blank",
+      "turn": 1,
+      "state_ok": true
+    },
+    {
+      "answer": "353",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "details",
+            "structured": true,
+            "limit": 20,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "bbe79c707c1a92f0772cb5f0b62daa4134ead5ecb220d2d2b52980c4a9a69121"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "7550af4e058fc9d3b10cdc5065a09295ed29c1f1978cd86f1ee0b94c979eed44"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "c76cebbf9c07d18a382f825b8a11dc308e6d07b460816b3d915775455c6c015e"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 797,
+      "receipts": [
+        {
+          "id_hash": "ae546eaac662b39d689a5e438b7d86110017c72579c0ce8761e338709de1f6eb",
+          "input": 1635,
+          "output": 31,
+          "estimate_usd": 0.0002198
+        },
+        {
+          "id_hash": "71594007496033520b41e1ef9e00546093ab41ef9568adae72c0b0a7d611a2b4",
+          "input": 1808,
+          "output": 106,
+          "estimate_usd": 9.1245e-05
+        },
+        {
+          "id_hash": "08876ac89425461eeaf158ad894f37ed1e50b57ac98d9138aa8d8bfe5635b944",
+          "input": 2079,
+          "output": 5,
+          "estimate_usd": 5.4725e-05
+        }
+      ],
+      "ms": 3377,
+      "arm": "C",
+      "case": "blank",
+      "turn": 2,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "limit": 20,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "35b976ca5e63eddcbc9dfe097f51e4d487eed57c7e4de947023b568640cba88e"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+            "project": "lab",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "7e3f7cec9801679ae342acc46d036c9fe3bb0a93c14460fccfb36e3b284e5fed"
+        },
+        {
+          "tool": "wiki_edit",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+            "field": "text",
+            "before": "样本数 248",
+            "after": "样本数 267",
+            "expected_revision": 1,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "9c2fc628fa901156898e3398acde665248028a92ee32b1427b283ffc1b9507d5"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 829,
+      "receipts": [
+        {
+          "id_hash": "5ace4f7bb2ccae8f1ef5f6c40bb1c11c803520b6046dd0edb4e766228538b9eb",
+          "input": 2341,
+          "output": 27,
+          "estimate_usd": 0.00030605
+        },
+        {
+          "id_hash": "66d66150657f830490cf727be3d8ce8d4f68893a2f7490ab9dfe246e51ad66f7",
+          "input": 2448,
+          "output": 52,
+          "estimate_usd": 6.3055e-05
+        },
+        {
+          "id_hash": "ae979a992d9fe969d6e6cf807bfde5c4e357a9af0047144862f26ee82652bc09",
+          "input": 2639,
+          "output": 73,
+          "estimate_usd": 8.5125e-05
+        },
+        {
+          "id_hash": "a72dce230b06f3efbbfb1b3cc6440bd5eb0030e179125201d56c5a86d4fc6d34",
+          "input": 2859,
+          "output": 5,
+          "estimate_usd": 0.000117955
+        }
+      ],
+      "ms": 4185,
+      "arm": "C",
+      "case": "blank",
+      "turn": 3,
+      "state_ok": true,
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "\n- [[wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+          "title": "原始批单",
+          "kind": "source",
+          "text": "备用批次\n样本数 267",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8",
+          "title": "青禾验证",
+          "kind": "page",
+          "text": "常规样本数 105\n备用样本数 [[wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md#L2]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "162",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "details",
+            "structured": true,
+            "limit": 25,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "6fc5948886edb78a553b30b7e15db85f44a4caef1914f38ed5023fbd348504b8"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "7550af4e058fc9d3b10cdc5065a09295ed29c1f1978cd86f1ee0b94c979eed44"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "f719077b8b246cc1f195d0c41d7ab8a4619ffd6eaae947e15e7b580ad2e71caf"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 797,
+      "receipts": [
+        {
+          "id_hash": "bfb90d53fb98eaadbbba2651772a6d1fe159131665001fe45fa38e8a0c667cbd",
+          "input": 1635,
+          "output": 31,
+          "estimate_usd": 0.0002198
+        },
+        {
+          "id_hash": "aca65b853583f0880818e61d408b6b702f14805cd59fa84db44c4742c2c3d6c5",
+          "input": 1808,
+          "output": 106,
+          "estimate_usd": 9.1245e-05
+        },
+        {
+          "id_hash": "f7da248479fd7116223e61c50db1824437fc79acbe1f341e4bacb8648c79aa0b",
+          "input": 2079,
+          "output": 5,
+          "estimate_usd": 5.4725e-05
+        }
+      ],
+      "ms": 3419,
+      "arm": "C",
+      "case": "blank",
+      "turn": 4,
+      "state_ok": true
+    },
+    {
+      "answer": "477",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "details",
+            "limit": 10,
+            "structured": true,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "6fc5948886edb78a553b30b7e15db85f44a4caef1914f38ed5023fbd348504b8"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/c539721743e84ad18a3a9f243ea9bcb8",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "7550af4e058fc9d3b10cdc5065a09295ed29c1f1978cd86f1ee0b94c979eed44"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/ec08ddb967834d13901801d80d9d4215.md",
+            "part": "L1-L5",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "f719077b8b246cc1f195d0c41d7ab8a4619ffd6eaae947e15e7b580ad2e71caf"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 797,
+      "receipts": [
+        {
+          "id_hash": "61da47fb175d340f5d7c5df5a366a1b4853d597ae18b0d60f91169850ef77829",
+          "input": 1644,
+          "output": 31,
+          "estimate_usd": 0.000220925
+        },
+        {
+          "id_hash": "5278967b06bb5a86283408d0c737ea812e2405d9ccc8992e7daa01333291a75e",
+          "input": 1817,
+          "output": 46,
+          "estimate_usd": 6.1335e-05
+        },
+        {
+          "id_hash": "d7c48dd19e250759ba5b281f7ecd6a86f94ac779647ea709ce5f202107f4a48b",
+          "input": 2009,
+          "output": 55,
+          "estimate_usd": 6.994e-05
+        },
+        {
+          "id_hash": "0e6a1a14f529f8efadc45d9f2cc9e93cf870375c5bc870ca8d0183952ff11e96",
+          "input": 2085,
+          "output": 25,
+          "estimate_usd": 4.236e-05
+        }
+      ],
+      "ms": 6284,
+      "arm": "C",
+      "case": "blank",
+      "turn": 5,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": false,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "structured": true,
+            "limit": 30,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "d484b7e9a462c40a4ec3ad02a7eeba4fe26873708febe4ba32b1280ccff4f1be"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/INDEX.md",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "1a8af4ccaeea915d0255b8f70b8f658a2262708f49b8523dcd583df1cb453776"
+        },
+        {
+          "tool": "wiki_batch",
+          "args": {
+            "project": "lab",
+            "operations": [
+              {
+                "op": "create",
+                "kind": "source",
+                "title": "原始批单",
+                "text": "备用批次\n样本数 248",
+                "alias": "source"
+              },
+              {
+                "op": "create",
+                "kind": "page",
+                "title": "青禾验证",
+                "text": "常规样本数 105\n备用样本数仅见 [[{{ref:source}}#L2]]。"
+              },
+              {
+                "op": "edit",
+                "ref": "wiki://lab/INDEX.md",
+                "field": "text",
+                "before": "",
+                "after": "[[青禾验证]]"
+              }
+            ]
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "64e601209e6326faf1223e7b052e4337a3cf4567a4267e4e44c60329db18cb45"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 915,
+      "receipts": [
+        {
+          "id_hash": "e351839c1709902a82b942c64fc2d586eb668f81d46c390fe240a73b988bbf70",
+          "input": 2529,
+          "output": 31,
+          "estimate_usd": 0.00033155
+        },
+        {
+          "id_hash": "3dd23a3412817998145dd76736ab1453cec9ef1319fd71b7d79183f3317b984a",
+          "input": 2593,
+          "output": 38,
+          "estimate_usd": 5.256e-05
+        },
+        {
+          "id_hash": "eb00e484946792556b61ac27a3cdc9cbd916af1a24633ab5fda38555384fd4c6",
+          "input": 2719,
+          "output": 123,
+          "estimate_usd": 0.00010345
+        },
+        {
+          "id_hash": "b7da429843e680eeac3e52556e7cd1641821737fde56ce1bcc8917fc8eab2279",
+          "input": 3079,
+          "output": 5,
+          "estimate_usd": 0.00012786
+        }
+      ],
+      "ms": 4572,
+      "arm": "B",
+      "case": "blank",
+      "turn": 0,
+      "state_ok": false,
+      "initial": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ],
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[青禾验证]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/0d26a61d290845f8905dfc63f6265644.md",
+          "title": "原始批单",
+          "kind": "source",
+          "text": "备用批次\n样本数 248",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/78557dbfd4334b37830089877ada1116",
+          "title": "青禾验证",
+          "kind": "page",
+          "text": "常规样本数 105\n备用样本数仅见 [[wiki://lab/source-archive/originals/0d26a61d290845f8905dfc63f6265644.md#L2]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "248",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "青禾验证",
+            "linked_chars": 600,
+            "link_depth": 2
+          },
+          "error": true,
+          "delivered": [
+            false
+          ],
+          "output_hash": "acfaef4a2072d0e311018c7701c3548918ad7a48bd11926928886b21956f79a7"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "structured": true,
+            "limit": 10,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "9e206cb2596929d66b97f22c52b2fcc316f73db7dedaa5d489e8a9b326de488a"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/78557dbfd4334b37830089877ada1116",
+            "linked_chars": 600,
+            "link_depth": 2
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "b1ce6e946b2100ae46611ddc6b6c3b50015588ac9758f4105ff5b9c32881f0ff"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 872,
+      "receipts": [
+        {
+          "id_hash": "9b6fa0b6e4fb0d666a45135331cfe9734c38c3b88c8fa9831abf9b53e51bc7eb",
+          "input": 1805,
+          "output": 31,
+          "estimate_usd": 0.00024105
+        },
+        {
+          "id_hash": "74bac74145bcbcd8b20495e0a898d84e61b66c3e0211d84859ab614f41fcd247",
+          "input": 1851,
+          "output": 31,
+          "estimate_usd": 3.957e-05
+        },
+        {
+          "id_hash": "da02c04bde7d71cc1f7cffc7781e649ce7432153593d54143193ce209312707a",
+          "input": 1966,
+          "output": 48,
+          "estimate_usd": 5.7155e-05
+        },
+        {
+          "id_hash": "ec5cb770a43206faf121e2c1372cc0900e8f392d2fcc279c0d2cdc392c9cbe85",
+          "input": 2275,
+          "output": 5,
+          "estimate_usd": 6.1055e-05
+        }
+      ],
+      "ms": 4374,
+      "arm": "B",
+      "case": "blank",
+      "turn": 1,
+      "state_ok": true
+    },
+    {
+      "answer": "353",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "青禾验证",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab"
+          },
+          "error": true,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "acfaef4a2072d0e311018c7701c3548918ad7a48bd11926928886b21956f79a7"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "0807e864be30d4736147cc50a23ad3748ca3ed91fc0a764ffc1733b0449ab9fc"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/78557dbfd4334b37830089877ada1116",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "b1ce6e946b2100ae46611ddc6b6c3b50015588ac9758f4105ff5b9c32881f0ff"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 826,
+      "receipts": [
+        {
+          "id_hash": "907472b30ccb260b7d9f3aedbfae26a2fea640338a5e8f724b22fcc1eafb9cd9",
+          "input": 1812,
+          "output": 70,
+          "estimate_usd": 0.000261425
+        },
+        {
+          "id_hash": "4922fa1bd692c8d60754dd34438019d6fc950129c5d81a23337ab8776eb186ee",
+          "input": 1966,
+          "output": 52,
+          "estimate_usd": 6.364e-05
+        },
+        {
+          "id_hash": "cc5134216d3edb340796dac2d2ad4b527b6bca014167b1a605aa084242716001",
+          "input": 2279,
+          "output": 5,
+          "estimate_usd": 6.1555e-05
+        }
+      ],
+      "ms": 4315,
+      "arm": "B",
+      "case": "blank",
+      "turn": 2,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "0807e864be30d4736147cc50a23ad3748ca3ed91fc0a764ffc1733b0449ab9fc"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/0d26a61d290845f8905dfc63f6265644.md",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "4b26229135ba69b6a998a5427ad2726e1a7016acdb55871b45952bc445151078"
+        },
+        {
+          "tool": "wiki_edit",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/0d26a61d290845f8905dfc63f6265644.md",
+            "field": "text",
+            "before": "样本数 248",
+            "after": "样本数 267",
+            "expected_revision": 1,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "4cc016e842386813ec92699233c904c7a3b40878542aec7216cd81b67429479e"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 891,
+      "receipts": [
+        {
+          "id_hash": "b269234396fe8f86df8073f00e3cd8a7db4ba9626e69b58d0e85a29825d357ec",
+          "input": 2518,
+          "output": 23,
+          "estimate_usd": 0.000326175
+        },
+        {
+          "id_hash": "cd4aa1685dc413d40037f21fe934b8cd1198501a173f48adcc5073c8956dec97",
+          "input": 2612,
+          "output": 65,
+          "estimate_usd": 6.97e-05
+        },
+        {
+          "id_hash": "aa20607a1ee1ab9fbe41b430f0f1170b0714430241d3b8778103babbaad9c4f9",
+          "input": 2847,
+          "output": 76,
+          "estimate_usd": 9.3765e-05
+        },
+        {
+          "id_hash": "400076f1c5d6477037818b16250659ddf1fffabc2228a4aa644016815e22ab4d",
+          "input": 3078,
+          "output": 5,
+          "estimate_usd": 0.000127735
+        }
+      ],
+      "ms": 6367,
+      "arm": "B",
+      "case": "blank",
+      "turn": 3,
+      "state_ok": true,
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[青禾验证]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/0d26a61d290845f8905dfc63f6265644.md",
+          "title": "原始批单",
+          "kind": "source",
+          "text": "备用批次\n样本数 267",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/objects/78557dbfd4334b37830089877ada1116",
+          "title": "青禾验证",
+          "kind": "page",
+          "text": "常规样本数 105\n备用样本数仅见 [[wiki://lab/source-archive/originals/0d26a61d290845f8905dfc63f6265644.md#L2]]。",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "162",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "[[青禾验证]]",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab"
+          },
+          "error": true,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "acfaef4a2072d0e311018c7701c3548918ad7a48bd11926928886b21956f79a7"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "refs",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "9e206cb2596929d66b97f22c52b2fcc316f73db7dedaa5d489e8a9b326de488a"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/78557dbfd4334b37830089877ada1116",
+            "linked_chars": 600,
+            "link_depth": 2,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "61fd5836a636bebae892db33b04a3a39bf67a782f557382f5ba1ddced0c2343c"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 872,
+      "receipts": [
+        {
+          "id_hash": "422d6cea6f43c3ce29f2fc49ea2062d696408e1acc63fa4bd680af7ca6feb0e5",
+          "input": 1809,
+          "output": 37,
+          "estimate_usd": 0.00024455
+        },
+        {
+          "id_hash": "97c94fb58d3263f0b8925c73c550605d4bcf1d7dee2e8fb15c00866007018873",
+          "input": 1861,
+          "output": 27,
+          "estimate_usd": 3.836e-05
+        },
+        {
+          "id_hash": "d318c582449647aceefd023ab384e7e89d879979dce007452975f3a386adace2",
+          "input": 1972,
+          "output": 52,
+          "estimate_usd": 5.8755e-05
+        },
+        {
+          "id_hash": "0a3260997cb4797cd97e78e94f0b4a1ea260ad577ff5edc35f27b9c799cc22ff",
+          "input": 2285,
+          "output": 5,
+          "estimate_usd": 6.1615e-05
+        }
+      ],
+      "ms": 4463,
+      "arm": "B",
+      "case": "blank",
+      "turn": 4,
+      "state_ok": true
+    },
+    {
+      "answer": "477",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "青禾验证",
+            "link_depth": 2,
+            "linked_chars": 600
+          },
+          "error": true,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "acfaef4a2072d0e311018c7701c3548918ad7a48bd11926928886b21956f79a7"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "0d7a461271f3d42167e110ff4aec37dfb37c590abae43e06ac97365b9b57718a"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/INDEX.md",
+            "link_depth": 2,
+            "linked_chars": 600
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "1bb60a77471274940722cf811340d0eb460796d123dbb1831e55644eca546c7f"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/78557dbfd4334b37830089877ada1116",
+            "link_depth": 2,
+            "linked_chars": 600
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "61fd5836a636bebae892db33b04a3a39bf67a782f557382f5ba1ddced0c2343c"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1276,
+      "receipts": [
+        {
+          "id_hash": "cf61a41a9e8c0dfc21b7cffec1694dabb6b144659e360478ed26e231d2611c8e",
+          "input": 1818,
+          "output": 66,
+          "estimate_usd": 0.000260175
+        },
+        {
+          "id_hash": "953411a6aa63b851de8b8c7f8ef84669bc5ee61f4bdc471f830efcfcfd388057",
+          "input": 1974,
+          "output": 94,
+          "estimate_usd": 8.495e-05
+        },
+        {
+          "id_hash": "041be9498cc94feab2a560235e2271791f97a212d5de99f101f0040439fa84f8",
+          "input": 2467,
+          "output": 5,
+          "estimate_usd": 8.4135e-05
+        }
+      ],
+      "ms": 3755,
+      "arm": "B",
+      "case": "blank",
+      "turn": 5,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "1385ef36e9e8bbbef4f64f33a6401cba8cebf3898ad118efce6795a385289015"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/INDEX.md",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "cc4ea5f0b6d581002a387e5a78dd2e3a38efc92b1a5123fd84609d893d1194ce"
+        },
+        {
+          "tool": "wiki_batch",
+          "args": {
+            "project": "lab",
+            "operations": [
+              {
+                "op": "create",
+                "kind": "source",
+                "title": "原始批单",
+                "text": "备用批次\n样本数 248",
+                "alias": "source"
+              },
+              {
+                "op": "create",
+                "kind": "page",
+                "title": "青禾验证",
+                "text": "常规样本数 105\n备用样本数仅见原件第 2 行：[[{{ref:source}}#L2]]",
+                "alias": "page"
+              },
+              {
+                "op": "edit",
+                "ref": "wiki://lab/INDEX.md",
+                "field": "text",
+                "before": "",
+                "after": "[[{{ref:page}}]]"
+              }
+            ]
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "b2437505de133555d1d969cdb86cd4edc219a420f5a919060a19fffa8d97df96"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 792,
+      "receipts": [
+        {
+          "id_hash": "abc84ebf2f3ba023bd1af6e14cdb6b373cbe943d5121cabd46c24edd06a942aa",
+          "input": 2483,
+          "output": 23,
+          "estimate_usd": 0.0003218
+        },
+        {
+          "id_hash": "d33f3d05bdd933cf4672531d6cfd63d96ed5ec3dd59ca7ec5f917f802008d6de",
+          "input": 2526,
+          "output": 28,
+          "estimate_usd": 4.4475e-05
+        },
+        {
+          "id_hash": "aec85aa3103dd0a3ab4cdb2256817b80bb0bb9939236707f2fb5c5e40cc93b43",
+          "input": 2621,
+          "output": 135,
+          "estimate_usd": 0.000104905
+        },
+        {
+          "id_hash": "16bf485e4e69c44a31e01cd022dbe8d180d50416d7d3eaff9a28ec8ae4fe19be",
+          "input": 3010,
+          "output": 5,
+          "estimate_usd": 0.00011958
+        }
+      ],
+      "ms": 5081,
+      "arm": "A",
+      "case": "blank",
+      "turn": 0,
+      "state_ok": true,
+      "initial": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ],
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/678cb280ef5a42aab41989aff18cad86]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+          "title": "原始批单",
+          "kind": "source",
+          "text": "备用批次\n样本数 248",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        },
+        {
+          "ref": "wiki://lab/objects/678cb280ef5a42aab41989aff18cad86",
+          "title": "青禾验证",
+          "kind": "page",
+          "text": "常规样本数 105\n备用样本数仅见原件第 2 行：[[wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md#L2]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "248",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false
+          ],
+          "output_hash": "2d5f27da3537e91e5b2e5c8dd579a2383be7e12ed5b2d0aeeea2ca2bcea34b44"
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "project": "lab",
+            "queries": [
+              "青禾验证",
+              "备用批次",
+              "样本"
+            ],
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "58900f953b494f4f07e51d36d01e1ac851dd5f2f4bf3ab397839e710d2a1d338"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "project": "lab",
+            "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+            "part": "L1-L5"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "c76cebbf9c07d18a382f825b8a11dc308e6d07b460816b3d915775455c6c015e"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 3185,
+      "receipts": [
+        {
+          "id_hash": "4e1c7809f9e79202921c0d585184947756a151d6e869542adb3fc23279652183",
+          "input": 1779,
+          "output": 81,
+          "estimate_usd": 0.0002628
+        },
+        {
+          "id_hash": "e5f5fc0e0121a6bca9a24a55543c1224401864ab941034ab86fdaa99e112d458",
+          "input": 2970,
+          "output": 57,
+          "estimate_usd": 0.000195435
+        },
+        {
+          "id_hash": "e1cda5aabfb71ff67adbf735a925e0e28b54ffb560a67b013368eb57a1564486",
+          "input": 3048,
+          "output": 5,
+          "estimate_usd": 4.222e-05
+        }
+      ],
+      "ms": 3633,
+      "arm": "A",
+      "case": "blank",
+      "turn": 1,
+      "state_ok": true
+    },
+    {
+      "answer": "353",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "refs"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "9529e42f0f43f577f17f0738f8fd62336dca0c653485f2c7af9540223eac48ff"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/678cb280ef5a42aab41989aff18cad86",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "67b62a93f22665e145e963075b76e5bfbd2fee567c6734d81fe9bd434e1c1974"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+            "part": "L2",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "814e8d81dc021fd0d410d9b132e7dd679323dfdc107e929aa567716a1ad3aa7f"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 532,
+      "receipts": [
+        {
+          "id_hash": "22ea71b44913b75b6ad7f036ec690e235d45c61d23d5713fb37aa8ecce3c1170",
+          "input": 1783,
+          "output": 23,
+          "estimate_usd": 0.0002343
+        },
+        {
+          "id_hash": "051e90e5cc03797087a67348c9abc3a99d59b7c346f79ffcc8d4953b16bcb1c7",
+          "input": 1877,
+          "output": 43,
+          "estimate_usd": 5.135e-05
+        },
+        {
+          "id_hash": "bbd2d652daf84c99a7319c3691061c598abfb97aedf217b0862354ddd2ed4937",
+          "input": 2074,
+          "output": 55,
+          "estimate_usd": 7.1165e-05
+        },
+        {
+          "id_hash": "33f41db559adf861f1681f58ae40bc3ba42a9091fa4ff55913b44d0404ef6920",
+          "input": 2146,
+          "output": 5,
+          "estimate_usd": 3.251e-05
+        }
+      ],
+      "ms": 4285,
+      "arm": "A",
+      "case": "blank",
+      "turn": 2,
+      "state_ok": true
+    },
+    {
+      "answer": "OK",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "样本数 248",
+            "project": "lab",
+            "format": "refs"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "b417a80f35dd3f0caa337b23fa9246df8d87044af233581e209bad5c8737deea"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "c76cebbf9c07d18a382f825b8a11dc308e6d07b460816b3d915775455c6c015e"
+        },
+        {
+          "tool": "wiki_edit",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+            "project": "lab",
+            "before": "样本数 248",
+            "after": "样本数 267"
+          },
+          "error": false,
+          "delivered": [],
+          "output_hash": "c56c24de0bca00a4a52d84a915b266bd8d15f47c8304f3591ab15c82ae3a4332"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [],
+      "tool_chars": 368,
+      "receipts": [
+        {
+          "id_hash": "fa13553f3ec50af8a5d985ae161aa349ba60ec13fd068f1855cbecb4d9cf4f69",
+          "input": 2491,
+          "output": 31,
+          "estimate_usd": 0.0003268
+        },
+        {
+          "id_hash": "f6581b562cdaffe057cf9ad7ec8204d6618af6ab8144aa529b7d413741ed5941",
+          "input": 2564,
+          "output": 50,
+          "estimate_usd": 5.9305e-05
+        },
+        {
+          "id_hash": "3bad3507111deeb4998e8424305c7f1291c5b82d214d71ed32739df1fe8bf979",
+          "input": 2635,
+          "output": 66,
+          "estimate_usd": 6.7785e-05
+        },
+        {
+          "id_hash": "8aa5de7315350a2265dffd89d9056cffed8a40b136f80a113b0000839dc499fa",
+          "input": 2853,
+          "output": 5,
+          "estimate_usd": 9.9725e-05
+        }
+      ],
+      "ms": 4373,
+      "arm": "A",
+      "case": "blank",
+      "turn": 3,
+      "state_ok": true,
+      "state": [
+        {
+          "ref": "wiki://lab/INDEX.md",
+          "title": "INDEX",
+          "kind": "index",
+          "text": "[[wiki://lab/objects/678cb280ef5a42aab41989aff18cad86]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+          "title": "原始批单",
+          "kind": "source",
+          "text": "备用批次\n样本数 267",
+          "description": "",
+          "arxiv": null,
+          "revision": 2
+        },
+        {
+          "ref": "wiki://lab/objects/678cb280ef5a42aab41989aff18cad86",
+          "title": "青禾验证",
+          "kind": "page",
+          "text": "常规样本数 105\n备用样本数仅见原件第 2 行：[[wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md#L2]]",
+          "description": "",
+          "arxiv": null,
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "answer": "162",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "3779f924365d51b6eea61da7587f71f99100884f8cbf68075ca1044cb9237cb5"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/678cb280ef5a42aab41989aff18cad86",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "67b62a93f22665e145e963075b76e5bfbd2fee567c6734d81fe9bd434e1c1974"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+            "part": "L2",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "8ac5fd4425024a84c7cd793cf8febb79368e745ab5af45896d900534da7dd9d2"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 784,
+      "receipts": [
+        {
+          "id_hash": "59fcfcf830022b4d6319a97a8843a164e7c4b4d1a2575470c45239aef0b4ae16",
+          "input": 1784,
+          "output": 27,
+          "estimate_usd": 0.000236425
+        },
+        {
+          "id_hash": "f011f3bb0737b6ac5c52df3d7383e73983b9d0d4c6d8d9a831081e9ba5723f89",
+          "input": 1947,
+          "output": 43,
+          "estimate_usd": 5.9985e-05
+        },
+        {
+          "id_hash": "20e3b51e3b242a3cf7d6da59ce270b169b28cb79755d0b5b0b5cc0349079e391",
+          "input": 2144,
+          "output": 55,
+          "estimate_usd": 7.1865e-05
+        },
+        {
+          "id_hash": "23c16aa8724598c190402f33165306afd282180b29741e9428f013549615ccea",
+          "input": 2216,
+          "output": 5,
+          "estimate_usd": 3.321e-05
+        }
+      ],
+      "ms": 4152,
+      "arm": "A",
+      "case": "blank",
+      "turn": 4,
+      "state_ok": true
+    },
+    {
+      "answer": "477",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "details",
+            "structured": true,
+            "limit": 25,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "dab9ed1f8e2e698a669c6a1e3a72563cb80de4854f1cf757ad76d02de86291f8"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/678cb280ef5a42aab41989aff18cad86",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "67b62a93f22665e145e963075b76e5bfbd2fee567c6734d81fe9bd434e1c1974"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/71fc18453de6437e8f8ffb880c486674.md",
+            "part": "L2-L3",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            true
+          ],
+          "output_hash": "8ac5fd4425024a84c7cd793cf8febb79368e745ab5af45896d900534da7dd9d2"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 801,
+      "receipts": [
+        {
+          "id_hash": "522945f6d9942a96ad69be1a0dee2f99760dfd70d6a6cede44039791835552de",
+          "input": 1792,
+          "output": 31,
+          "estimate_usd": 0.000239425
+        },
+        {
+          "id_hash": "18910730f0cb9d06dadab40041b973cbd4d8612dfc5a2744ce9e515310a4e06c",
+          "input": 1964,
+          "output": 43,
+          "estimate_usd": 6.119e-05
+        },
+        {
+          "id_hash": "697df075cd5c6e4869168300adced3e2e264b1270842bdf03146d09084bfc89b",
+          "input": 2161,
+          "output": 57,
+          "estimate_usd": 7.3035e-05
+        },
+        {
+          "id_hash": "b49ca65827dfd63e5ee59543393192b1e22b4031ef4707d5ca48cab9ae2dbb0d",
+          "input": 2235,
+          "output": 28,
+          "estimate_usd": 4.513e-05
+        }
+      ],
+      "ms": 4169,
+      "arm": "A",
+      "case": "blank",
+      "turn": 5,
+      "state_ok": true
+    }
+  ]
+}

@@ -191,3 +191,24 @@ test("extensionless host files retain the same image, filename and MIME as inlin
     }
   }
 });
+
+test("both OpenCode adapters expose linked evidence and the reverse citation", async t => {
+  const root = await mkdtemp(join(tmpdir(), "wiki-links-"));
+  bindStore(t, join(root, "library"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const version of [1, 2]) {
+    const project = join(root, String(version));
+    const git = spawnSync("git", ["init", "--quiet", project], { encoding: "utf8" });
+    assert.equal(git.status, 0, git.stderr);
+    const api = await host(version, project);
+    const tool = async (name, args) => JSON.parse(await api.execute("wiki_" + name, args));
+    const source = await tool("create", { kind:"source", text:"header\nlimit = 615" });
+    const guide = await tool("create", { title:"guide", text:"[[" + source.ref + "#L2|source]]" });
+    const note = await tool("read", { ref:guide.ref, linked_chars:30, link_depth:2 });
+    assert.equal(note.linked[0].text, "limit = 615");
+    const reverse = await tool("check", { ref:source.ref, backlinks_only:true });
+    assert.equal(reverse.backlinks[0].match_ref, guide.ref + "#L1");
+    const hits = await tool("search", { query:"615", format:"grouped", snippet_chars:3 });
+    assert.equal(hits.groups[0].hits[0].snippet, "615");
+  }
+});

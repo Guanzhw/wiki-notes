@@ -208,3 +208,60 @@ class Connections(unittest.TestCase):
                     page = self.tool("search", ref=ref, query=query, format="grouped")
                 self.assertTrue(all(ref.endswith("/" + key) for key in visited))
                 self.assertEqual(page["groups"][0]["hits"], [x for x in hits if x["ref"] == ref])
+
+    def test_only_delivered_link_targets_receive_cross_session_updates(self):
+        from integrations.bridge import run_request
+
+        source = self.note("事实 77", title="凭证", kind="source")
+        other = self.note("未读", title="另页")
+        rule = self.note(f"[[{source}#L1]]")
+        root = self.note(f"[[{rule}]]\n[[{other}]]")
+        for hops in (1, 2):
+            args = dict(ref=root, linked_chars=200, link_depth=hops, end_line=1)
+            result = call_tool(self.root, "wiki_read", args, image_only=True)
+            receipts = result["_meta"]["wiki-notes"]
+            self.assertEqual([x["ref"] for x in receipts], [root, rule] + ([source] if hops == 2 else []))
+            run_request(self.root, dict(op="context", delivered=receipts, session=f"mcp-{hops}"))
+            run_request(self.root, dict(op="read", default_session=f"cli-{hops}", **args))
+        for ref, old in [(source, "事实 77"), (other, "未读")]:
+            self.tool("edit", ref=ref, before=old, after="事实 78")
+        for client in ["cli", "mcp"]:
+            for hops in (1, 2):
+                ctx = run_request(self.root, dict(op="context", session=f"{client}-{hops}"))
+                self.assertEqual([x["ref"] for x in ctx["changes"]], [source] if hops == 2 else [])
+
+    def test_scoped_and_paginated_previews_do_not_escape_text_windows(self):
+        a = self.note("引用一")
+        b = self.note("引用二")
+        for eol in ["\n", "\r\n", "\r", "\u2028"]:
+            for space in ["", "🍎 ", " " * 8]:
+                first = f"{space}[[{a}#L1]]"
+                second = f"[[{b}]]"
+                ref = self.note(eol.join(["# 章节", first, second, "# 尾声", f"[[{a}]]"]))
+                for opts, length in [({}, len("# 章节" + eol + first)), (dict(section="章节"), len("# 章节\n" + first))]:
+                    start = self.read(ref, max_chars=length, linked_chars=25, **opts)
+                    self.assertEqual([x["text"] for x in start["linked"]], ["引用一"])
+                    following = self.read(ref, cursor=start["next_cursor"], max_chars=len(second)+len(eol))
+                    self.assertEqual([x["text"] for x in following["linked"]], ["引用二"])
+
+    def test_a_created_page_needs_a_resolvable_index_link(self):
+        for n in range(5):
+            title = f"青禾验证 {n}"
+            raw = f"备用批次\n样本数 {248+n}"
+            index = self.read("INDEX.md")
+            result = self.tool("batch", operations=[
+                {"op": "create", "alias": "source", "title": f"批单 {n}", "kind": "source", "text": raw},
+                {"op": "create", "alias": "guide", "title": title, "text": "依据 [[{{ref:source}}#L2]]"},
+                {"op": "edit", "ref": "INDEX.md", "before": index["text"], "after": "[[{{ref:guide}}|" + title + "]]"},
+            ])
+            self.assertTrue(result["committed"])
+            live = self.read("INDEX.md", linked_chars=1024, link_depth=2)
+            self.assertEqual([r["ref"].split("#")[0] for r in live["linked"]],
+                             [result["items"][1]["ref"], result["items"][0]["ref"]])
+            self.assertEqual(live["linked"][-1]["text"], raw.splitlines()[1])
+            # Checking the expected destination is stronger than absence of broken links.
+            for error in ["[[" + title + "]]", live["text"][:-1]]:
+                index = self.read("INDEX.md")
+                self.tool("edit", ref="INDEX.md", before=index["text"], after=error)
+                links = self.read("INDEX.md", linked_chars=1024)["linked"]
+                self.assertFalse([r for r in links if "text" in r])

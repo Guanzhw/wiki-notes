@@ -21,8 +21,6 @@ from plugin.check import check, linked_text
 GARDENER_REF = "wiki-notes://guides/gardener"
 GUIDANCE = (
     """
-For evidence, wiki_read the relevant INDEX link with linked_chars=600 and link_depth=2 to check
-rules, exceptions and their sources together. For impact, use wiki_check with ref and backlinks_only=true.
 Keep knowledge useful to future work. Skip session recaps and action logs. When a fact changes,
 edit the existing entry to state the current fact. Delete obsolete entries. If nothing reusable
 changed, write nothing. For a requested review or a cross-page issue, wiki_read """

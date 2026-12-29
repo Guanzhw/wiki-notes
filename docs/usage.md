@@ -39,6 +39,8 @@
 - `ok` 表示是否全部通过，`committed` 表示有成功项且已提交。按输入顺序读取 `items[]`，每项都有从 0 开始的 `index`、`op`、`ok`、`ref`、`revision`、`error` 和 `conflict`。删除返回被删除的版本，清空 INDEX 返回新版本。提交后按需读回关键引用。
 - 网络或宿主中断时可用相同的幂等键、清单、原子模式和版本条件重试。项目内已提交的批次返回原回执和 `replayed=true`，包括部分成功的批次。插件仅保存请求摘要和简短回执。路径由清单指定，重放不会重读文件。修改文件后重新导入或只补交失败项要换新键。
 
+建页后请读回 INDEX，核对链接确实能到达新页。可以调用 `wiki_read(ref="INDEX.md", linked_chars=800, link_depth=2)`，对照 `linked[].ref` 和批次返回的实际引用。标题单独写成 `[[青禾验证]]` 无法定位新对象，清单中应写成 `[[{{ref:guide}}|青禾验证]]`，其中 `guide` 是同批次较早创建的别名。即使批次提交成功、坏链计数为零，少写一个右括号仍可能让导航缺失。
+
 批量归档时，每份文件占一项 `{"op":"create","attachment_path":"docs/report.pdf"}`，纯文本用 `{"op":"create","kind":"source","text":"原始资料"}`。相同字节的文本原件复用 ref。MCP 也可用 `attachment` 传 `filename`、`base64` 和可选的 `media_type`。OpenCode 和 Pi 还可按宿主消息中的 `attachment_number` 选择附件。
 
 ### 按章节和字符预算读原文

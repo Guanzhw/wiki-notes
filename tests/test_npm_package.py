@@ -86,6 +86,12 @@ class NpmPackageTest(unittest.TestCase):
             ref = saved["items"][0]["ref"]
             self.assertEqual(request(op="check", ref=ref)["backlinks"][0]["ref"], page["ref"])
             self.assertEqual(request(op="read", ref=ref, start_line=2, max_chars=4)["text"], "line")
+            linked = request(op="read", ref=page["ref"], linked_chars=50, link_depth=2)["linked"]
+            self.assertEqual([(item["ref"], item["text"]) for item in linked], [(ref, "line one\nline two")])
+            reverse = request(op="check", ref=ref, backlinks_only=True)["backlinks"]
+            self.assertEqual(reverse[0]["match_ref"], page["ref"] + "#L1")
+            hit = request(op="search", format="grouped", ref=ref, query="two", snippet_chars=3)
+            self.assertEqual(hit["groups"][0]["hits"][0]["snippet"], "two")
             groups = request(op="search", queries=["one", "two"], format="grouped", ref=ref)["groups"]
             self.assertEqual([g["hits"][0]["line_range"] for g in groups], [[1, 1], [2, 2]])
 
