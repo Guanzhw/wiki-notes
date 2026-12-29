@@ -189,7 +189,7 @@ def donor_returns(record, root, question, feedback=None):
     return outputs
 
 
-def replay_sql(rows, root=RUN):
+def replay_sql(rows, root=RUN, *, for_prompts=None):
     """Repeat the official task offline from actual JSON actions, independently of the solve loop."""
     db = Database(upstream())
     stats = Counter()
@@ -205,7 +205,7 @@ def replay_sql(rows, root=RUN):
             db.task._awaiting_action = True
             if r["arm"] == "none":
                 question = db.task.build_current_query().prompt
-            obs = []
+            obs, response_text = [], []
             for i, c in enumerate(calls(r)):
                 end = i == len(calls(r)) - 1
                 candidate = obj(load(root / "private" / (c["key"] + ".json"))["content"])
@@ -220,6 +220,7 @@ def replay_sql(rows, root=RUN):
                 if result.observation.instance_complete:
                     break
                 obs.append(digest(result.observation.content))
+                response_text.append(result.observation.content)
             assert result.observation.instance_complete
             assert result.instance_outcome.success == r["correct"]
             assert result.instance_outcome.reward == r["reward"]
@@ -246,6 +247,15 @@ def replay_sql(rows, root=RUN):
                 observed = donor_returns(r, root, question, result.observation.content)
                 stats["control_observations"] += len(observed)
                 stats["control_feedback"] += 1
+            if for_prompts is not None:
+                # Keep private SQL returns in memory only. Use a control transcript or canonical
+                # timeout iff its digest matches the live record. Otherwise retain the fresh result,
+                # even if it differs, so the second check reports the discrepancy.
+                results = observed if r["arm"] == "none" else response_text
+                for_prompts[r["key"]] = [
+                    timeout_text(j) if digest(timeout_text(j)) == expected else text
+                    for j, (expected, text) in enumerate(zip(r["observations"], results, strict=True), 1)
+                ]
     finally:
         db.close()
     return {**stats, "nonidentical_observations": changed, "variation": variations}

@@ -59,6 +59,32 @@ def check_replay(replays):
     }
 
 
+def check_sql_runs(physical, manifest):
+    for tag, records in physical.items():
+        if tag not in ("main", "sensitivity", *manifest["repeat_sets"]):
+            continue
+        info = manifest["runs"][tag]
+        assert info["grades"] == 180 and info["control_feedback"] == 30
+        reports = info["request_replay"]
+        assert [s["arm"] for s in reports] == list(m.ARMS)
+        for s in reports:
+
+            def subset(run, kind):
+                return [
+                    r for r in run if r["project"] == "sql" and r["arm"] == s["arm"] and r["type"] == kind
+                ]
+
+            answers = subset(records, "answer")
+            writes = subset(physical["main"] if tag == "sensitivity" else records, "write")
+            assert s["questions"] == len(answers) == (30 if s["arm"] == "none" else 25)
+            assert s["tool_returns"] == sum(len(r["memory"]) for r in answers)
+            assert s["write_prompts"] == sum(len(m.calls(r)) for r in writes)
+            assert s["solve_prompts"] == sum(len(m.calls(r)) for r in answers)
+            assert set(s["solve_mismatch"]) <= {c["key"] for r in answers for c in m.calls(r)}
+            assert set(s["write_mismatch"]) <= {c["key"] for r in writes for c in m.calls(r)}
+            assert not s["changed_grade"]
+
+
 def assemble(directory):
     manifest = json.loads((directory / "audit.json").read_text())
     read = lambda key: m.read_data(directory / (key + ".jsonl.gz"))
@@ -159,6 +185,7 @@ def assemble(directory):
             dict(arm=r["arm"], limit=limit, **row) for r in extra for row in r["grades"]
         )
         physical[tag] = [dict(type="answer", receipts=s["receipts"]) for r in extra for s in r["stages"]]
+    check_sql_runs(physical, manifest)
     tables["physical"] = [dict(experiment=tag, **m.usage(rows)) for tag, rows in physical.items()]
     all_rows = [row for rows in physical.values() for row in rows]
     receipts = [c for row in all_rows for c in m.calls(row)]

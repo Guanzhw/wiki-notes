@@ -1,6 +1,7 @@
 """Rebuild the stores and the exact prompts from saved replies. This path cannot generate."""
 
 import argparse
+import contextlib
 import re
 import tempfile
 from pathlib import Path
@@ -77,7 +78,7 @@ class Playback(Meter):
             return value["content"] if value["receipt"]["finish"] == "stop" else ""
 
 
-def rebuild_and_check(project, arm, records, groups, types=None):
+def rebuild_and_check(project, arm, records, groups, types=None, *, sql_returns=None):
     report = {
         "project": project,
         "arm": arm,
@@ -127,16 +128,25 @@ def rebuild_and_check(project, arm, records, groups, types=None):
                             database.task._current_question_idx = item - 1
                             database.task._queries_this_question = 0
                             database.task._awaiting_action = True
-                            row, _ = solve(store, key, cap, database=database, meter=m)
+                            context = contextlib.nullcontext()
+                            if sql_returns is not None:
+                                # _execute_sql runs after incrementing the task's 1-based counter.
+                                def recorded(_sql):
+                                    j = database.task._queries_this_question - 1
+                                    return sql_returns[key][j].split("\n\n", 1)[1]
+
+                                context = patch.object(database.task, "_execute_sql", recorded)
+                            with context:
+                                row, _ = solve(store, key, cap, database=database, meter=m)
+                            if row["observations"] != expected["observations"]:
+                                report.setdefault("observation_mismatch", []).append(key)
                         else:
                             view = ObservedView(store, cap)
                             with patch("research.compare.answer.View", return_value=view):
                                 row, _ = solve(store, key, cap, item=item, meter=m)
                         report["questions"] += 1
                         report["tool_returns"] += len(expected["memory"])
-                        if [c["result"] for c in row["memory"]] != [
-                            c["result"] for c in expected["memory"]
-                        ]:
+                        if [c["result"] for c in row["memory"]] != [c["result"] for c in expected["memory"]]:
                             report["different_tools"].append(key)
                         fields = (
                             "correct",
@@ -172,11 +182,36 @@ def rebuild_and_check(project, arm, records, groups, types=None):
 def sql_groups():
     for b in range(1, 7):
         docs = (
-            [Doc(**load(RUN / "donors" / f"{i}.json")) for i in range(5 * b - 9, 5 * b - 4)]
-            if b > 1
-            else []
+            [Doc(**load(RUN / "donors" / f"{i}.json")) for i in range(5 * b - 9, 5 * b - 4)] if b > 1 else []
         )
         yield docs, list(range(5 * b - 4, 5 * b + 1))
+
+
+def replay_sql_requests(root, rows, results):
+    """Second, offline check of each store, each tool view and each request's original digest."""
+    from . import meter
+
+    raised = root.name == "sensitivity"
+    history = BASE / "main" if raised else root
+    records = {r["key"]: r for r in rows if r["project"] == "sql"}
+    assert set(results) == {k for k, r in records.items() if r["type"] == "answer"}
+
+    class OriginalLimits(Playback):
+        def call(self, messages, limit=1200):
+            writing = self.stage == "write"
+            source = history if writing else root
+            with patch.object(meter, "RUN", source), patch(__name__ + ".RUN", source):
+                return super().call(messages, 4096 if raised and not writing else limit)
+
+    types = upstream()
+    verified = []
+    with patch(__name__ + ".RUN", history), patch(__name__ + ".Playback", OriginalLimits):
+        groups = list(sql_groups())
+        for arm in ARMS:
+            s = rebuild_and_check("sql", arm, records, groups, types, sql_returns=results)
+            assert s["questions"] == (30 if arm == "none" else 25)
+            verified.append(s)
+    return verified
 
 
 def main():

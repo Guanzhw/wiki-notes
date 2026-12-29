@@ -12,6 +12,7 @@ from .cases import BASE, ARMS
 from .environment import verify_environment
 from .deliveries import inspect
 from .meter import load, save
+from .replay import replay_sql_requests
 
 HERE = Path(__file__).resolve().parent
 
@@ -43,7 +44,9 @@ def gather_run(name, dest):
             assert {k: v for k, v in q.items() if k != "inherited"} == original
     checks = audit.verify_rows(paid, root, full=name == "main")
     audit.private_match(paid, root, sealed=True)
-    checks.update(audit.replay_sql(paid, root))
+    responses = {}
+    checks.update(audit.replay_sql(paid, root, for_prompts=responses))
+    checks["request_replay"] = replay_sql_requests(root, raw, responses)
     if name != "main":
         metrics.check(raw, full=False)
         assert len(raw) == 216
