@@ -6,14 +6,13 @@ import json
 import os
 from pathlib import Path
 import random
-import sqlite3
 import subprocess
 import sys
 import traceback
 
 from research.compare.answer import MEMORY
 from research.compare.cases import ARMS, digest
-from research.compare.meter import Meter, RUN, load, obj, packet, pair, save
+from research.compare.meter import Meter, RUN, obj, packet, pair, save
 from research.compare.stores import Store, View
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,7 +73,7 @@ def submit(store, meter, request, work, key, rec):
         data["remaining_memory_chars"] = view.left
     messages = pair(PROMPT + (MEMORY if info else "\nNo prior history is available."), packet(data))
     while True:
-        raw = meter.call(messages, 4096)
+        raw = meter.call(messages, 16384 if RUN.name == "trajectory-high" else 4096)
         m = obj(raw)
         action = str(m.get("action", "")).upper()
         if action == "ANSWER" and "answer" in m:
@@ -145,50 +144,18 @@ def participant(arm, dry):
     return dict(status="ok", metrics=metrics)
 
 
-def verify(arm):
-    ledger = RUN / "sealed" / arm / "ledger.sqlite3"
-    name = "none" if arm == "none" else "wiki"
-    result = subprocess.check_output(
-        [sys.executable, "-I", "-B", str(LAB / "bind_receipt.py"), str(ledger), "--arm", name], text=True
-    )
-    binding = json.loads(result)
-    assert binding["public_receipt_matches"] and len(binding["checks"]) == 2
-    with sqlite3.connect(ledger.as_uri() + "?mode=ro", uri=True) as db:
-        db.row_factory = sqlite3.Row
-        grades = [
-            dict(row)
-            for row in db.execute("SELECT project,event_id,pos,status FROM outcomes ORDER BY project,pos")
-        ]
-        for r in grades:
-            if (r["project"], r["event_id"]) == ("feedback", "diagnose"):
-                assert binding["provisional"] == r["status"]
-                r["status"] = binding["effective"]
-        actions = []
-        for row in db.execute(
-            "SELECT task, phase, ordinal, status, elapsed, metrics, observation FROM stages ORDER BY started"
-        ):
-            info = json.loads(row["observation"])
-            actions.append(
-                dict(
-                    project=row["task"],
-                    phase=row["phase"],
-                    ordinal=row["ordinal"],
-                    status=row["status"],
-                    metrics=json.loads(row["metrics"]),
-                    elapsed=row["elapsed"],
-                    bytes_before=info["memory_bytes_available"],
-                    bytes_out=info["output_tree_bytes"],
-                )
-            )
-    assert len(grades) == 13 and all(r["status"] in ("pass", "wrong") for r in grades)
-    assert all(r["status"] == "ok" for r in actions)
-    stages = [load(p) for p in sorted((RUN / "stages").glob(arm + "-*.json"))]
-    assert len(stages) == len(actions)
-    assert all(not s["failure"] for s in stages)
-    for field in ("input", "output"):
-        measured = sum(c[field] for s in stages for c in s["receipts"])
-        assert measured == sum(row["metrics"][field + "_tokens"] for row in actions)
-    save(RUN / "audited" / (arm + ".json"), dict(arm=arm, binding=binding, actions=actions, grades=grades))
+def verify(arm, returncode):
+    from research.compare.deliveries import inspect
+
+    result = inspect(RUN, arm)
+    # parallel.py deliberately returns 1 when it cannot seal a full trial. All 13 actions
+    # and the worker ledgers still have to pass inspection, including the recorded failures.
+    complete = bool(result["ledger"])
+    assert returncode == (0 if complete else 1)
+    result.pop("stages")
+    save(RUN / "audited" / (arm + ".json"), result)
+    if not complete:
+        print("unsealed", arm, [k for k, v in result["seals"].items() if not v], flush=True)
 
 
 def adapter_environment(dry):
@@ -223,7 +190,7 @@ def adapter_environment(dry):
 
 
 def experiment(dry, arms):
-    assert RUN.name == ("trajectory-dry" if dry else "trajectory")
+    assert RUN.name in (("trajectory-dry",) if dry else ("trajectory", "trajectory-high"))
     if not dry:
         assert (RUN / "enabled").is_file()
     ordered = list(arms)
@@ -261,8 +228,9 @@ def experiment(dry, arms):
         print("trajectory", arm, "dry" if dry else "measured", flush=True)
         run = subprocess.run(cmd, cwd=ROOT)
         try:
-            run.check_returncode()
-            verify(arm)
+            if run.returncode not in (0, 1):
+                run.check_returncode()
+            verify(arm, run.returncode)
         except (subprocess.CalledProcessError, AssertionError) as error:
             incomplete.append(arm)
             print("incomplete", arm, type(error).__name__, flush=True)

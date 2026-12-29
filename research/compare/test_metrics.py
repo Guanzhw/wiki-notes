@@ -269,6 +269,49 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(AssertionError):
                     metrics.delivery_score(invalid, seals)
 
+    def test_delivery_ceiling_only_changes_solve_calls_in_diagnostic(self):
+        from . import trajectory
+        from .stores import Store
+        from .test_protocol import Fake
+
+        for folder, cap in (("trajectory", 4096), ("trajectory-high", 16384), ("trajectory-dry", 4096)):
+            for count in range(5):
+                with tempfile.TemporaryDirectory() as tmp, patch.object(trajectory, "RUN", Path(folder)):
+                    state = Store("raw", Path(tmp) / "store")
+                    work = Path(tmp) / "work"
+                    work.mkdir()
+                    reply = Fake(
+                        *([{"action": "SEARCH", "content": "a"}] * count),
+                        {"action": "ANSWER", "answer": []},
+                    )
+                    try:
+                        with patch.object(reply, "call", wraps=reply.call) as calls:
+                            trajectory.submit(state, reply, {"prompt": "test"}, work, "sample", {})
+                        self.assertEqual([c.args[1] for c in calls.call_args_list], [cap] * (count + 1))
+                    finally:
+                        state.close()
+
+    def test_unsealed_exit_status_must_agree_with_the_checked_ledger(self):
+        from . import trajectory
+
+        for present in (True, False):
+            for code in (-1, 0, 1, 2):
+                with (
+                    patch(
+                        "research.compare.deliveries.inspect",
+                        return_value=dict(ledger="sha" if present else None, seals={}, stages=[]),
+                    ),
+                    patch.object(trajectory, "save") as saved,
+                    patch("builtins.print"),
+                ):
+                    if code == int(not present):
+                        trajectory.verify("notes", code)
+                        saved.assert_called_once()
+                    else:
+                        with self.assertRaises(AssertionError):
+                            trajectory.verify("notes", code)
+                        saved.assert_not_called()
+
     def test_four_tools_then_structured_delivery(self):
         from .trajectory import submit
         from .stores import Store
