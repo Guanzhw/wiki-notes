@@ -214,6 +214,23 @@ class Tests(unittest.TestCase):
             finally:
                 state.close()
 
+    def test_exact_units_never_change_values_or_guess_unknown_units(self):
+        from .units import NUMBERS, classify
+
+        for n, word in enumerate(NUMBERS):
+            self.assertEqual("equivalent", classify("duration", f"{word} weeks", f"{7 * n} days"))
+            self.assertEqual("equivalent", classify("size", f"{word}-inch", f"{n} inches"))
+            self.assertEqual("question_unit", classify("How many days?", f"{word} days", str(n)))
+            self.assertEqual("implicit", classify("distance", f"{word} miles", str(n)))
+            self.assertEqual("approximate", classify("age", f"{word} months", f"about {n} months"))
+            self.assertEqual("other", classify("age", f"{word} months", f"about {n + 1} months"))
+            self.assertEqual("other", classify("age", f"{word} months", f"{n} days"))
+            self.assertEqual("other", classify("size", f"{word} inches", f"{n} meters"))
+            self.assertEqual("other", classify("size", f"{word} inches", "unknown"))
+        self.assertEqual("implicit", classify("price", "$1,200", "1200"))
+        self.assertEqual("other", classify("price", "$1,200", "1,20,0"))
+        self.assertEqual("other", classify("price", "$1,200", "€1200"))
+
     def test_reuse_threshold_is_the_first_not_above_default(self):
         rng = random.Random(2026)
         for _ in range(2000):

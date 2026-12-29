@@ -135,6 +135,7 @@ function setView(key){
  options(byId("variant"),modes);
  byId("measure-box").hidden=!["long","hand","sql"].includes(key);
  const metrics=[["scores","质量与总成本"]];
+ if(key==="long"&&data.units?.length)metrics.push(["units","数字和单位判分"]);
  if(key!=="sql")metrics.push(["evidence","证据与引用"],...(data.discovery?.length?[["discovery","检索过程"]]:[]));
  metrics.push(["usage","开销明细"],["latency","服务耗时"]);
  if(key==="long"&&data.reuse?.length)metrics.push(["reuse","复用估算"]);
@@ -182,7 +183,13 @@ function draw(){
   const n=r[0].n;
   const intro=sql?"30 道固定题。首五题共用冷启动，余下每五题共享上一批已结束的历史。":selected==="long"?"来自 LongMemEval-S 的 20 道新题，含 16 道可答题和 4 道缺证题。保留全部 944 个会话。":"四个同结构的合成项目，共 48 次交接。分别测量事实更新、跨来源组合、例外和缺证。";
   const caution=sql?"探索损失越低越好。答对时计实际查询次数，答错计 15。单题最多 15 次探索，单步输出最多 1,200 token。":"有据答对要求答对且所有指定原文均已送达，分母仅包含可答题。正确拒答单列。该检查不能证明模型如何推理。";
-  if(metric==="reuse"){
+  if(metric==="units"){
+   const rows=data.units.filter(t=>t.arm!=="index-high");
+   paint(["方法","原规则","明确等值","假设沿用单位","允许近似措辞","明确等值且有原文"],rows.map(x=>[x.arm,[
+    ...["strict_correct","explicit_correct","assumed_correct","lenient_correct"].map(k=>score(x[k],x.n)),score(x.explicit_grounded,r[0].eligible)
+   ]]),[]);
+   narrative("长记忆 · 数字与单位","同一批答案逐步放宽数字表达规则。原规则为主结果，后三档是看过部分结果后增加的诊断。","明确等值允许单位换算和省略题目已明示的单位。沿用单位允许未注明单位的纯数字对应参考单位。近似措辞只接受数值仍相等的答案。","最后一列只统计有标准答案的题。全程未重新调用模型。各列都不代表官方全量评分。");
+  } else if(metric==="reuse"){
    paint(["方法","实测答对","每库 1 题","假设每库 10 题","假设每库 100 题","追平默认开销"],data.reuse.map(x=>[x.arm,[
     x.observed_correct+" / "+x.projects,num(x.observed_per_question),num(x.projected_per_question_10),num(x.projected_per_question_100),
     x.arm==="notes"?"基准":x.first_not_above_default===""?"达不到":num(x.first_not_above_default)+" 题 / 库"

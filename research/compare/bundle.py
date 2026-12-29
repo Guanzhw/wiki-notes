@@ -52,6 +52,8 @@ def gather_run(name, dest):
         assert len(raw) == 216
         offline.assert_track(raw, "sql")
     audit.export(dest / (name + ".jsonl.gz"), audit.clean(raw))
+    if name == "main":
+        audit.export(dest / "units.jsonl.gz", audit.unit_checks(raw, root))
     return checks, paid
 
 
@@ -126,6 +128,7 @@ def prepare(dest, repeats, trajectory, high):
         proof = [load(p) for p in sorted((diagnostic / "replay").glob("*.json"))]
         metrics.index_cap_table(records, extra, proof)
         audit.export(dest / "index-cap.jsonl.gz", audit.clean(extra))
+        audit.export(dest / "index-units.jsonl.gz", audit.unit_checks(extra, diagnostic))
         audit.export(dest / "index-cap-replay.jsonl.gz", proof)
         manifest["runs"]["index-cap"] = info
         records.extend(extra)

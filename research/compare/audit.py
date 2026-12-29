@@ -40,6 +40,24 @@ def answer_value(item, run=RUN):
     return str(result).strip()
 
 
+def unit_checks(rows, root):
+    from .units import classify
+
+    originals = {f"l{i:02d}": v for i, v in enumerate(select_lme(), 1)}
+    codes = []
+    for row in rows:
+        if row["type"] != "answer" or track(row) != "long":
+            continue
+        result = "strict" if row["correct"] else "other"
+        if not row["correct"] and not row["failure"] and row["required"]:
+            case = originals[row["project"]]
+            response = answer_value(row, root)
+            assert digest(response) == row["answer_hash"]
+            result = classify(case["question"], case["answer"], response)
+        codes.append(dict(key=row["key"], reason=result))
+    return codes
+
+
 def private_match(rows, root, sealed=True):
     expected = {r["key"]: r for t in rows for r in calls(t)}
     exists = {p.stem for p in (root / "private").glob("*.json")}

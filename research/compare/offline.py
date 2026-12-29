@@ -67,6 +67,7 @@ def assemble(directory):
     assert_track(main, *m.TRACKS)
     tables = m.table_set(main)
     tables["reuse"] = m.reuse_table(tables["summary"])
+    tables["units"] = m.unit_table(main, read("units"))
     replays = read("replay")
     checked = check_replay(replays)
     differences = sorted(c for r in replays if r["project"] == "sql" for c in r["solve_mismatch"])
@@ -105,6 +106,7 @@ def assemble(directory):
         extra = read("index-cap")
         m.check(extra, full=False)
         tables["index-cap"] = m.index_cap_table(main, extra, read("index-cap-replay"))
+        tables["units"].extend(m.unit_table(extra, read("index-units"), diagnostic=True))
         physical["index-cap"] = extra
     series = [main]
     for tag in manifest["repeat_sets"]:

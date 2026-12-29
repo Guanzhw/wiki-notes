@@ -375,6 +375,43 @@ def table_set(records, tracks=TRACKS):
     return out
 
 
+def unit_table(records, tags, diagnostic=False):
+    by_key = {item["key"]: item["reason"] for item in tags}
+    questions = [r for r in records if r["type"] == "answer" and track(r) == "long"]
+    assert len(by_key) == len(tags) == len(questions)
+    assert set(by_key) == {r["key"] for r in questions}
+    outputs = []
+    changes = ("equivalent", "question_unit", "implicit", "approximate")
+    for r in questions:
+        reason = by_key[r["key"]]
+        assert reason in ("strict", "other", *changes)
+        assert r["correct"] == (reason == "strict")
+        assert reason not in changes or (r["required"] and not r["failure"])
+    for arm in ("index",) if diagnostic else ARMS:
+        items = scenario(questions, "long", arm)
+        assert len(items) == 20
+        reasons = [by_key[r["key"]] for r in items]
+        expanded = sum(t in ("strict", *changes[:2]) for t in reasons)
+        outputs.append(
+            dict(
+                arm="index-high" if diagnostic else arm,
+                n=len(items),
+                strict_correct=reasons.count("strict"),
+                equivalent=reasons.count("equivalent"),
+                question_unit=reasons.count("question_unit"),
+                explicit_correct=expanded,
+                implicit=reasons.count("implicit"),
+                assumed_correct=expanded + reasons.count("implicit"),
+                approximate=reasons.count("approximate"),
+                lenient_correct=len(items) - reasons.count("other"),
+                explicit_grounded=sum(
+                    1 for r in items if r["covered"] and by_key[r["key"]] in ("strict", *changes[:2])
+                ),
+            )
+        )
+    return outputs
+
+
 def reuse_cost(writes, answers, reference, projects):
     """One paid build, then k times the observed answer work per frozen corpus. No quality projection."""
     assert projects > 0 and min(writes, answers, reference) >= 0
