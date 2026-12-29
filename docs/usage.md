@@ -218,3 +218,7 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 ### 从 wiki-memory 升级
 
 重新运行本项目的宿主安装命令，再开新会话。安装器更新自己生成的旧 Codex 配置块和 OpenCode 入口。新设置使用 `WIKI_NOTES_STORE`、`WIKI_NOTES_PROJECT`、`WIKI_NOTES_PYTHON` 和 `.wiki-notes.json`，旧名继续作为回退。新安装默认使用 `wiki-notes` 数据目录；只有旧库存在时继续使用旧目录。两个库都存在时可用 `WIKI_NOTES_STORE` 显式选择。Python 推荐 `from plugin import WikiNotes`，原导入与脚本仍可用。
+
+### 把结论连到依据
+
+保留可检索的材料编号作为标签，例如 `[[wiki://papers/objects/guide#L8-L10|报告 FZ-013]]`。直接把整个链接传给 `wiki_read(ref=...)`，核对这几行是否支持结论。PDF 用物理页码。经常重排的材料可引用整页，行号指向当前行，无法保证重排后仍是同一段。
