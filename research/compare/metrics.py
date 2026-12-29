@@ -796,6 +796,50 @@ def sql_budgets(runs):
     ]
 
 
+def sql_index(runs):
+    """Describe what the solver actually saw, including earlier INDEX text retained on a failed edit."""
+    rows = []
+    for i, run in enumerate(runs, 1):
+        prior = None
+        streams = {a: scenario(run, "sql", a) for a in ("index", "notes", "none")}
+        for block in range(2, 7):
+            groups = {a: [r for r in v if r["block"] == block] for a, v in streams.items()}
+            write, *cases = groups["index"]
+            assert write["type"] == "write" and write["events"][-1]["label"] == "organize"
+            assert write["inputs"] == groups["notes"][0]["inputs"]
+            (receipt,) = calls(write)
+            accepted = write["events"][-1]["result"]["valid"]
+            if accepted:
+                prior = block
+            status = "updated" if accepted else "default" if prior is None else "retained"
+            paired_rows = list(zip(cases, groups["notes"][1:], groups["none"][1:], strict=True))
+            assert len(paired_rows) == 5 and all(x["id"] == y["id"] == z["id"] for x, y, z in paired_rows)
+            matching = []
+            for x, y, _ in paired_rows:
+                same = x["memory"][0]["result"] == y["memory"][0]["result"]
+                assert same == (x["receipts"][0]["request"] == y["receipts"][0]["request"])
+                if same:
+                    matching.append((x, y))
+            row = dict(
+                repeat=i,
+                block=block,
+                state=status,
+                last_accepted=prior if prior is not None else "",
+                batches_since_update=block - prior if prior is not None else "",
+                write_finish=receipt["finish"],
+                write_tokens=tokens([write]),
+                same_prompt=len(matching),
+                same_prompt_correct_disagrees=sum(x["correct"] != y["correct"] for x, y in matching),
+                same_prompt_regret_disagrees=sum(x["regret"] != y["regret"] for x, y in matching),
+            )
+            for a, items in groups.items():
+                for key in ("correct", "queries", "regret"):
+                    row[f"{a}_{key}"] = sum(t[key] for t in items[1:])
+                row[f"{a}_tokens"] = tokens(items)
+            rows.append(row)
+    return rows
+
+
 def literal_table(studies):
     assert len(studies) == 3
     groups = defaultdict(list)

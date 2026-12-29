@@ -210,6 +210,45 @@ class Tests(unittest.TestCase):
                 self.assertEqual(s.read(d.key), d.text)
                 self.assertIn(d.key, s.open("new session", f"view-{i}"))
 
+    def test_failed_update_retains_the_latest_success_but_never_leaks_across_repeats(self):
+        from itertools import product
+
+        trials, expected = [], []
+        for pattern in product((False, True), repeat=5):
+            last, rows = None, []
+            for block, ok in enumerate(pattern, 2):
+                if ok:
+                    last = block
+                state = "updated" if ok else "retained" if last else "default"
+                expected.append((state, last or "", 0 if last else 5))
+                for arm in ("notes", "index", "none"):
+                    details = dict(arm=arm, block=block, project="sql")
+                    event = dict(receipts=[call(20, 1)], label="organize", result=dict(valid=ok))
+                    rows.append(
+                        dict(**details, type="write", inputs=[], events=[event] if arm == "index" else [])
+                    )
+                    for j in range(5):
+                        view = "summary" if arm == "index" and last else "preview"
+                        response = dict(call(2, 1), request=view)
+                        rows.append(
+                            dict(
+                                **details,
+                                type="answer",
+                                id=str(j),
+                                cap=12000,
+                                correct=True,
+                                queries=j,
+                                regret=j,
+                                memory=[dict(result=view)],
+                                receipts=[response],
+                            )
+                        )
+            trials.append(rows)
+        results = metrics.sql_index(trials[::-1] + trials)
+        measured = [(r["state"], r["last_accepted"], r["same_prompt"]) for r in results]
+        self.assertEqual(measured[len(expected) :], expected)
+        self.assertTrue(all(r["index_tokens"] == 36 and r["notes_tokens"] == 15 for r in results))
+
     def test_ceiling_check_cannot_change_the_index_inputs(self):
         from .index_cap import normalized_request
         from .meter import digest, packet
