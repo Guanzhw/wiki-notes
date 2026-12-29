@@ -222,3 +222,9 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 ### 把结论连到依据
 
 保留可检索的材料编号作为标签，例如 `[[wiki://papers/objects/guide#L8-L10|报告 FZ-013]]`。直接把整个链接传给 `wiki_read(ref=...)`，核对这几行是否支持结论。PDF 用物理页码。经常重排的材料可引用整页，行号指向当前行，无法保证重排后仍是同一段。
+
+### 读取时带回链接原文
+
+`wiki_read(ref=指南引用, section="结算", linked_chars=800)` 返回选中正文和 `linked[]`。每个起点单独分配 800 个 Unicode 字符，按正文次序在本项目直连的文本原文之间共享。重复引用同一片段只读一次。根页的 `max_chars` 单独计算。省略 `linked_chars` 维持原来的读取行为。
+
+每项给出可直接回读的 `ref`（保留片段）、标题、版本、正文及 `has_more`。预算不足看 `links_truncated`，需要完整内容时再读该项的 `ref`。失效引用单独返回 `error`。只处理选区内完整的双括号引用，跳过其他项目、虚拟目录和未指定文本副本的二进制附件。PDF 图表要用 `wiki_read` 明确打开对应物理页。
