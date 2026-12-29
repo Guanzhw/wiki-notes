@@ -72,7 +72,7 @@ def run_one(row, arm):
                 with patch.object(live, "BUILD", TOPICS):
                     live.index(wiki, refs, users, rec["index"])
                 if rec["index"]["committed"]:
-                    assert not wiki.request("check")["broken_links"]
+                    assert not wiki.request("check", ref="INDEX.md")["broken_links"]
             with patch.object(live, "invoke", instrument):
                 live.answer(wiki, row, needed, rec)
         except (urllib.error.URLError, TimeoutError) as exc:
@@ -86,14 +86,14 @@ def source():
     return digest("".join((HERE / script).read_text() for script in ("followup.py", "live.py", "longmem.py")))
 
 
-def trial(path, out, split, arms):
+def trial(path, out, split, arms, skip):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
     if git("status", "--porcelain", "--", "plugin", "integrations/tools.json", "research/go"):
         raise RuntimeError("Commit the runtime and experiment before measuring")
     cases = select(path, split)
     run = dict(commit=git("rev-parse", "HEAD"), data=SHA256, model=MODEL, split=split,
-               arms=arms, source=source(), rows=[])
+               arms=arms, source=source(), skip=skip, rows=[])
     if out.exists():
         saved = json.loads(out.read_text())
         if {**saved, "rows": []} != run:
@@ -101,6 +101,8 @@ def trial(path, out, split, arms):
         run = saved
     done = {(r["id"], r["arm"]) for r in run["rows"]}
     for n, row in enumerate(cases):
+        if n < skip:
+            continue
         for arm in (arms if n % 2 == 0 else arms[::-1]):
             if (row["question_id"], arm) in done:
                 continue
@@ -122,6 +124,7 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--split", choices=("next", "confirm"), required=True)
     p.add_argument("--arms", choices=("A", "AI", "B"), required=True)
+    p.add_argument("--skip", type=int, default=0, help="Continue in a new file after this many pairs")
     p.add_argument("--live", action="store_true", required=True)
     args = p.parse_args()
-    trial(args.data, args.out, args.split, args.arms)
+    trial(args.data, args.out, args.split, args.arms, args.skip)
