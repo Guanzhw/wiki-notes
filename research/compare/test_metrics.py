@@ -108,3 +108,25 @@ class Tests(unittest.TestCase):
             right.append(dict(row, regret=i + 1))
         rec = metrics.paired("sql", left, right, "regret")
         self.assertEqual((5, 5, 1), (rec["pairs"], rec["notes_win"], rec["mean_gain"]))
+
+    def test_four_tools_then_structured_delivery(self):
+        from .trajectory import submit
+        from .stores import Store
+        from .test_protocol import Fake
+
+        solve = Fake(
+            *([{"action": "SEARCH", "content": "marker"}] * 4),
+            {"action": "ANSWER", "answer": {"choice": "b"}},
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp) / "work"
+            work.mkdir()
+            state = Store("raw", Path(tmp) / "store")
+            record = {}
+            try:
+                submit(state, solve, {"prompt": "choose"}, work, "trial", record)
+                self.assertEqual((work / "answer.json").read_text(), '{"choice":"b"}')
+                self.assertEqual(len(record["memory"]), 5)
+                self.assertIn("Memory closed", solve.inputs[-1])
+            finally:
+                state.close()

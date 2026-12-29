@@ -1,0 +1,168 @@
+"""Recompute every table from the exported numeric evidence. Standard library only. No API."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+if __package__:
+    from . import metrics as m
+else:
+    import metrics as m
+
+
+def assert_track(rows, *names):
+    for name in names:
+        for arm in m.ARMS:
+            s = m.scenario(rows, name, arm)
+            q = [x["id"] for x in s if x["type"] == "answer"]
+            if name == "sql":
+                assert q == [f"q{i:02d}" for i in range(1, 31)]
+            assert len(s) == {"sql": 36, "hand": 60, "tight": 60, "long": 40}[name]
+
+
+def check_timing(samples):
+    real = [s for s in samples if "points" not in s]
+    scale = [s for s in samples if "points" in s]
+    assert {(s["method"], s["repeat"]) for s in scale} == {
+        (a, i) for a in ("notes", "notes-single", "r07", "raw") for i in range(3)
+    }
+    assert len(real) == 150 and len(scale) == 12
+    for r in scale:
+        assert [p["n"] for p in r["points"]] == [8, 32, 128, 512]
+        assert all(len(p[k]) == 30 for k in ("open", "search", "read") for p in r["points"])
+    for r in real:
+        assert all(len(r[k]) == 24 for k in ("open", "search", "read"))
+        assert r["storage"] > 0 and r["doc_count"] >= 15
+    assert len({(r["arm"], r["project"]) for r in real}) == 150
+
+
+def check_replay(replays):
+    assert len(replays) == 175 and sum(r["questions"] for r in replays) == 944
+    assert len({(r["project"], r["arm"]) for r in replays}) == 175
+    return {
+        k: sum(len(v[k]) if type(v[k]) is list else v[k] for v in replays)
+        for k in (
+            "questions",
+            "tool_returns",
+            "write_prompts",
+            "solve_prompts",
+            "solve_mismatch",
+            "write_mismatch",
+            "different_outputs",
+            "different_tools",
+            "changed_grade",
+        )
+    }
+
+
+def assemble(directory):
+    manifest = json.loads((directory / "audit.json").read_text())
+    read = lambda key: m.read_data(directory / (key + ".jsonl.gz"))
+    main = read("main")
+    m.check(main)
+    assert_track(main, *m.TRACKS)
+    tables = m.table_set(main)
+    checked = check_replay(read("replay"))
+    assert checked["write_prompts"] + checked["solve_prompts"] == m.usage(main)["calls"]
+    assert checked["tool_returns"] == sum(len(r.get("memory", [])) for r in main)
+    timing = read("timing")
+    check_timing(timing)
+    tables["local"] = m.timed_table(timing)
+    physical = {"main": main}
+    series = [main]
+    for tag in manifest["repeat_sets"]:
+        cases = read(tag)
+        m.check(cases, full=False)
+        assert len(cases) == 216
+        assert_track(cases, "sql")
+        physical[tag] = cases
+        series.append(cases)
+    tables["repetitions"] = m.repeated_sql(series)
+    if manifest["higher_limit"]:
+        high = read("sensitivity")
+        m.check(high, full=False)
+        assert_track(high, "sql")
+        assert all(r.get("inherited") == True for r in high if r["type"] == "write")
+        baseline = {r["key"]: r for r in main if m.track(r) == "sql"}
+        assert all(
+            {k: v for k, v in r.items() if k != "inherited"} == baseline[r["key"]]
+            for r in high
+            if r["type"] == "write"
+        )
+        physical["sensitivity"] = [r for r in high if r["type"] == "answer"]
+        rows = []
+        for arm in m.ARMS:
+            s = m.scenario(high, "sql", arm)
+            q = [r for r in s if r["type"] == "answer"]
+            rows.append(
+                dict(
+                    arm=arm,
+                    opening_changes=sum(not r["opening_matched"] for r in q),
+                    correct_gain=sum(r["correct"] - baseline[r["key"]]["correct"] for r in q),
+                    newly_correct=sum(r["correct"] and not baseline[r["key"]]["correct"] for r in q),
+                    newly_wrong=sum(not r["correct"] and baseline[r["key"]]["correct"] for r in q),
+                    prior_cutoffs=sum(baseline[r["key"]]["failure"] == "incomplete" for r in q),
+                    answer_cutoffs=sum(r["failure"] == "incomplete" for r in q),
+                    **m.summary(s),
+                )
+            )
+        tables["sensitivity"] = rows
+    if manifest["trajectory"]:
+        extra = read("trajectory")
+        assert len(extra) == len(m.ARMS)
+        assert {r["arm"] for r in extra} == set(m.ARMS)
+        tables["trajectory"] = m.trajectory_table(extra)
+        tables["deliveries"] = [dict(arm=r["arm"], **row) for r in extra for row in r["grades"]]
+        physical["trajectory"] = [
+            dict(type="answer", receipts=s["receipts"]) for r in extra for s in r["stages"]
+        ]
+    tables["physical"] = [dict(experiment=tag, **m.usage(rows)) for tag, rows in physical.items()]
+    all_rows = [row for rows in physical.values() for row in rows]
+    receipts = [c for row in all_rows for c in m.calls(row)]
+    assert len(receipts) == len({c["id"] for c in receipts})
+    assert all(
+        c["model"] == "deepseek-v4.1-flash" and c["billing"] == "go" and c["cost"] == 0 for c in receipts
+    )
+    total = m.usage(all_rows)
+    assert manifest["physical"] == total
+    tables["physical"].append(dict(experiment="measured_total", **total))
+    tables["physical"].append(dict(experiment="calibration", **manifest["calibration"]))
+    assert "OPENCODE_API_KEY" not in json.dumps(physical, ensure_ascii=False)
+    return tables, checked
+
+
+def checksum(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def check_files(directory):
+    with (directory / "SHA256SUMS").open() as f:
+        for line in f:
+            expected, name = line.strip().split("  ", 1)
+            p = directory / name
+            if name != p.name or checksum(p) != expected:
+                raise ValueError(f"Digest mismatch for {name}")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", nargs="?", type=Path, default=Path(__file__).resolve().parent)
+    args = parser.parse_args()
+    if not __debug__:
+        raise RuntimeError("Run without optimization so all checks execute")
+    check_files(args.directory)
+    tables, replay = assemble(args.directory)
+    for name, rows in tables.items():
+        compare = args.directory / (name + ".csv")
+        if compare.read_text() != m.csv_text(rows):
+            raise ValueError("Recomputed data differs for " + name)
+    print("PASS", len(tables), "tables", replay)
+    print(json.dumps(tables["physical"][-2], sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

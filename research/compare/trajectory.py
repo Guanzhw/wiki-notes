@@ -87,6 +87,8 @@ def submit(store, meter, request, work, key, rec):
                 remaining_calls=5 - len(view.calls),
                 remaining_memory_chars=view.left,
             )
+            if len(view.calls) == 5 or not view.left:
+                context["next"] = "Memory closed. Return the final ANSWER object now."
             messages.extend(
                 [dict(role="assistant", content=raw), dict(role="user", content=packet(context))]
             )
@@ -190,6 +192,7 @@ def experiment(dry, arms):
         assert (RUN / "enabled").is_file()
     ordered = list(arms)
     random.Random(971).shuffle(ordered)
+    incomplete = []
     for arm in ordered:
         directory = RUN / "sealed" / arm
         adapter = [
@@ -236,8 +239,15 @@ def experiment(dry, arms):
             if key in os.environ:
                 cmd.extend(["--pass-env", key])
         print("trajectory", arm, "dry" if dry else "measured", flush=True)
-        subprocess.run(cmd, check=True, cwd=ROOT)
-        verify(arm)
+        run = subprocess.run(cmd, cwd=ROOT)
+        try:
+            run.check_returncode()
+            verify(arm)
+        except (subprocess.CalledProcessError, AssertionError) as error:
+            incomplete.append(arm)
+            print("incomplete", arm, type(error).__name__, flush=True)
+    if incomplete:
+        raise RuntimeError("Unverified conditions: " + ", ".join(incomplete))
 
 
 if __name__ == "__main__":
