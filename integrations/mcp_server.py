@@ -104,6 +104,10 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     ]}
     receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
                 if isinstance(row,dict) and row.get("representation") in ("text", "original", "document")]
+    for row in rows:
+        if isinstance(row, dict):
+            receipts.extend({"ref": child["ref"].split("#", 1)[0], "title": child["title"],
+                             "revision": child["revision"]} for child in row.get("linked", []) if "text" in child)
     if receipts:
         reply["_meta"] = {"wiki-notes": receipts}
     return reply

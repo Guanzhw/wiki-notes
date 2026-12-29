@@ -6,7 +6,7 @@ import re
 
 
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
-                "max_chars", "cursor", "view")
+                "max_chars", "cursor", "view", "linked_chars")
 
 
 def fingerprint(value):
@@ -35,7 +35,7 @@ def positive(value, name, minimum=1):
 
 
 def validate_bounds(options):
-    for key in ("start_line", "end_line", "paragraph", "physical_page", "max_chars"):
+    for key in ("start_line", "end_line", "paragraph", "physical_page", "max_chars", "linked_chars"):
         if key in options:
             positive(options[key], key)
     positive(options.get("context_lines", 0), "context_lines", 0)

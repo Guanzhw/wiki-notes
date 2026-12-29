@@ -16,7 +16,7 @@ from plugin.ranges import READ_OPTIONS, read_options, window
 from plugin.store import Project, qualified
 from plugin.writes import batch, writing
 from plugin.search import search
-from plugin.check import check
+from plugin.check import check, linked_text
 
 GARDENER_REF = "wiki-notes://guides/gardener"
 GUIDANCE = (
@@ -181,6 +181,8 @@ def read(store, current, req):
                             window(row, options, cursor)
                     else:
                         row = project.read_row(db, key, session, options, cursor, req.get("delivery"))
+                    if "linked_chars" in options:
+                        linked_text(project, db, resolve, row, options["linked_chars"], session)
                     if key == INDEX and not local and not fragment and not req.get("part"):
                         row["preview"] = [r["title"] for r in project.preview(db)]
                     plain = (

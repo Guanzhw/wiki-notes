@@ -41,3 +41,24 @@ class Connections(unittest.TestCase):
             self.assertEqual(self.tool("check", ref=ref)["backlinks"][0]["ref"], page)
             self.tool("delete", ref=ref)
             self.assertEqual(self.tool("check", ref=page)["broken_links"][0]["target"], f"{ref}#L{n}")
+
+    def test_link_budget_per_root_deduplicates_and_respects_selection(self):
+        a = self.note("未选\n证据🍎\n其他", kind="source")
+        b = self.note("第 2 页")
+        root = self.note(f"[[{b}]]\n[[{a}#L2|原文]] [[{a}#L2]] [[{b}]]\n[[absent]]")
+        self.assertNotIn("linked", self.read(root))
+        for n in range(1, 11):
+            rows = self.tool("read", refs=[root, root], start_line=2, end_line=2, linked_chars=n)["items"]
+            self.assertEqual(*rows)
+            payload = "".join(x["text"] for x in rows[0]["linked"])
+            self.assertEqual(payload, "证据🍎第 2 页"[:n])
+            self.assertEqual(rows[0]["links_truncated"], n < len("证据🍎第 2 页"))
+        away = self.note("私有", project="elsewhere")
+        item = self.note(f"[[{away}]] [[{a}#L42]] [[absent]] [[{b}]]")
+        rows = self.read(item, linked_chars=20)["linked"]
+        self.assertEqual([r.get("text") for r in rows], [None, None, "第 2 页"])
+        self.assertTrue(all("error" in r for r in rows[:2]))
+        reply = call_tool(self.root, "wiki_read", {"ref": root, "linked_chars": 50})
+        self.assertEqual({r["ref"] for r in reply["_meta"]["wiki-notes"]}, {a, b, root})
+        for bad in [0, -1, False, "1"]:
+            self.assertTrue(call_tool(self.root, "wiki_read", {"ref": root, "linked_chars": bad})["isError"])
