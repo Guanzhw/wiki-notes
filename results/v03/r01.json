@@ -1,0 +1,476 @@
+{
+  "round": "01",
+  "fixture": "4ff24be649ad1188cd4c80d37793e01cfd67afd0c09222635c758a4b2424688d",
+  "commits": {
+    "A": "f0d5cdd30e774944cbf1785961217d600398ba47",
+    "B": "17271e94442310227391409bacb55c248c7b248d"
+  },
+  "pi": "1.7.0",
+  "model": "openai/gpt-6-luna",
+  "harness": "aac1fd3a928102662b359717cbd51456780a02db1eaf3c508064845a9ecde802",
+  "results": [
+    {
+      "answer": "128",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "残差分支消融"
+          }
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "最终批次 预热后 统计 步数",
+            "format": "grouped",
+            "project": "lab"
+          }
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/2fbbf445e81e3f9b8dccd15f1d5f704e",
+            "max_chars": 5000
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/0fbd3db1e8c5a75e8f98b7e52eb822b7.md",
+            "max_chars": 5000
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/3cc5855b1a9934f23adadbb8df5737bf.md",
+            "max_chars": 5000
+          }
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 1958,
+      "receipts": [
+        {
+          "id_hash": "77104fdcf3fbc9717c74b197e6d9605f071ee6c65c7759d200f2b0b75a0ea318",
+          "input": 1702,
+          "output": 75,
+          "estimate_usd": 0.000250175
+        },
+        {
+          "id_hash": "77725c1f88c86f2209054037a2a51329451dd90aed8c4c86718a3dd630baac22",
+          "input": 1857,
+          "output": 27,
+          "estimate_usd": 5.0165e-05
+        },
+        {
+          "id_hash": "ee3ae1fa0159e8917e0574b339f670e2a6c5ca549ce202ed7bb843cb52bf482b",
+          "input": 2096,
+          "output": 53,
+          "estimate_usd": 7.5215e-05
+        },
+        {
+          "id_hash": "f1aaa4903b13bd89a2b317dbdc0c5287bcdefdefdb7dbf8d9dc5d39b94200629",
+          "input": 2285,
+          "output": 125,
+          "estimate_usd": 0.000107355
+        },
+        {
+          "id_hash": "30b4694d2c6ecd451844a393377a7d93f7cc0d6a18f09986d50cf8bc274c79f8",
+          "input": 2774,
+          "output": 5,
+          "estimate_usd": 8.6745e-05
+        }
+      ],
+      "ms": 6136,
+      "arm": "A",
+      "case": "citation-0",
+      "turn": 0
+    },
+    {
+      "answer": "128",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "最终批次 预热后 统计 步数",
+            "project": "lab",
+            "format": "grouped"
+          }
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "残差分支消融 步数",
+            "project": "lab",
+            "format": "grouped"
+          }
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/2fbbf445e81e3f9b8dccd15f1d5f704e",
+            "max_chars": 6000
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/0fbd3db1e8c5a75e8f98b7e52eb822b7.md",
+            "max_chars": 6000
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/3cc5855b1a9934f23adadbb8df5737bf.md",
+            "max_chars": 6000
+          }
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 2204,
+      "receipts": [
+        {
+          "id_hash": "f4cff6f19efa0fc586786f6088b40323c35b4d4ba49e49f8e3debc4999ac52d3",
+          "input": 1702,
+          "output": 87,
+          "estimate_usd": 0.000256175
+        },
+        {
+          "id_hash": "b31a4d16dcd9c987e0e74f4ae49770da68d9b7c2f54b4c2fa8c6e3fdece84110",
+          "input": 1918,
+          "output": 27,
+          "estimate_usd": 5.779e-05
+        },
+        {
+          "id_hash": "42ac307bd79255cca7b5fd2514c22c18e602ce729c49eb3da58e3897a208c0fb",
+          "input": 2157,
+          "output": 174,
+          "estimate_usd": 0.000136325
+        },
+        {
+          "id_hash": "9ab8439dcdc249567c58a276a7cae18e4c610205b5d7002711208b6ed1e0c519",
+          "input": 2870,
+          "output": 5,
+          "estimate_usd": 0.000113465
+        }
+      ],
+      "ms": 5576,
+      "arm": "B",
+      "case": "citation-0",
+      "turn": 0
+    },
+    {
+      "answer": "731",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "details",
+            "structured": true,
+            "limit": 10,
+            "project": "lab"
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/c17793e03ba4ec694985e9d58a36e595",
+            "project": "lab",
+            "max_chars": 5000
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/91b156599237fb281cc2e68ec3174491.md",
+            "project": "lab",
+            "max_chars": 5000
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/0f3efb038fd90c3548c9fcb2f49761e7.md",
+            "project": "lab",
+            "max_chars": 5000
+          }
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 1864,
+      "receipts": [
+        {
+          "id_hash": "c1c94e49eff66f9532fce81c7ca8fcc1676c35ef3a2f78bc5fef280be5fb9fa1",
+          "input": 1680,
+          "output": 31,
+          "estimate_usd": 0.000225425
+        },
+        {
+          "id_hash": "b68da3735bc101e57b37a40e42457a319383a1bdb90bb7bd3c9f856042512cd6",
+          "input": 1906,
+          "output": 173,
+          "estimate_usd": 0.00013182
+        },
+        {
+          "id_hash": "ae080a60ad0910b848f17f1ad82d6c63c59280c355814e6f415d00be6a3363b5",
+          "input": 2587,
+          "output": 5,
+          "estimate_usd": 0.000106955
+        }
+      ],
+      "ms": 4078,
+      "arm": "B",
+      "case": "citation-1",
+      "turn": 0
+    },
+    {
+      "answer": "731",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "雾港退款 最终批次 跨月 人工复核 限额",
+            "project": "lab",
+            "format": "report",
+            "limit": 10
+          }
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true,
+            "limit": 10
+          }
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "跨月",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 20
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/c17793e03ba4ec694985e9d58a36e595",
+            "project": "lab"
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/91b156599237fb281cc2e68ec3174491.md",
+            "project": "lab"
+          }
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 2730,
+      "receipts": [
+        {
+          "id_hash": "398a9310a1c07cd3224efd40c76f0ed3f86e146a96c5334409b28798aeb4a97d",
+          "input": 1680,
+          "output": 48,
+          "estimate_usd": 0.000233925
+        },
+        {
+          "id_hash": "7ba75e0d067856f1ea2804357fe0860d13700eab4aa0c9af4ae0793e619bd898",
+          "input": 1766,
+          "output": 31,
+          "estimate_usd": 4.332e-05
+        },
+        {
+          "id_hash": "555ca2ba3ab87619462b5aaaa9dc958f18aaeb383a2307e3241389202cff02c7",
+          "input": 1992,
+          "output": 33,
+          "estimate_usd": 6.268e-05
+        },
+        {
+          "id_hash": "84b4f756aa0ed5880be95bd9e06c420d6fb939a6ebc5979c210d9b6163e4ea54",
+          "input": 2672,
+          "output": 45,
+          "estimate_usd": 0.00012769
+        },
+        {
+          "id_hash": "daccb96dc78bb09997d08461fa78c2ce932321aeea7fe8c0d6f508d61ac2b778",
+          "input": 2827,
+          "output": 48,
+          "estimate_usd": 7.0365e-05
+        },
+        {
+          "id_hash": "bc32ba2d5400857533a647eda3b965feae2dae6c31161e06309644c685fcff8d",
+          "input": 2925,
+          "output": 5,
+          "estimate_usd": 4.329e-05
+        }
+      ],
+      "ms": 5525,
+      "arm": "A",
+      "case": "citation-1",
+      "turn": 0
+    },
+    {
+      "answer": "47",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/509aeb51c948cab3f4a2d624d0e1ac96",
+            "project": "lab"
+          }
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "queries": [
+              "最终批次 夜间观察 分钟",
+              "低温对照 夜间观察"
+            ],
+            "format": "grouped",
+            "project": "lab",
+            "limit": 10
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "source-archive/originals/0b0f56901f6fe459dac849255cd6f4b5.md",
+            "project": "lab"
+          }
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 561,
+      "receipts": [
+        {
+          "id_hash": "42e8cac09e12af6cc548324c92133deff27c54e12868f8341f4adb4a5cd77035",
+          "input": 1686,
+          "output": 108,
+          "estimate_usd": 0.000264675
+        },
+        {
+          "id_hash": "5a0c3d917af4a2ce8d60fe1bae486b05d4eaeed758eb8b111a8175ca73da7708",
+          "input": 1992,
+          "output": 49,
+          "estimate_usd": 7.988e-05
+        },
+        {
+          "id_hash": "6e1ea769d9e07abb68839827827f560fc548432ae317737c00e6e5a0d2280edf",
+          "input": 2087,
+          "output": 5,
+          "estimate_usd": 3.4565e-05
+        }
+      ],
+      "ms": 3473,
+      "arm": "A",
+      "case": "citation-2",
+      "turn": 0
+    },
+    {
+      "answer": "47",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "低温对照 最终批次 夜间观察 分钟",
+            "format": "grouped",
+            "project": "lab",
+            "limit": 10
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/objects/509aeb51c948cab3f4a2d624d0e1ac96",
+            "project": "lab"
+          }
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/0b0f56901f6fe459dac849255cd6f4b5.md",
+            "project": "lab"
+          }
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 577,
+      "receipts": [
+        {
+          "id_hash": "ac450890310de16cd0ed3748a3fbcf1bcc38f727d0722c3c4c70fffae2bb7cd5",
+          "input": 1686,
+          "output": 44,
+          "estimate_usd": 0.000232675
+        },
+        {
+          "id_hash": "33b8cd1211f20abe0d032281cbf7084ac94747ec014bea55f017005ac5f69e32",
+          "input": 1798,
+          "output": 48,
+          "estimate_usd": 5.513e-05
+        },
+        {
+          "id_hash": "ecba1199dc9435c608908246464327eefe3ad93df63725fd866566abbabfc9b1",
+          "input": 1996,
+          "output": 52,
+          "estimate_usd": 6.9e-05
+        },
+        {
+          "id_hash": "2e7ff3e370d59b618f63503ad000f6a993a7dbe950b40da7fc2b6629d902de8c",
+          "input": 2094,
+          "output": 5,
+          "estimate_usd": 3.498e-05
+        }
+      ],
+      "ms": 4550,
+      "arm": "B",
+      "case": "citation-2",
+      "turn": 0
+    }
+  ]
+}
