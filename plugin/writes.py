@@ -11,6 +11,7 @@ import re
 from uuid import uuid4
 
 from . import anchors
+from .check import validate_writes
 from .migration import INDEX, ORIGINALS, source_title, store_file
 from .documents import document_kind
 
@@ -330,13 +331,16 @@ def apply_item(writer, index, item, key_for, guards, aliases):
     return result
 
 
-def batch(project, req, key_for, directory):
+def batch(project, req, key_for, directory, resolve):
     operations = req.get("operations")
     if not isinstance(operations, list) or not operations:
         raise ValueError("Supply a nonempty operations array")
     dry_run, atomic = req.get("dry_run", False), req.get("atomic", True)
     if type(dry_run) is not bool or type(atomic) is not bool:
         raise ValueError("Expected boolean dry_run and atomic")
+    validate = req.get("validate_links", False)
+    if type(validate) is not bool or (validate and not atomic):
+        raise ValueError("validate_links requires an atomic batch and a boolean")
     token = req.get("idempotency_key")
     if token is not None and (not isinstance(token, str) or not token.strip()):
         raise ValueError("Expected a nonempty idempotency_key")
@@ -354,7 +358,8 @@ def batch(project, req, key_for, directory):
         db = writer.db
         if token and not dry_run:
             # Store a fingerprint and compact receipts only, never prior text or patches.
-            fingerprint = hashlib.sha256(json.dumps([operations, atomic, expected], sort_keys=True).encode()).hexdigest()
+            manifest = [operations, atomic, expected] + ([True] if validate else [])
+            fingerprint = hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
             db.execute("CREATE TABLE IF NOT EXISTS retries(key TEXT PRIMARY KEY, fingerprint TEXT, result TEXT)")
             prior = db.execute("SELECT fingerprint,result FROM retries WHERE key=?", (token,)).fetchone()
             if prior:
@@ -371,6 +376,8 @@ def batch(project, req, key_for, directory):
             {r["ref"] for r in items if r["op"] in ("edit", "delete") and isinstance(r["ref"], str)}
         ):
             raise ValueError("expected_revision contains a ref without a matching operation")
+        if validate and all(r["ok"] for r in items):
+            validate_writes(writer, items, resolve)
         ok = all(r["ok"] for r in items)
         if atomic and not ok:
             db.rollback()

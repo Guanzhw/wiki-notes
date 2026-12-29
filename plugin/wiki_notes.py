@@ -222,7 +222,7 @@ def route_request(store, current, request, *, peers=None, directory="."):
     if op == "check":
         return check(project, resolve, key, backlinks_only=request.get("backlinks_only", False))
     if op == "batch":
-        return batch(project, request, key_for, directory)
+        return batch(project, request, key_for, directory, resolve)
     if op == "ingest":
         request = {"op": "create", "kind": "source", "text": request["source"]}
     if op in ("create", "ingest", "edit", "delete"):

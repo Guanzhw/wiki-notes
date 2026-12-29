@@ -83,6 +83,54 @@ def fragment_error(project, db, row, fragment, counts):
     return None
 
 
+def validate_writes(writer, items, resolve):
+    """Check the post-batch snapshot before commit, including inbound deletions."""
+    project, db = writer.project, writer.db
+    changed = {r["ref"]: r for r in items if r["ok"] and not r.get("deleted")}
+    removed = {r["ref"]: r for r in items if r["ok"] and r.get("deleted")}
+    if removed:
+        keys = [r[0] for r in db.execute("SELECT id FROM objects WHERE media_type=''")]
+    else:
+        keys = sorted(writer.dirty)
+    counts = {}
+    for key in keys:
+        source = project.ref(key)
+        responsible = changed.get(source) if key in writer.dirty else None
+        row = project.get(db, key)
+        malformed = []
+        for line, target in citations(project.text(row), malformed=malformed):
+            item, reason = responsible, None
+            try:
+                owner, dest, fragment = resolve(target, project.project)
+                if owner != project.project or target.startswith("wiki-notes://") or dest == CATALOG:
+                    continue
+                item = item or removed.get(project.ref(dest))
+                if not item:
+                    continue
+                current = project.get(db, dest)
+                if fragment:
+                    reason = fragment_error(project, db, current, fragment, counts)
+                    if not reason:
+                        stale = drift(project, db, key, target, current, fragment)
+                        reason = stale and stale["reason"]
+            except (ValueError, TypeError):
+                reason = "missing_target"
+            if reason and item:
+                item.setdefault("link_errors", []).append(
+                    {"ref": source, "line": line, "target": target, "reason": reason})
+        if responsible:
+            for line, target in malformed:
+                responsible.setdefault("link_errors", []).append(
+                    {"ref": source, "line": line, "target": target, "reason": "malformed"})
+    for item in items:
+        if item.get("link_errors"):
+            item.update(ok=False, error="invalid_link", revision=None)
+            item.pop("created", None)
+            if item["op"] == "create":
+                item["ref"] = None
+            item.pop("deleted", None)
+
+
 def check(project, resolve, focus=None, *, backlinks_only=False):
     if type(backlinks_only) is not bool:
         raise ValueError("Expected a boolean for backlinks_only")
@@ -104,7 +152,8 @@ def check(project, resolve, focus=None, *, backlinks_only=False):
                 continue
             text = project.body(row).decode()
             lines = None
-            for n, target in citations(text):
+            malformed = [] if not backlinks_only and focus in (None, key) else None
+            for n, target in citations(text, malformed=malformed):
                 edge = {"ref": source, "line": n, "target": target}
                 try:
                     owner, dest, fragment = resolve(target, project.project)
@@ -139,6 +188,8 @@ def check(project, resolve, focus=None, *, backlinks_only=False):
                         links.append({**edge, "target": project.ref(dest)})
                 elif focus in (None, key):
                     broken.append(edge)
+            for line, target in malformed or ():
+                broken.append({"ref": source, "line": line, "target": target, "reason": "malformed"})
     if backlinks_only:
         return {"backlinks": links}
     return {

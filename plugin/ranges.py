@@ -5,6 +5,7 @@ import json
 import re
 
 
+LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|[^\[\]]*)?\]\]")
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
                 "max_chars", "cursor", "view", "linked_chars", "link_depth")
 
@@ -60,7 +61,7 @@ def markdown_lines(lines):
             yield line
 
 
-def citations(text, *, first=1, normalized=False, start=0, end=None):
+def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=None):
     """Parse in the original Markdown context, even for a slice inside a fence."""
     lines = text.splitlines(keepends=True)
     pos = 0
@@ -72,8 +73,12 @@ def citations(text, *, first=1, normalized=False, start=0, end=None):
         if line and "[[" in line:
             # Mask same-line code spans without changing the offsets in a partial read.
             line = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", lambda m: " " * len(m[0]), line)
-            for match in re.finditer(r"(?<!\\)\[\[([^\]|]+)(?:\|[^\]]*)?\]\]", line):
-                if pos + match.start() >= start and (end is None or pos + match.end() <= end):
+            for opening in re.finditer(r"(?<!\\)\[\[", line):
+                match = LINK.match(line, opening.start())
+                if match is None:
+                    if malformed is not None:
+                        malformed.append((n, line[opening.start():].strip()))
+                elif pos + match.start() >= start and (end is None or pos + match.end() <= end):
                     yield n, match[1]
         pos += len(raw.splitlines()[0]) + 1 if normalized else len(raw)
 

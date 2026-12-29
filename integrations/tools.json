@@ -40,6 +40,7 @@
     "required": ["operations"],
     "properties": {
       "project": {"type": "string", "description": "One target project for the whole batch."},
+      "validate_links": {"type": "boolean", "description": "Atomic only. Check local links before commit or dry-run. Invalid links roll back with link_errors."},
       "atomic": {"type": "boolean", "default": true, "description": "False commits successful operations even if others fail."},
       "dry_run": {"type": "boolean", "default": false, "description": "Validate and preview edits without publishing changes or consuming the key."},
       "idempotency_key": {"type": "string", "minLength": 1},

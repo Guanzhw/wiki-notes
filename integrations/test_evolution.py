@@ -46,3 +46,26 @@ class Evolution(unittest.TestCase):
             self.assertEqual(preview()["reason"], "changed_citation")
             self.edit(source, moved.replace("证据", "替换"), text)
             self.assertEqual(preview()["text"], evidence)
+
+    def test_strict_batch_is_atomic_and_checks_final_destinations(self):
+        for bad in ("[[{{ref:guide}}]", "[[name]]", "[[{{ref:guide}}#L2]]", "[[]]"):
+            manifest = [dict(op="create", alias="guide", text="guide"),
+                        dict(op="edit", ref="INDEX.md", before="", after=bad)]
+            for dry in (True, False):
+                result = self.w.batch(manifest, validate_links=True, dry_run=dry, idempotency_key="retry")
+                self.assertFalse(result["committed"])
+                self.assertEqual([x["error"] for x in result["items"]], ["rolled_back", "invalid_link"])
+                self.assertEqual(len(self.w.list_files()), 1)
+                self.assertEqual(self.w.read("INDEX.md")["text"], "")
+        manifest[1]["after"] = "`[[bad]]` [[{{ref:guide}}#L1|label]]"
+        result = self.w.batch(manifest, validate_links=True, idempotency_key="retry")
+        self.assertTrue(result["committed"])
+        self.assertTrue(self.w.batch(manifest, validate_links=True, idempotency_key="retry")["replayed"])
+        with self.assertRaises(ValueError):
+            self.w.batch(manifest, idempotency_key="retry")
+        ref = result["items"][0]["ref"]
+        delete = dict(op="delete", ref=ref)
+        self.assertFalse(self.w.batch([delete], validate_links=True)["committed"])
+        self.assertTrue(self.w.batch([delete, dict(op="delete", ref="INDEX.md")], validate_links=True)["ok"])
+        self.edit("INDEX.md", "", "[[bad]")
+        self.assertEqual(self.w.request("check")["broken_links"][0]["reason"], "malformed")
