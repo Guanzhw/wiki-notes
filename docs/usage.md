@@ -242,3 +242,9 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 ### 限制搜索命中的长行
 
 `wiki_search(format="grouped", query="核准值", snippet_chars=120, limit=5)` 把每条命中的 `snippet` 和 `context` 分别限制在 120 个 Unicode 字符内，围绕首个命中截取。若预算比查询词更短，查询词本身也可能被截断。`truncated` 标明是否截短，`snippet_offset` 是摘要前已跳过的原文字符数，`columns` 仅列出摘要内命中的原文起始列。完整行仍可用 `match_ref` 回读。该选项不限制元数据、每组结果条数或整个响应的大小。
+
+### 原文改动后核对行引用
+
+保存本项目的文本笔记时，会为可解析的本地行引用记录当前片段指纹。已存在的旧库从升级后第一次写入前的内容开始比对。插件不会恢复升级前已经移动的证据。移除引用后指纹随之删除。无需存储原文历史。
+
+若被引片段变化，`wiki_check` 与 `wiki_read` 的链接预览会报告 `moved`、`changed_citation`、`ambiguous_citation` 或 `out_of_range`，不把别处文字当成原证据。只有原文在新位置完整且唯一出现时才返回 `suggested_ref`。先读回建议位置、确认上下文，再编辑引用。单独按 `#L2` 打开的仍是当前第 2 行。此检查不判断同一句话在新语境中是否还支持结论。

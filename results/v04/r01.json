@@ -1,0 +1,255 @@
+{
+ "number": "01",
+ "commits": {
+  "A": "7e3b875ad102c34102d1d2c8d5a24d14ed49b771",
+  "B": "a33ca7e70ef0bc9063bfbf2fa7393bd94cfc7ff1"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "f077bd263ce5c047c0b76fb1395b10bfabf7c533e0e1f44c1c35a2492c1c183d",
+ "rows": [
+  {
+   "answer": "OK",
+   "correct": false,
+   "calls": [
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/64c7fc2a1c51b1e4996b4a5e3fa2d8af"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "e5737e6b3bf7e0d3f43cc5f377adf3ede7702974fdd0b7a39abe2def2ca39f3b"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    false
+   ],
+   "tool_chars": 184,
+   "receipts": [
+    {
+     "id_hash": "61371d7f55f7650a5f4ba93c63b2f10c3969819626e77a68c051fd97c02de5e4",
+     "input": 1804,
+     "output": 49,
+     "estimate_usd": 0.000249925
+    },
+    {
+     "id_hash": "f35ec859a0605b3efb804701814e90906ab7d915fe7ee6ece7a40785152dbaef",
+     "input": 1933,
+     "output": 5,
+     "estimate_usd": 3.6935e-05
+    }
+   ],
+   "ms": 2300,
+   "arm": "A",
+   "name": "drift-0",
+   "turn": 0
+  },
+  {
+   "answer": "MOVED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/64c7fc2a1c51b1e4996b4a5e3fa2d8af",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "6b163c0d983445b722feef95697edc7296d6c04682274c0a1f3120c331971963"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 450,
+   "receipts": [
+    {
+     "id_hash": "ae3f4c4761f797d6f5f6b3bfd0ec82491aa854d2d8f2c45ee629efb02a5e3f7f",
+     "input": 1804,
+     "output": 53,
+     "estimate_usd": 0.000251925
+    },
+    {
+     "id_hash": "f971ff62a875967d43599d1a5dc72930574764a5c5997dd4d7f16f5d3d7aa62d",
+     "input": 2051,
+     "output": 6,
+     "estimate_usd": 5.2185e-05
+    }
+   ],
+   "ms": 2443,
+   "arm": "B",
+   "name": "drift-0",
+   "turn": 0
+  },
+  {
+   "answer": "MOVED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/a80b338406a88c930ea2d00054423db7"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "11219b4d1c02cb030105dca309e46a80242b5bbc3ce7682b23715d4e13f49db5"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 450,
+   "receipts": [
+    {
+     "id_hash": "eebea1d0c05789f6637de5a5b6089e7f36e3769291acff2f145bb0c3f06b299c",
+     "input": 1795,
+     "output": 40,
+     "estimate_usd": 0.0002443
+    },
+    {
+     "id_hash": "dd4961209e735a059ce103adeb842647db6b2428304ecddc9177b15df3e5bf2b",
+     "input": 2009,
+     "output": 6,
+     "estimate_usd": 4.797e-05
+    }
+   ],
+   "ms": 2180,
+   "arm": "B",
+   "name": "drift-1",
+   "turn": 0
+  },
+  {
+   "answer": "OK",
+   "correct": false,
+   "calls": [
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/a80b338406a88c930ea2d00054423db7"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "80a17b0a0e26db85537200be5fd228d01a747fa60f67ed1f6fb73547fff4246e"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    false
+   ],
+   "tool_chars": 184,
+   "receipts": [
+    {
+     "id_hash": "61cf1ee061fd7f0c9af719acf9b4e44fd0e77c62da113a900ef9b9d696223761",
+     "input": 1795,
+     "output": 40,
+     "estimate_usd": 0.0002443
+    },
+    {
+     "id_hash": "05f83d21c40b53732a81f6247b3b8f4296173d18fade36719094da178e615f70",
+     "input": 1906,
+     "output": 5,
+     "estimate_usd": 3.4595e-05
+    }
+   ],
+   "ms": 2175,
+   "arm": "A",
+   "name": "drift-1",
+   "turn": 0
+  },
+  {
+   "answer": "OK",
+   "correct": false,
+   "calls": [
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/cba7bd72d7056becd4ff699289f3fdf1"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "3fd19e8894165006cbe6f164d969957285e08d2dd0453bd407cb820dc7f4d266"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    false
+   ],
+   "tool_chars": 184,
+   "receipts": [
+    {
+     "id_hash": "800f4fa79b31b1cda30ec607d174bf2ada41cfa7749a5a4e42994fce7f6180b1",
+     "input": 1799,
+     "output": 42,
+     "estimate_usd": 0.0002458
+    },
+    {
+     "id_hash": "ac87f07320f1e1581120f17a1517fa01e06d44cfe2b030502b9f99f19e259b4e",
+     "input": 1914,
+     "output": 25,
+     "estimate_usd": 4.5135e-05
+    }
+   ],
+   "ms": 3670,
+   "arm": "A",
+   "name": "drift-2",
+   "turn": 0
+  },
+  {
+   "answer": "MOVED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_check",
+     "args": {
+      "ref": "wiki://lab/objects/cba7bd72d7056becd4ff699289f3fdf1",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "3274815e440af27437b70e8f43061f5afe67027849164d8ffae031e4d938bb34"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 450,
+   "receipts": [
+    {
+     "id_hash": "d8e6a0468b52e6bf8a83b0f614a6e3fe965a6be0ab7b663938af6d853b9e1aa5",
+     "input": 1798,
+     "output": 46,
+     "estimate_usd": 0.000247675
+    },
+    {
+     "id_hash": "5160208f0ccd501c3aabf459a08c27620c068106829ade924667b026bd08c87e",
+     "input": 2026,
+     "output": 6,
+     "estimate_usd": 4.975e-05
+    }
+   ],
+   "ms": 2674,
+   "arm": "B",
+   "name": "drift-2",
+   "turn": 0
+  }
+ ]
+}
