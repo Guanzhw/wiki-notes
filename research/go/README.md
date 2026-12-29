@@ -47,3 +47,27 @@ python3 -B "$work/new/research/go/live.py" "$data" "$work/final.json" --split ho
 ```
 
 脚本逐题保存。使用相同的提交、测量程序、分组和输出路径可从未运行的题目继续。已记为失败的题保留原结果。复核文件保存了短答、回执摘要、工具参数名及散列，无法据此独立证明账单真实性、恢复工具原文或确定每次调用具体使用了哪种搜索格式。原始语料和服务密钥均不进入仓库。
+
+## 补充的两组新题
+
+[补充协议](rounds.md)使用相同数据摘要、冻结的提示和评分。A 与 I 的首题及保留集对照来自 `4c797d4`。I 首题遇到原件中的既有坏链，目录校验中断。从下一题起使用只检查 INDEX 的 `f73f1b3`。开发集 B 的提交为 `151e075`，复核 B 的提交为 `245fa96`。在带 Git 历史的仓库中离线复核，最后一条需要上文下载的数据文件。
+
+```sh
+python3 -B research/go/followup_report.py
+python3 -B -m unittest research.go.test_followup
+python3 -B research/go/followup_report.py --data "$data"
+```
+
+这会核对每次测量的 Git 提交、当时的脚本摘要、两轮共 80 道互斥题、按回合的证据标记、短答、回执、配对差异及目录成本。目录试验第一题没有完成，没有给缺失的模型请求估算用量。重测大文件时，在 Linux 中运行 `python3 -B research/go/files.py v0.4.4 v0.4.5`。
+
+重新进行补充实验会使用订阅。使用前文的临时目录和固定语料，分别检出 `f73f1b3`、`151e075` 和 `245fa96`，在各自根目录运行下列对应命令。A 组采用修复后的脚本，从第一题完整执行。I 组重新测量不模拟那次中断。新生成结果不能替换原记录。
+
+```sh
+# f73f1b3
+python3 -B research/go/followup.py "$data" "$work/next-ai.json" --split next --arms AI --live
+python3 -B research/go/followup.py "$data" "$work/confirm-a.json" --split confirm --arms A --live
+# 151e075
+python3 -B research/go/followup.py "$data" "$work/next-b.json" --split next --arms B --live
+# 245fa96
+python3 -B research/go/followup.py "$data" "$work/confirm-b.json" --split confirm --arms B --live
+```

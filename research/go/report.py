@@ -20,7 +20,7 @@ def check(condition, tag):
         raise ValueError(tag)
 
 
-def verify(row, receipts, case=None):
+def verify(row, receipts, case=None, *, index_arm="B"):
     tag = (row["id"], row["arm"])
     required = set(row["required"])
     if case is not None:
@@ -44,7 +44,7 @@ def verify(row, receipts, case=None):
             check(re.fullmatch("[a-f0-9]{64}", call[key]), tag)
         seen.update(call["evidence"])
     check(seen <= required and row["covered"] == (seen == required if required else None), tag)
-    check(("index" in row) == (row["arm"] == "B"), tag)
+    check(("index" in row) == (row["arm"] == index_arm), tag)
     index = row.get("index", {})
     if index:
         check(len(index["receipts"]) == 1, tag)

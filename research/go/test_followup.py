@@ -1,4 +1,5 @@
 import unittest
+import json
 
 from .followup import evidence
 
@@ -30,3 +31,29 @@ class Evidence(unittest.TestCase):
             with patch.object(live, "turn", return_value={"content": "- topic [[S01]]"}), \
                     patch.object(live, "answer"):
                 self.assertTrue(run_one(row, "I")["index"]["committed"])
+
+
+class Recheck(unittest.TestCase):
+    def test_paired_runs_and_provenance(self):
+        from .followup_report import audit, git, report
+        data = audit()
+        summary = report(data)
+        self.assertEqual([len(data[k]) for k in ("nextA", "nextI", "nextB", "confirmA", "confirmB")],
+                         [20, 19, 20, 20, 20])
+        self.assertFalse(summary["recommend_index"])
+        self.assertEqual(sum(summary["index"]["outcomes"].values()), 19)
+        for ref in ("4c797d4", "f73f1b3"):
+            self.assertEqual(git("diff", "3b1d683", ref, "--", "plugin", "integrations/tools.json"), "")
+        for key in ("read", "list", "search"):
+            specs = [json.loads(git("show", f"{ref}:integrations/tools.json"))[key]
+                     for ref in ("151e075", "245fa96")]
+            self.assertEqual(*specs)
+
+    def test_bundle_regression_and_path_import(self):
+        from .followup_report import RESULTS
+        from research.v04.replay import run
+        for job in ("--handoffs", "--recover"):
+            self.assertEqual(run("v0.4.0", "G", job), run("245fa96", "G", job))
+        sizes = json.loads((RESULTS / "files.json").read_text())["results"]
+        self.assertEqual([r["mib"] for r in sizes], [1, 32, 128])
+        self.assertLess(sizes[-1]["new"] * 4, sizes[-1]["old"])
