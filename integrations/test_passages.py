@@ -33,7 +33,7 @@ class PassageSearch(unittest.TestCase):
                     self.assertNotIn("columns",b)
                     self.assertNotIn("description",b)
                     if a["field"] == "text" and a["physical_page"] is None:
-                        original = self.w.read(b["match_ref"])
+                        original = self.w.read(b["match_ref"], structured=True)["text"]
                         start = b.get("snippet_offset",0)
                         self.assertEqual(original[start:start+len(b["snippet"])], b["snippet"])
             if not short["has_more"]:

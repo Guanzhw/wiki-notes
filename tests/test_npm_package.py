@@ -29,7 +29,7 @@ class NpmPackageTest(unittest.TestCase):
                 tarball = Path(run(sys.executable, str(ROOT/"scripts/pack.py"), tmp).strip())
             with tarfile.open(tarball) as archive:
                 for member in archive.getmembers():
-                    self.assertFalse(member.name.startswith(("package/validation/", "package/research/", "package/results/", "package/plugin/engines/")))
+                    self.assertFalse(member.name.startswith(("package/verification/", "package/validation/", "package/research/", "package/results/", "package/plugin/engines/")))
                     if member.isfile():
                         self.assertEqual(member.mode & 0o005, 0o005 if member.name=="package/bin/wiki-notes.mjs" else 0o004)
             prefix = work / "prefix"
@@ -92,6 +92,10 @@ class NpmPackageTest(unittest.TestCase):
             self.assertEqual(reverse[0]["match_ref"], page["ref"] + "#L1")
             hit = request(op="search", format="grouped", ref=ref, query="two", snippet_chars=3)
             self.assertEqual(hit["groups"][0]["hits"][0]["snippet"], "two")
+            brief = request(op="search", format="passages", ref=ref, query="two", snippet_chars=3)
+            loc = brief["groups"][0]["hits"][0]["match_ref"]
+            self.assertEqual(loc, ref+"#L2")
+            self.assertEqual(request(op="read", ref=loc)["text"], "line two")
             groups = request(op="search", queries=["one", "two"], format="grouped", ref=ref)["groups"]
             self.assertEqual([g["hits"][0]["line_range"] for g in groups], [[1, 1], [2, 2]])
             impacted = request(op="check", ref=ref, impact_depth=2)["impacted"]

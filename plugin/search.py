@@ -158,6 +158,20 @@ def excerpt(entry, term, budget):
     return hit
 
 
+def passage(hit):
+    """Keep the evidence locator and excerpt. Full object metadata stays in grouped."""
+    out = {k: hit[k] for k in ("match_ref", "title", "kind", "revision", "field", "line_range",
+                                "snippet", "truncated", "extraction_status", "warnings",
+                                "linked", "links_truncated") if k in hit}
+    if hit.get("physical_page") is not None:
+        out["physical_page"] = hit["physical_page"]
+    if hit.get("snippet_offset"):
+        out["snippet_offset"] = hit["snippet_offset"]
+    if hit["context"] != hit["snippet"]:
+        out["context"] = hit["context"]
+    return out
+
+
 def metadata(row, info, terms):
     fields = {k: info[k] or "" for k in ("title", "filename", "arxiv", "description")}
     if row["id"].startswith(ORIGINALS + "/"):
@@ -175,15 +189,18 @@ def metadata(row, info, terms):
 def search(project, req, queries, key, resolve, session=None):
     validate_bounds(req)
     output = req.get("format", "compact")
-    grouped = output == "grouped"
-    if output not in ("compact", "details", "refs", "report", "grouped"):
-        raise ValueError("Expected compact, details, refs, report or grouped for search format")
+    brief = output == "passages"
+    grouped = output == "grouped" or brief
+    if brief:
+        req = {"limit": 5, "snippet_chars": 400, **req}
+    if output not in ("compact", "details", "refs", "report", "grouped", "passages"):
+        raise ValueError("Expected compact, details, refs, report, grouped or passages for search format")
     linked = req.get("linked_chars")
     if linked is not None and not grouped:
-        raise ValueError("Use format=grouped with linked_chars")
+        raise ValueError("Use format=grouped or passages with linked_chars")
     budget = positive(req["snippet_chars"], "snippet_chars") if "snippet_chars" in req else None
     if budget and not grouped:
-        raise ValueError("Use format=grouped with snippet_chars")
+        raise ValueError("Use format=grouped or passages with snippet_chars")
     terms = {query: query.casefold().replace("\r\n", "\n").replace("\r", "\n") for query in queries}
     scoped = any(k in req for k in ("start_line", "end_line", "section", "physical_page"))
     if (grouped or scoped) and (not terms or "" in terms):
@@ -195,8 +212,8 @@ def search(project, req, queries, key, resolve, session=None):
         raise ValueError("Expected include, metadata or refresh for attachments")
     limit = positive(req["limit"], "limit") if "limit" in req else (25 if grouped else None)
     cursor = decode_cursor(req["cursor"], "search") if "cursor" in req else None
-    if cursor and output not in ("report", "grouped"):
-        raise ValueError("Use format=grouped or report with a cursor")
+    if cursor and not grouped and output != "report":
+        raise ValueError("Use format=grouped, passages or report with a cursor")
     offset = positive(cursor.get("offset"), "cursor offset") if cursor else 0
     include = filters(project, req)
     scan = bool(terms) and attachments != "metadata" and req.get("kind") in (None, "source")
@@ -220,7 +237,7 @@ def search(project, req, queries, key, resolve, session=None):
             first, pages = None, []
             if terms:
                 text, doc, status, issues = content(project, db, row, stamps, scan)
-                if doc == "pdf" and output in ("grouped", "report"):
+                if doc == "pdf" and (grouped or output == "report"):
                     pdf_snapshots[row["id"]] = fingerprint([status, text])
                 info["extraction_status"] = status
                 if issues:
@@ -285,6 +302,8 @@ def search(project, req, queries, key, resolve, session=None):
                     for hit in page:
                         linked_text(project, db, resolve, hit, {"linked_chars": remaining}, session, hit.pop("_links", []))
                         remaining -= sum(len(c.get("text", "")) for c in hit["linked"])
+                if brief:
+                    page = [passage(hit) for hit in page]
                 results.append({"query": q, "hits": page, **paging([q], len(entries) > stop)})
             return {**summary, "groups": results, **paging(queries, any(g["has_more"] for g in results))}
     if terms:

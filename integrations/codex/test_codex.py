@@ -393,6 +393,9 @@ class CodexIntegration(unittest.TestCase):
             self.assertIn("+other", preview["items"][1]["diff"])
             grouped = app.tool(reader, "wiki_search", queries=["beta", "alpha"], format="grouped", limit=1)
             self.assertEqual([len(group["hits"]) for group in grouped["groups"]], [1, 1])
+            brief = app.tool(reader, "wiki_search", queries=["beta", "alpha"], format="passages", limit=1)
+            self.assertEqual([g["hits"][0]["match_ref"] for g in brief["groups"]],
+                             [g["hits"][0]["match_ref"] for g in grouped["groups"]])
             chunk = json.loads(app.tool(reader, "wiki_read", ref=page["ref"], max_chars=4))
             self.assertEqual(chunk["text"], "beta")
             self.assertTrue(chunk["next_cursor"])

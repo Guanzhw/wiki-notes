@@ -180,7 +180,7 @@ class Connection:
             if self.image_only and not result["isError"]:
                 legacy = not arguments.get("structured") and (
                     name in ("wiki_create", "wiki_edit", "wiki_delete", "wiki_list")
-                    or (name == "wiki_search" and arguments.get("format") not in ("report", "grouped"))
+                    or (name == "wiki_search" and arguments.get("format") not in ("report", "grouped", "passages"))
                     or (name == "wiki_read" and not any(k in arguments for k in READ_OPTIONS))
                 )
                 if legacy or any(block["type"] != "text" for block in result["content"]):

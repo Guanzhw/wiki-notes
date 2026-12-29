@@ -119,15 +119,15 @@
     }
   },
   "search": {
-    "description": "Literal substring search. Spaces are literal. Use queries for separate terms. Grouped gives lines per term. Other formats merge refs. Read hit.match_ref.",
+    "description": "Literal substring search. For evidence use format=passages with queries for separate terms. Read hit.match_ref to verify. Grouped adds full metadata and columns.",
     "required": [],
     "properties": {
       "query": {"type": "string"},
       "queries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-      "format": {"type": "string", "enum": ["compact", "details", "refs", "report", "grouped"], "description": "grouped returns groups[].hits, report returns items. Both support paging."},
-      "linked_chars": {"type": "integer", "minimum": 1, "description": "Grouped citation budget per query. See hits[].linked."},
-      "snippet_chars": {"type": "integer", "minimum": 1, "description": "Grouped snippet and context length around first match."},
-      "limit": {"type": "integer", "minimum": 1, "description": "Per group (default 25) or shared (default all)."},
+      "format": {"type": "string", "enum": ["compact", "details", "refs", "report", "grouped", "passages"], "description": "passages and grouped return groups[].hits, report returns items. All three support paging."},
+      "linked_chars": {"type": "integer", "minimum": 1, "description": "Citation budget per query for passages or grouped. See hits[].linked."},
+      "snippet_chars": {"type": "integer", "minimum": 1, "description": "For passages or grouped only. Excerpt length around first match. Passages defaults to 400."},
+      "limit": {"type": "integer", "minimum": 1, "description": "Per term for passages (default 5) or grouped (25), otherwise shared (all)."},
       "cursor": {"type": "string", "description": "Resume one query or all with same filters."},
       "ref": {"type": "string", "description": "One object."},
       "kind": {"type": "string", "enum": ["index", "page", "source"]},

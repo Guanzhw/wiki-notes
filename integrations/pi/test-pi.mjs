@@ -85,6 +85,9 @@ try {
   assert.match(write.details.items[0].diff, /other/);
   const grouped = await author.rawTool("wiki_search", { format:"grouped", queries:["beta","alpha"], limit:1 });
   assert.deepEqual(grouped.details.groups.map(g => g.hits[0].ref), [page.ref, page.ref]);
+  const brief = await author.rawTool("wiki_search", { format:"passages", queries:["beta","alpha"], limit:1 });
+  assert.deepEqual(brief.details.groups.map(g => g.hits[0].match_ref),
+    grouped.details.groups.map(g => g.hits[0].match_ref));
   const window = await author.rawTool("wiki_read", { ref:page.ref, max_chars:4 });
   assert.equal(window.details.items[0].text, "beta");
   assert.ok(window.details.items[0].next_cursor);
