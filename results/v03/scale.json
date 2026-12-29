@@ -1,0 +1,26 @@
+{
+  "100": {
+    "A": {
+      "steps": 2721,
+      "median_us": 1028,
+      "output_sha256": "7aa557c5e475c027300b3fef6e286172958029441e5214ba27612e696b637895"
+    },
+    "B": {
+      "steps": 304,
+      "median_us": 550,
+      "output_sha256": "7aa557c5e475c027300b3fef6e286172958029441e5214ba27612e696b637895"
+    }
+  },
+  "10000": {
+    "A": {
+      "steps": 240321,
+      "median_us": 41451,
+      "output_sha256": "e49a505011333ef48f55007bf7037e5d2cfa838e4ae227f56ad478be77bab80c"
+    },
+    "B": {
+      "steps": 304,
+      "median_us": 558,
+      "output_sha256": "e49a505011333ef48f55007bf7037e5d2cfa838e4ae227f56ad478be77bab80c"
+    }
+  }
+}

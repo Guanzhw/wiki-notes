@@ -1,0 +1,272 @@
+{
+  "round": "09",
+  "fixture": "5277c0f4f57bf771090d1c1ef82c17f847f3c426b56a78c17b06a986cad292a3",
+  "commits": {
+    "A": "1eaa076b416db82b23b134dceb6ea82b8fbbd506",
+    "B": "d1386dab35bc770461dfadf12443db68994750f8"
+  },
+  "pi": "1.7.0",
+  "model": "openai/gpt-6-luna",
+  "harness": "fbba53bcaf86b938293a09f422a76a205ab3cfe67896192d8b1f693572713f93",
+  "results": [
+    {
+      "answer": "H13",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "核准编号",
+            "format": "grouped",
+            "limit": 50,
+            "ref": "wiki://lab/objects/e90e4ca91dd785ec92f9c5096ea6bf51"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "3b60df53a743c33ccb97e015f1d7dc31bbfbfb20401b46d4d8596602f2ef2eac"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 593,
+      "receipts": [
+        {
+          "id_hash": "074f0341b1d2be0fa27a7cbf93e50f5ddd8f1fdae35331117ca1d41a85b67cf3",
+          "input": 1800,
+          "output": 57,
+          "estimate_usd": 0.000253425
+        },
+        {
+          "id_hash": "536c6117c72accb3f58a6a3036bd9b8df7c023e9e14c1d1b04e4e4e491d33bfa",
+          "input": 2064,
+          "output": 6,
+          "estimate_usd": 5.427e-05
+        }
+      ],
+      "ms": 2764,
+      "arm": "A",
+      "case": "scope-0",
+      "turn": 0
+    },
+    {
+      "answer": "H13",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "核准",
+            "format": "grouped",
+            "limit": 25,
+            "ref": "wiki://lab/objects/e90e4ca91dd785ec92f9c5096ea6bf51"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "8af5d21bca1fbf9c89ce65b4f7e2fffe77b599a3a55e94674c2ac0d48d720e18"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 591,
+      "receipts": [
+        {
+          "id_hash": "668cdd923b03620d57c4b771c098b7b78da6460eb576a3d42a8111c472b67438",
+          "input": 1799,
+          "output": 56,
+          "estimate_usd": 0.0002528
+        },
+        {
+          "id_hash": "f1225e38c7f0f86acb49f0a6e9902e5bc9c94f372a1bd14e817981ec5d96c4c2",
+          "input": 2061,
+          "output": 6,
+          "estimate_usd": 5.401e-05
+        }
+      ],
+      "ms": 2618,
+      "arm": "B",
+      "case": "scope-0",
+      "turn": 0
+    },
+    {
+      "answer": "S77",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "核准编号",
+            "format": "grouped",
+            "limit": 25,
+            "ref": "wiki://lab/objects/f3f46afd94aace5cc57a2a335ca3fc25",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "0fddf4aec4ece8d02848f90028b86ec13fe5b3909d887da5af8b67ad14a8995a"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 593,
+      "receipts": [
+        {
+          "id_hash": "1ee4d06fb30973278317514f9697af3f7f4e0b6a325c0903ffa51b55d1c6525e",
+          "input": 1798,
+          "output": 61,
+          "estimate_usd": 0.000255175
+        },
+        {
+          "id_hash": "3e5b257f36eb27a3caede3d2e3a40d6ec313b4fc33077726945492aee5df102b",
+          "input": 2066,
+          "output": 6,
+          "estimate_usd": 5.475e-05
+        }
+      ],
+      "ms": 2711,
+      "arm": "B",
+      "case": "scope-1",
+      "turn": 0
+    },
+    {
+      "answer": "S77",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "核准",
+            "format": "grouped",
+            "limit": 10,
+            "ref": "wiki://lab/objects/f3f46afd94aace5cc57a2a335ca3fc25"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "b0c7d896412b58a70d93da5a291c755162c44ff08a5bb7d26845c1aa51239699"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 591,
+      "receipts": [
+        {
+          "id_hash": "efaa334104da17110b7519649e773f2b383c860519fdc292b7951974560d5e53",
+          "input": 1799,
+          "output": 56,
+          "estimate_usd": 0.0002528
+        },
+        {
+          "id_hash": "f20a69a5c6043f93ff0a31cfcee757e900ea33c742838267da16ab61975ae321",
+          "input": 2061,
+          "output": 6,
+          "estimate_usd": 5.401e-05
+        }
+      ],
+      "ms": 2346,
+      "arm": "A",
+      "case": "scope-1",
+      "turn": 0
+    },
+    {
+      "answer": "C92",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "核准编号",
+            "title": "工序",
+            "project": "lab",
+            "format": "grouped",
+            "limit": 10
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "a680a63a14d2c09cb084fd3b87621e376d53f4f73a6629658c9cf86c44c16662"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 593,
+      "receipts": [
+        {
+          "id_hash": "827144ba6124e82e3736a6e5898c38ebcbb04de4801a38203e83cddd7eba79d1",
+          "input": 1798,
+          "output": 39,
+          "estimate_usd": 0.000244175
+        },
+        {
+          "id_hash": "7d1bdf4ce017f2c2d61465c6000738f1a7a58fc11090feb393817d98077d3330",
+          "input": 2040,
+          "output": 6,
+          "estimate_usd": 5.15e-05
+        }
+      ],
+      "ms": 2103,
+      "arm": "A",
+      "case": "scope-2",
+      "turn": 0
+    },
+    {
+      "answer": "C92",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "核准编号",
+            "format": "grouped",
+            "ref": "wiki://lab/objects/a04b277d1c2bf1da876068400e909fac"
+          },
+          "error": false,
+          "delivered": [
+            true
+          ],
+          "output_hash": "a680a63a14d2c09cb084fd3b87621e376d53f4f73a6629658c9cf86c44c16662"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true
+      ],
+      "tool_chars": 593,
+      "receipts": [
+        {
+          "id_hash": "99a97612cde83dd13a4df073a20461568c56f1f3121f7815359c95a7560a733c",
+          "input": 1798,
+          "output": 51,
+          "estimate_usd": 0.000250175
+        },
+        {
+          "id_hash": "0fc0c4f3c03066ccd63df8dec5042eb1c4757659ff4d56c6646018c14e4ceb55",
+          "input": 2052,
+          "output": 6,
+          "estimate_usd": 5.3e-05
+        }
+      ],
+      "ms": 2110,
+      "arm": "B",
+      "case": "scope-2",
+      "turn": 0
+    }
+  ]
+}
