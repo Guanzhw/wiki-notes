@@ -96,6 +96,7 @@ class Writer:
         self.dry_run = dry_run
         self.new_files, self.obsolete = [], []
         self.dirty = set()
+        self.originals = None
         self.prior_targets, self.prior_revisions = {}, {}
         db.execute("""CREATE TABLE IF NOT EXISTS note_metadata(
                       object_id TEXT PRIMARY KEY, arxiv TEXT, updated TEXT, search_text TEXT)""")
@@ -274,6 +275,80 @@ class Writer:
             changed.append({k: result[k] for k in ("ref", "revision", "diff") if k in result})
         return {**self.apply(dict(op="delete"), key), "into": kept, "rewritten": changed}
 
+    def remember(self, row, field, current):
+        """First preimage per changed field. Visible only to this transaction."""
+        snapshot = self.originals.setdefault(row["id"], {})
+        if field == "text":
+            snapshot.setdefault("text", current)
+        if field == "title" or (field == "text" and row["auto_title"]):
+            snapshot.setdefault("title", row["title"])
+            snapshot.setdefault("auto_title", bool(row["auto_title"]))
+        if field == "description":
+            snapshot.setdefault(field, current)
+        if field == "arxiv" and "arxiv" not in snapshot and "unset_arxiv" not in snapshot:
+            if row[field] is None:
+                snapshot["unset_arxiv"] = True
+            else:
+                snapshot[field] = row[field]
+
+    def recovery(self):
+        ops = []
+        for key, snapshot in self.originals.items():
+            row = self.project.get(self.db, key)
+            ops.append(dict(op="restore", ref=self.project.ref(key),
+                            expected_revision=row["revision"], snapshot=snapshot))
+        return dict(project=self.project.project, atomic=True, operations=ops)
+
+    def restore(self, req, row):
+        if "expected_revision" not in req:
+            raise ValueError("Restore requires expected_revision")
+        fields = req.get("snapshot")
+        if not isinstance(fields, dict) or not fields:
+            raise ValueError("Restore requires a nonempty snapshot")
+        changes = {}
+        diffs = []
+        key = row["id"]
+        for field, value in fields.items():
+            if field in ("auto_title", "unset_arxiv"):
+                if type(value) is not bool:
+                    raise ValueError("Expected a boolean for " + field)
+            elif field not in ("text", "description", "title", "arxiv") or not isinstance(value, str):
+                raise ValueError("Invalid restore field")
+        if ("auto_title" in fields) != ("title" in fields):
+            raise ValueError("Restore title together with auto_title")
+        if "unset_arxiv" in fields and ("arxiv" in fields or not fields["unset_arxiv"]):
+            raise ValueError("Restore arxiv or set unset_arxiv=true")
+        if "text" in fields and row["media_type"]:
+            raise ValueError("Cannot restore text over a file")
+        for name, value in fields.items():
+            field = "arxiv" if name == "unset_arxiv" else name
+            if name == "unset_arxiv":
+                value = None
+            old = self.project.body(row).decode() if field == "text" else row[field]
+            if old == value:
+                continue
+            if self.dry_run:
+                diffs.extend(difflib.unified_diff(str(old).split("\n"), str(value).split("\n"),
+                                                  field, field, lineterm=""))
+            if field == "text":
+                self.obsolete.append(row["file"])
+                self.prior_revisions.setdefault(key, row["revision"])
+                # A removed citation has lost its binding. Reinstating old text
+                # alone cannot endorse a later revision of the cited material.
+                self.prior_targets.setdefault(key, set()).update(anchors.targets(old) | anchors.targets(value))
+                changes["file"] = self.save(value.encode(), False)
+                if row["auto_title"] and "title" not in fields:
+                    changes["title"] = (source_title(value.encode(), row["filename"]) if row["kind"] == "source"
+                                        else page_title(value))
+            else:
+                changes[field] = value
+        if changes:
+            self.update(key, changes)
+        result = self.project.info(self.project.get(self.db, key))
+        if self.dry_run:
+            result["diff"] = "\n".join(diffs)
+        return result
+
     def apply(self, req, key=None):
         if req["op"] == "create":
             if "expected_revision" in req:
@@ -284,6 +359,8 @@ class Writer:
             if conflict:
                 return conflict
         row = self.project.get(self.db, key)
+        if req["op"] == "restore":
+            return self.restore(req, row)
         if req["op"] == "delete":
             self.obsolete.append(row["file"])
             if key == INDEX:
@@ -303,6 +380,8 @@ class Writer:
         if conflict:
             return {**self.project.info(row), "conflict": True, "field": field, "current": current, **conflict}
         if updated != current:
+            if self.originals is not None:
+                self.remember(row, field, current)
             if field == "text":
                 self.obsolete.append(row["file"])
                 if key not in self.dirty:
@@ -371,6 +450,7 @@ FIELDS = {
                "media_type", "search_text", "arxiv", "alias"},
     "edit": {"ref", "field", "edits", "before", "after", "expected_revision"},
     "delete": {"ref", "expected_revision"},
+    "restore": {"ref", "expected_revision", "snapshot"},
     "merge": {"ref", "into", "expected_revision", "into_revision"},
     "confirm_citation": {"ref", "target", "expected_revision", "target_revision"},
 }
@@ -441,6 +521,12 @@ def batch(project, req, key_for, directory, resolve):
     validate = req.get("validate_links", False)
     if type(validate) is not bool or (validate and not atomic):
         raise ValueError("validate_links requires an atomic batch and a boolean")
+    recoverable = req.get("return_undo", False)
+    if type(recoverable) is not bool or (recoverable and
+            (not atomic or any(not isinstance(op, dict) or op.get("op") != "edit" for op in operations))):
+        raise ValueError("return_undo requires an atomic batch of edits")
+    if "reason" in req and not isinstance(req["reason"], str):
+        raise ValueError("Expected text for reason")
     token = req.get("idempotency_key")
     if token is not None and (not isinstance(token, str) or not token.strip()):
         raise ValueError("Expected a nonempty idempotency_key")
@@ -465,7 +551,12 @@ def batch(project, req, key_for, directory, resolve):
             if prior:
                 if prior["fingerprint"] != fingerprint:
                     raise ValueError("idempotency_key already used with different operations")
-                return {**json.loads(prior["result"]), "replayed": True}
+                receipt = {**json.loads(prior["result"]), "replayed": True}
+                if "reason" in req:
+                    receipt["reason"] = req["reason"]
+                return receipt
+        if recoverable:
+            writer.originals = {}
 
         # Map guards describe the input snapshot. Per-operation guards describe
         # the revision at that step, including edits earlier in this batch.
@@ -502,4 +593,9 @@ def batch(project, req, key_for, directory, resolve):
                   "replayed": False, "items": items}
         if token and committed:
             db.execute("INSERT INTO retries VALUES(?,?,?)", (token, fingerprint, json.dumps(result)))
+        # Never persist caller-held recovery data or explanations in retries.
+        if committed and writer.originals:
+            result["undo"] = writer.recovery()
+        if "reason" in req:
+            result["reason"] = req["reason"]
         return result

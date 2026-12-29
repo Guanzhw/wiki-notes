@@ -84,12 +84,25 @@ def batch_inputs():
             yield [request(*ops), request(a), request(a)]
 
 
-def batches(wiki, trace):
+def recovery_inputs():
+    # The oracle sees ordinary forward and inverse edits, independently of
+    # the snapshot that Python emits. Intervene on every subset of pages.
+    for order in permutations(range(PAGES)):
+        for changed in product((False, True), repeat=PAGES):
+            forward = [edit(i, i, i+10, 1) for i in order]
+            inverse = [edit(i, i+10, i, 2) for i in order]
+            later = [request(edit(i, i+10, i+20, 2)) for i in order if changed[i]]
+            yield [request(*forward), *later, request(*inverse, dry=True),
+                   request(*inverse), request(*inverse)]
+
+
+def batches(wiki, trace, *, recovery=False):
     # Whole unique words prevent substring, empty-passage and ambiguity effects.
     def token(i):
         return f"⟦{i}⟧"
     refs = [wiki.request("create", text=token(i))["ref"] for i in range(PAGES)]
-    for req in trace:
+    plan = None
+    for step, req in enumerate(trace):
         m = req["manifest"]
         ops = []
         for e in m["edits"]:
@@ -98,8 +111,14 @@ def batches(wiki, trace):
                 op["expected_revision"] = e["expected"]
             ops.append(op)
         try:
-            result = wiki.batch(ops, expected_revision={refs[i]: v for i,v in m["guards"]},
-                                dry_run=req["dry"], idempotency_key=None if req["key"] is None else str(req["key"]))
+            if recovery and step == 0:
+                result = wiki.batch(ops, return_undo=True)
+                plan = result["undo"]
+            elif recovery and step >= len(trace) - 3:
+                result = wiki.batch(**plan, dry_run=req["dry"])
+            else:
+                result = wiki.batch(ops, expected_revision={refs[i]: v for i,v in m["guards"]},
+                                    dry_run=req["dry"], idempotency_key=None if req["key"] is None else str(req["key"]))
         except ValueError as err:
             if "idempotency_key already used with different operations" not in str(err):
                 raise
@@ -135,6 +154,15 @@ def compare(engine, suite):
                 if not mismatches["batches"]:
                     print(trace, "expected", expected, "got", actual, file=sys.stderr)
                 mismatches["batches"] += 1
+    if "recovery" in suite:
+        mismatches["recovery"] = 0
+        for trace, expected in zip(recovery_inputs(), suite["recovery"], strict=True):
+            with tempfile.TemporaryDirectory() as tmp:
+                actual = list(batches(WikiNotes(Path(tmp), "lab"), trace, recovery=True))
+                if actual != expected:
+                    if not mismatches["recovery"]:
+                        print(trace, "expected", expected, "got", actual, file=sys.stderr)
+                    mismatches["recovery"] += 1
     return mismatches
 
 
@@ -145,7 +173,11 @@ def main(history):
     reference = subprocess.check_output([binary], text=True, input=json.dumps(inputs)+"\n")
     print("Citations", len(inputs["citations"]), "traces",len(inputs["batches"]),
           "batch calls",sum(map(len,inputs["batches"])), flush=True)
-    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0)}
+    extra = dict(citations=[], batches=list(recovery_inputs()), pageCount=PAGES)
+    recovery = subprocess.check_output([binary], text=True, input=json.dumps(extra)+"\n")
+    current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"]})
+    print("Recovery traces", len(extra["batches"]), "batch calls", sum(map(len, extra["batches"])), flush=True)
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0)}
     if history:
         expected["v0.3.9"] = dict(plain=24,aliases=24,respelled=24,batches=0)
         expected["v0.4.0"] = dict(plain=0,aliases=24,respelled=24,batches=0)
@@ -158,7 +190,7 @@ def main(history):
                 with tarfile.open(fileobj=io.BytesIO(archive)) as src:
                     src.extractall(engine,filter="data")
             result = subprocess.check_output([sys.executable,"-IB",__file__,"--engine",engine],
-                                             input=reference, text=True)
+                                             input=current if version == "current" else reference, text=True)
             print(version, "mismatches", result.strip(), flush=True)
             if json.loads(result) != wanted:
                 raise SystemExit(f"{version} diverged from the expected counts")

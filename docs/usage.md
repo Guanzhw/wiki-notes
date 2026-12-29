@@ -14,7 +14,7 @@
 
 ### 一次写入多页和来源
 
-`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit`、`delete`、`merge` 和 `confirm_citation`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
+`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit`、`delete`、`merge`、`confirm_citation` 和 `restore`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
 
 ```json
 {
@@ -42,6 +42,20 @@
 建页后请读回 INDEX，核对链接确实能到达新页。可以调用 `wiki_read(ref="INDEX.md", linked_chars=800, link_depth=2)`，对照 `linked[].ref` 和批次返回的实际引用。标题单独写成 `[[青禾验证]]` 无法定位新对象，清单中应写成 `[[{{ref:guide}}|青禾验证]]`，其中 `guide` 是同批次较早创建的别名。启用 `validate_links=true` 可以捕获缺少右括号等错误。另需核实目标内容是否符合预期。
 
 批量归档时，每份文件占一项 `{"op":"create","attachment_path":"docs/report.pdf"}`，纯文本用 `{"op":"create","kind":"source","text":"原始资料"}`。相同字节的文本原件复用 ref。MCP 也可用 `attachment` 传 `filename`、`base64` 和可选的 `media_type`。OpenCode 和 Pi 还可按宿主消息中的 `attachment_number` 选择附件。
+
+### 撤回一次误编辑
+
+只含 `edit` 的原子批次可传 `return_undo=true`。建议先检查预演的差异，再提交。成功且实际有修改时，首次提交回执的 `undo` 是一份可直接交给 `wiki_batch` 的恢复清单。调用方自行持有它，插件不会把旧值保存成历史记录。回执含有被修改字段的原值，正文可能很长。可选的 `reason` 原样回传给本次调用者，不写入笔记。
+
+```json
+{"return_undo":true,"reason":"纠正报价单位","operations":[
+  {"op":"edit","ref":"objects/guide","before":"元/次","after":"元/月","expected_revision":7}
+]}
+```
+
+恢复时，把整个 `undo` 对象作为批次参数，先加上 `dry_run=true` 查看差异，核实无误后再提交。不要改动 `restore` 中的 `snapshot` 或 `expected_revision`。同一页连续改动只恢复一次，版本继续增长。只要某页此后又被修改，整批不会提交。恢复已移除的行引用时，若原件有过改动且无法核实，先读回原件，再决定是否明确确认引用。恢复正文不会自动确认新依据。
+
+预演、失败、无实际修改及幂等重放均不提供恢复清单。请在首次成功后保留需要的回执。丢失回执后无法从插件重建旧值。删除、合并或新建对象不在此恢复范围内。原件备份仍需由调用方管理。
 
 ### 按章节和字符预算读原文
 

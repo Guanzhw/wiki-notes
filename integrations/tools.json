@@ -40,6 +40,8 @@
     "required": ["operations"],
     "properties": {
       "project": {"type": "string", "description": "One target project for the whole batch."},
+      "return_undo": {"type": "boolean", "description": "Atomic edits only. First commit returns undo, a guarded batch for the caller to keep. Not stored or replayed."},
+      "reason": {"type": "string", "description": "Explanation echoed to this caller only."},
       "validate_links": {"type": "boolean", "description": "Check local links before commit or preview. Atomic only."},
       "atomic": {"type": "boolean", "default": true, "description": "False commits successful operations even if others fail."},
       "dry_run": {"type": "boolean", "default": false, "description": "Preview without consuming the key."},
@@ -50,9 +52,13 @@
         "items": {
           "type": "object", "required": ["op"], "additionalProperties": false,
           "properties": {
-            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge", "confirm_citation"]},
+            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge", "confirm_citation", "restore"]},
             "ref": {"type": "string", "description": "Affected page. For confirm_citation, the citing page, with expected_revision."},
             "target": {"type": "string", "description": "confirm_citation only. Copy the exact cited ref including the line fragment (e.g. source.md#L7). A bare ref fails. Verify the passage first."},
+            "snapshot": {"type": "object", "description": "For restore, copy from undo with its expected_revision. Literal values.", "required": [], "additionalProperties": false, "properties": {
+              "text": {"type": "string"}, "title": {"type": "string"}, "auto_title": {"type": "boolean"},
+              "description": {"type": "string"}, "arxiv": {"type": "string"}, "unset_arxiv": {"type": "boolean"}
+            }},
             "target_revision": {"type": "integer", "minimum": 1},
             "into": {"type": "string", "description": "merge only. Keep this identical page, redirect local links and remove ref."},
             "into_revision": {"type": "integer", "minimum": 1},
