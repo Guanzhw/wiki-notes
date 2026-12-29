@@ -62,3 +62,23 @@ class Connections(unittest.TestCase):
         self.assertEqual({r["ref"] for r in reply["_meta"]["wiki-notes"]}, {a, b, root})
         for bad in [0, -1, False, "1"]:
             self.assertTrue(call_tool(self.root, "wiki_read", {"ref": root, "linked_chars": bad})["isError"])
+
+    def test_breadth_first_deduplicates_shared_targets_and_stops_on_cycles(self):
+        source = self.note("第一条\n第二条", kind="source")
+        left = self.note(f"[[{source}#L1]]")
+        right = self.note(f"[[{source}#L1]] [[{source}#L2]]")
+        root = self.note(f"[[{left}]] [[{right}]]")
+        self.tool("edit", ref=left, before="]]", after=f"]] [[{root}]]")
+        expected = [left, right, source + "#L1", source + "#L2"]
+        for depth in (1, 2, 3, 20, 5000):
+            links = self.read(root, linked_chars=500, link_depth=depth)["linked"]
+            self.assertEqual([r["ref"] for r in links], expected[:2] if depth == 1 else expected)
+            if depth > 1:
+                self.assertEqual([r["via"] for r in links], [root, root, left, right])
+                self.assertEqual([r["depth"] for r in links], [1, 1, 2, 2])
+        for n in range(1, 260, 17):
+            links = self.read(root, linked_chars=n, link_depth=10)["linked"]
+            self.assertLessEqual(sum(len(r["text"]) for r in links), n)
+            self.assertEqual([r["ref"] for r in links], expected[:len(links)])
+        for opts in [dict(link_depth=2), dict(link_depth=0, linked_chars=30)]:
+            self.assertTrue(call_tool(self.root, "wiki_read", {"ref": root, **opts})["isError"])

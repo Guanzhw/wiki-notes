@@ -6,7 +6,7 @@ import re
 
 
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
-                "max_chars", "cursor", "view", "linked_chars")
+                "max_chars", "cursor", "view", "linked_chars", "link_depth")
 
 
 def fingerprint(value):
@@ -109,6 +109,10 @@ def read_options(req, part):
             raise ValueError("Read cursor does not match the selection")
         options = {**old, **options}
     validate_bounds(options)
+    if "link_depth" in options:
+        positive(options["link_depth"], "link_depth")
+        if "linked_chars" not in options:
+            raise ValueError("Supply linked_chars with link_depth")
     if "view" in options and options["view"] != "search_text":
         raise ValueError("Expected view=search_text")
     return options, cursor

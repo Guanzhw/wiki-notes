@@ -182,7 +182,7 @@ def read(store, current, req):
                     else:
                         row = project.read_row(db, key, session, options, cursor, req.get("delivery"))
                     if "linked_chars" in options:
-                        linked_text(project, db, resolve, row, options["linked_chars"], session)
+                        linked_text(project, db, resolve, row, options, session)
                     if key == INDEX and not local and not fragment and not req.get("part"):
                         row["preview"] = [r["title"] for r in project.preview(db)]
                     plain = (

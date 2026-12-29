@@ -1,5 +1,5 @@
 """Local wiki citations, bounded text previews and integrity checks."""
-from collections import defaultdict
+from collections import defaultdict, deque
 import hashlib
 import re
 
@@ -14,40 +14,47 @@ def citations(text):
             yield n, match[1]
 
 
-def linked_text(project, db, resolve, row, budget, session):
+def linked_text(project, db, resolve, row, options, session):
     """Never open another project or decode a binary just to preview a link."""
+    budget, depth = options["linked_chars"], options.get("link_depth", 1)
     seen = {row["ref"]}
     row["linked"] = []
     row["links_truncated"] = False
-    for _, target in citations(row["text"]):
-        try:
-            owner, key, fragment = resolve(target, project.project)
-            if owner != project.project or target.startswith("wiki-notes://") or key == CATALOG:
+    pending = deque([(row["ref"], row["text"], 1)])
+    while pending:
+        parent, text, level = pending.popleft()
+        origin = {"via": parent, "depth": level} if depth > 1 else {}
+        for _, target in citations(text):
+            try:
+                owner, key, fragment = resolve(target, project.project)
+                if owner != project.project or target.startswith("wiki-notes://") or key == CATALOG:
+                    continue
+                ref = project.ref(key) + ("#" + fragment if fragment else "")
+                if ref in seen:
+                    continue
+                seen.add(ref)
+                if not budget:
+                    row["links_truncated"] = True
+                    return
+                dest = project.get(db, key)
+                selection, _ = read_options({"max_chars": budget}, fragment)
+                mime = dest["media_type"]
+                if mime and "view" not in selection and document_kind(mime, dest["filename"]) != "text":
+                    continue
+                child = project.read_row(db, key, None, selection, None, "text")
+                if fragment and not child.get("line_range"):
+                    raise ValueError("Empty citation range")
+            except (ValueError, OSError, TypeError) as exc:
+                row["linked"].append({**origin, "ref": target, "error": str(exc)})
                 continue
-            ref = project.ref(key) + ("#" + fragment if fragment else "")
-            if ref in seen:
-                continue
-            seen.add(ref)
-            if not budget:
-                row["links_truncated"] = True
-                break
-            dest = project.get(db, key)
-            options, _ = read_options({"max_chars": budget}, fragment)
-            mime = dest["media_type"]
-            if mime and "view" not in options and document_kind(mime, dest["filename"]) != "text":
-                continue
-            child = project.read_row(db, key, None, options, None, "text")
-            if fragment and not child.get("line_range"):
-                raise ValueError("Empty citation range")
-        except (ValueError, OSError, TypeError) as exc:
-            row["linked"].append({"ref": target, "error": str(exc)})
-            continue
-        if session:
-            project.delivered(db, session, key, child["revision"], child["title"])
-        item = {k: child[k] for k in ("title", "revision", "text", "has_more")}
-        row["linked"].append({"ref": ref, **item})
-        budget -= len(child["text"])
-        row["links_truncated"] |= child["has_more"]
+            if session:
+                project.delivered(db, session, key, child["revision"], child["title"])
+            item = {k: child[k] for k in ("title", "revision", "text", "has_more")}
+            row["linked"].append({**origin, "ref": ref, **item})
+            if level < depth:
+                pending.append((ref, child["text"], level + 1))
+            budget -= len(child["text"])
+            row["links_truncated"] |= child["has_more"]
 
 
 def check(project, resolve, focus=None):
