@@ -65,4 +65,5 @@ for name,rev in (("Qdrant/bge-small-en-v1.5-onnx-Q","aa8f8b060edb00e03bfdd08813a
     if "bge-small" in name:
         verify(snap/"model_optimized.onnx","51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431")
 PY
+"$python" -m research.compare.environment
 "$python" -m unittest research.compare.test_protocol research.compare.test_metrics

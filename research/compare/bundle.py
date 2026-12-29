@@ -12,6 +12,7 @@ from . import audit
 from . import metrics
 from . import offline
 from .cases import BASE, ARMS
+from .environment import verify_environment
 from .meter import load, save
 
 HERE = Path(__file__).resolve().parent
@@ -107,6 +108,7 @@ def prepare(dest, repeats, trajectory, high):
         sqlite=__import__("sqlite3").sqlite_version,
         platform=platform.system(),
         machine=platform.machine(),
+        environment=verify_environment(),
         oracle_checks=audit.verify_database(),
     )
     for run in ["main"] + names + (["sensitivity"] if high else []):
