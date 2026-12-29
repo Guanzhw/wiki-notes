@@ -1,0 +1,1298 @@
+{
+ "number": "09",
+ "commits": {
+  "A": "1102a99a98066825646a3c9313ce6c6bf266e876",
+  "B": "fb9d351d18682dcad053cea7e1049b774d010127"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "00c59820868ef01d04c35874b5206d59984e11bf6e4a32c988c4299b953fac7a",
+ "rows": [
+  {
+   "answer": "REUSED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_create",
+     "args": {
+      "text": "台架固件 L0，基准间隔 515。",
+      "kind": "source",
+      "project": "lab"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "a6a634c72aafeafda073b7f71b77dce227742fd2797c0189e63319113a662dab"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 483,
+   "receipts": [
+    {
+     "id_hash": "38e0b066d308a3e60d1bbe3a966274148ef2747d63f36d549c3664a631166c3e",
+     "input": 2463,
+     "output": 40,
+     "estimate_usd": 0.0003278
+    },
+    {
+     "id_hash": "24f21a59b34eed7e7747708c070dbadb54fadffdb26fa0f228506d187e6cda08",
+     "input": 2687,
+     "output": 6,
+     "estimate_usd": 5.59e-05
+    }
+   ],
+   "ms": 3077,
+   "arm": "A",
+   "name": "reuse-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/87924f933c7c10f10d3183c1abcf6430.md",
+     "revision": 1,
+     "title": "批单 0",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 504。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/3643c969c1237aaeec151656533021ad.md",
+     "revision": 1,
+     "title": "批单 1",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 505。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/2d1cb9d0479074977b63057e14e6b460.md",
+     "revision": 1,
+     "title": "批单 2",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 506。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/66d77753babd6b02bbc7baa8cba7e246.md",
+     "revision": 1,
+     "title": "批单 3",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 507。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/06c29d0e07b172e5f41cc3e35c3d4356.md",
+     "revision": 1,
+     "title": "批单 4",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 508。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/bb70c04265cad9995743bf882c33a1c7.md",
+     "revision": 1,
+     "title": "批单 5",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 509。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/13ec123677284215dc430e545b1c6055.md",
+     "revision": 1,
+     "title": "批单 6",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 510。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/f469f87e9f0517185d6279d6f552097b.md",
+     "revision": 1,
+     "title": "批单 7",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 511。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/f769c51d92c84ab18c9fcae03d3d61af.md",
+     "revision": 1,
+     "title": "批单 8",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 512。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/313bc8d09a1fdfa5d9844e8b1d61f7a6.md",
+     "revision": 1,
+     "title": "批单 9",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 513。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/b1eb2c9ff6ed50235facb7f3b1b9690f.md",
+     "revision": 1,
+     "title": "批单 10",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 514。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/425360fe913d5125eb7f1f26b09974ea.md",
+     "revision": 1,
+     "title": "批单 11",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 515。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/33864068061bbed48bdf129c9355a56f.md",
+     "revision": 1,
+     "title": "批单 12",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 516。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/f59363fe4815b3bef1b5b113311ee77e.md",
+     "revision": 1,
+     "title": "批单 13",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 517。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ce01a47f70952ad3ffb616df32f42671.md",
+     "revision": 1,
+     "title": "批单 14",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 518。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/0338e46055c642baeaec341b6653ba1c.md",
+     "revision": 1,
+     "title": "批单 15",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 519。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/34ecffbff85c4e4d8ac04a10fdfb73ac.md",
+     "revision": 1,
+     "title": "批单 16",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 520。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/3233c6e41375da928c5e1b6b12861e5e.md",
+     "revision": 1,
+     "title": "批单 17",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 521。",
+     "kind": "source",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "REUSED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_create",
+     "args": {
+      "kind": "source",
+      "text": "台架固件 L0，基准间隔 515。"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "a6a634c72aafeafda073b7f71b77dce227742fd2797c0189e63319113a662dab"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 483,
+   "receipts": [
+    {
+     "id_hash": "46894fa27d30ffefda1242a4768b5f8df642ee8fb12e0fae9d9784fb2576c20e",
+     "input": 2464,
+     "output": 36,
+     "estimate_usd": 0.000325925
+    },
+    {
+     "id_hash": "8e213dcdec59c63a72404c84b32e0dbb4c70c5d59a1b3498d0c05ab151bb2485",
+     "input": 2684,
+     "output": 6,
+     "estimate_usd": 5.541e-05
+    }
+   ],
+   "ms": 3362,
+   "arm": "B",
+   "name": "reuse-0",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/87924f933c7c10f10d3183c1abcf6430.md",
+     "revision": 1,
+     "title": "批单 0",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 504。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/3643c969c1237aaeec151656533021ad.md",
+     "revision": 1,
+     "title": "批单 1",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 505。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/2d1cb9d0479074977b63057e14e6b460.md",
+     "revision": 1,
+     "title": "批单 2",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 506。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/66d77753babd6b02bbc7baa8cba7e246.md",
+     "revision": 1,
+     "title": "批单 3",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 507。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/06c29d0e07b172e5f41cc3e35c3d4356.md",
+     "revision": 1,
+     "title": "批单 4",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 508。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/bb70c04265cad9995743bf882c33a1c7.md",
+     "revision": 1,
+     "title": "批单 5",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 509。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/13ec123677284215dc430e545b1c6055.md",
+     "revision": 1,
+     "title": "批单 6",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 510。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/f469f87e9f0517185d6279d6f552097b.md",
+     "revision": 1,
+     "title": "批单 7",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 511。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/f769c51d92c84ab18c9fcae03d3d61af.md",
+     "revision": 1,
+     "title": "批单 8",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 512。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/313bc8d09a1fdfa5d9844e8b1d61f7a6.md",
+     "revision": 1,
+     "title": "批单 9",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 513。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/b1eb2c9ff6ed50235facb7f3b1b9690f.md",
+     "revision": 1,
+     "title": "批单 10",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 514。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/425360fe913d5125eb7f1f26b09974ea.md",
+     "revision": 1,
+     "title": "批单 11",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 515。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/33864068061bbed48bdf129c9355a56f.md",
+     "revision": 1,
+     "title": "批单 12",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 516。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/f59363fe4815b3bef1b5b113311ee77e.md",
+     "revision": 1,
+     "title": "批单 13",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 517。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ce01a47f70952ad3ffb616df32f42671.md",
+     "revision": 1,
+     "title": "批单 14",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 518。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/0338e46055c642baeaec341b6653ba1c.md",
+     "revision": 1,
+     "title": "批单 15",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 519。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/34ecffbff85c4e4d8ac04a10fdfb73ac.md",
+     "revision": 1,
+     "title": "批单 16",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 520。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/3233c6e41375da928c5e1b6b12861e5e.md",
+     "revision": 1,
+     "title": "批单 17",
+     "description": "",
+     "text": "台架固件 L0，基准间隔 521。",
+     "kind": "source",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "REUSED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_create",
+     "args": {
+      "kind": "source",
+      "text": "台架固件 L1，基准间隔 516。"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "b47ffce9922aedf447ae10a1fc1bb333a94b962e21e4b44f999f28e660c30720"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 483,
+   "receipts": [
+    {
+     "id_hash": "7a37def1e494ebd0f4dae14066822fe77d8e604145a6ca0ca2bcfbee2a292fd1",
+     "input": 2464,
+     "output": 36,
+     "estimate_usd": 0.000325925
+    },
+    {
+     "id_hash": "f39d28cf22c1ec38b460eb76ee84cc44fc4a2106b19459e15fc10ebc9dfee8db",
+     "input": 2696,
+     "output": 6,
+     "estimate_usd": 5.691e-05
+    }
+   ],
+   "ms": 2502,
+   "arm": "B",
+   "name": "reuse-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/48fbaa7a52396d9d42181c9eb0f1bc94.md",
+     "revision": 1,
+     "title": "批单 0",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 505。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/75c33b73ed9bb6b3d48f451690aa51e6.md",
+     "revision": 1,
+     "title": "批单 1",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 506。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/fc9c8458f6b0b46cae8b674d33aebf62.md",
+     "revision": 1,
+     "title": "批单 2",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 507。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/1547829c18873ff994ea8c43a56f2476.md",
+     "revision": 1,
+     "title": "批单 3",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 508。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/2d901b99d0cb6f97917d7ec0df8d4050.md",
+     "revision": 1,
+     "title": "批单 4",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 509。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/28b2c3995bc3b85fc0f5ad3e6ea7ce0f.md",
+     "revision": 1,
+     "title": "批单 5",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 510。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/c3ec62bf514b9236b98728240a805cac.md",
+     "revision": 1,
+     "title": "批单 6",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 511。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ab472e6de164ff8805cce4ab26b4de0d.md",
+     "revision": 1,
+     "title": "批单 7",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 512。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/e53b0353825c36859d90517a354004cc.md",
+     "revision": 1,
+     "title": "批单 8",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 513。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/34a32e2efea02a9e3a29312d950824be.md",
+     "revision": 1,
+     "title": "批单 9",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 514。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/1e2fc6d937359a2c6acdee699fcfa5d2.md",
+     "revision": 1,
+     "title": "批单 10",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 515。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8438a6dbeb16d502c71b00e3135e5dfd.md",
+     "revision": 1,
+     "title": "批单 11",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 516。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/437c4073438f441babab7000b53e0fd7.md",
+     "revision": 1,
+     "title": "批单 12",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 517。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6ce57fb37d0f8ea5c9d897d077867d3d.md",
+     "revision": 1,
+     "title": "批单 13",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 518。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/20c3b03924b5d579bcc277349014cf2e.md",
+     "revision": 1,
+     "title": "批单 14",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 519。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/b5e8b8869c0941be5e3051908622a29d.md",
+     "revision": 1,
+     "title": "批单 15",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 520。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/935536f031eb1fe667c93a1cd7e7cd23.md",
+     "revision": 1,
+     "title": "批单 16",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 521。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/a006ea7887647ec7b28a08edb640da3b.md",
+     "revision": 1,
+     "title": "批单 17",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 522。",
+     "kind": "source",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "REUSED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_create",
+     "args": {
+      "kind": "source",
+      "text": "台架固件 L1，基准间隔 516。"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "b47ffce9922aedf447ae10a1fc1bb333a94b962e21e4b44f999f28e660c30720"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 483,
+   "receipts": [
+    {
+     "id_hash": "f4ccfd8953fd2cde14fb5ce77fe65eb85b248035fe3004afc54960161ef28f92",
+     "input": 2463,
+     "output": 36,
+     "estimate_usd": 0.0003258
+    },
+    {
+     "id_hash": "ccc9c9c85e6c857ff4ac042dbef416e21ffd981966d42a4f71f19830d87d4552",
+     "input": 2695,
+     "output": 6,
+     "estimate_usd": 5.69e-05
+    }
+   ],
+   "ms": 3072,
+   "arm": "A",
+   "name": "reuse-1",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/48fbaa7a52396d9d42181c9eb0f1bc94.md",
+     "revision": 1,
+     "title": "批单 0",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 505。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/75c33b73ed9bb6b3d48f451690aa51e6.md",
+     "revision": 1,
+     "title": "批单 1",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 506。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/fc9c8458f6b0b46cae8b674d33aebf62.md",
+     "revision": 1,
+     "title": "批单 2",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 507。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/1547829c18873ff994ea8c43a56f2476.md",
+     "revision": 1,
+     "title": "批单 3",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 508。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/2d901b99d0cb6f97917d7ec0df8d4050.md",
+     "revision": 1,
+     "title": "批单 4",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 509。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/28b2c3995bc3b85fc0f5ad3e6ea7ce0f.md",
+     "revision": 1,
+     "title": "批单 5",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 510。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/c3ec62bf514b9236b98728240a805cac.md",
+     "revision": 1,
+     "title": "批单 6",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 511。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ab472e6de164ff8805cce4ab26b4de0d.md",
+     "revision": 1,
+     "title": "批单 7",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 512。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/e53b0353825c36859d90517a354004cc.md",
+     "revision": 1,
+     "title": "批单 8",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 513。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/34a32e2efea02a9e3a29312d950824be.md",
+     "revision": 1,
+     "title": "批单 9",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 514。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/1e2fc6d937359a2c6acdee699fcfa5d2.md",
+     "revision": 1,
+     "title": "批单 10",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 515。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8438a6dbeb16d502c71b00e3135e5dfd.md",
+     "revision": 1,
+     "title": "批单 11",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 516。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/437c4073438f441babab7000b53e0fd7.md",
+     "revision": 1,
+     "title": "批单 12",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 517。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6ce57fb37d0f8ea5c9d897d077867d3d.md",
+     "revision": 1,
+     "title": "批单 13",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 518。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/20c3b03924b5d579bcc277349014cf2e.md",
+     "revision": 1,
+     "title": "批单 14",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 519。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/b5e8b8869c0941be5e3051908622a29d.md",
+     "revision": 1,
+     "title": "批单 15",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 520。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/935536f031eb1fe667c93a1cd7e7cd23.md",
+     "revision": 1,
+     "title": "批单 16",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 521。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/a006ea7887647ec7b28a08edb640da3b.md",
+     "revision": 1,
+     "title": "批单 17",
+     "description": "",
+     "text": "台架固件 L1，基准间隔 522。",
+     "kind": "source",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "REUSED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_create",
+     "args": {
+      "kind": "source",
+      "text": "台架固件 L2，基准间隔 517。"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "76f2e6bd5cdd2325b9a0c242f92c3d8faf682f1c33328825d3a3f9517d1f860f"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 483,
+   "receipts": [
+    {
+     "id_hash": "513b08af8db49cf31c73b05b8bf5c0aa8abe07d64e610b64a80050c3c8018e78",
+     "input": 2473,
+     "output": 36,
+     "estimate_usd": 0.00032705
+    },
+    {
+     "id_hash": "af87d5b4cf5249d03e3695d286c9e67c419b2a0e052ff254d46f24f461f01a7a",
+     "input": 2705,
+     "output": 6,
+     "estimate_usd": 5.7e-05
+    }
+   ],
+   "ms": 2741,
+   "arm": "A",
+   "name": "reuse-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/5544fd81d79d7e4f5011301ac46e7e6a.md",
+     "revision": 1,
+     "title": "批单 0",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 506。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/3408a19f16281d48dad77f507458b6ec.md",
+     "revision": 1,
+     "title": "批单 1",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 507。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8fa387b1432ed10f4810a42086b9020f.md",
+     "revision": 1,
+     "title": "批单 2",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 508。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/9767bdd707ca4c6ea068227b7dd1eab9.md",
+     "revision": 1,
+     "title": "批单 3",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 509。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6cbc626a54e162c0f9ce0ffd256988d5.md",
+     "revision": 1,
+     "title": "批单 4",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 510。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6d779d0b9b4f5e23996d5cd3c4e1c7f2.md",
+     "revision": 1,
+     "title": "批单 5",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 511。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ae9f1d17dfd6dba2f96bfd4a122c7f15.md",
+     "revision": 1,
+     "title": "批单 6",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 512。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/dd5794eac34f45488e9c427d61f64f1b.md",
+     "revision": 1,
+     "title": "批单 7",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 513。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/e895f969c1433c06a882fd745ccfdf87.md",
+     "revision": 1,
+     "title": "批单 8",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 514。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/4eff1c619214f628f3f8b11a678a80e9.md",
+     "revision": 1,
+     "title": "批单 9",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 515。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/d97ff477bce1266050451903b1ac612e.md",
+     "revision": 1,
+     "title": "批单 10",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 516。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/5a8f6f65b62418bee1e97b10871e12fd.md",
+     "revision": 1,
+     "title": "批单 11",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 517。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8d1f84cae89fac7abe7bac2926260dc4.md",
+     "revision": 1,
+     "title": "批单 12",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 518。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8ade6bceda4b6380c7e76fc7331f4a55.md",
+     "revision": 1,
+     "title": "批单 13",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 519。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/4a9d4494a5ee28c4205b6d5f1234642d.md",
+     "revision": 1,
+     "title": "批单 14",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 520。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/80981d10e0eca7c3e99eeb52cb1928d6.md",
+     "revision": 1,
+     "title": "批单 15",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 521。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ed3c40748adbc4f8c1c5aa007314665f.md",
+     "revision": 1,
+     "title": "批单 16",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 522。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6ed921d86d8b17f1f171399969a92d12.md",
+     "revision": 1,
+     "title": "批单 17",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 523。",
+     "kind": "source",
+     "arxiv": null
+    }
+   ]
+  },
+  {
+   "answer": "REUSED",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_create",
+     "args": {
+      "text": "台架固件 L2，基准间隔 517。",
+      "kind": "source"
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "76f2e6bd5cdd2325b9a0c242f92c3d8faf682f1c33328825d3a3f9517d1f860f"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 483,
+   "receipts": [
+    {
+     "id_hash": "c951b2a8bcdd1424cc0ab0789b1b627fc895c76b58a57abd72c1cbffbf5c8876",
+     "input": 2473,
+     "output": 36,
+     "estimate_usd": 0.00032705
+    },
+    {
+     "id_hash": "dd07120d6f76ffec16f85a5a956f5970a713494952207764acf193ba7356f565",
+     "input": 2705,
+     "output": 6,
+     "estimate_usd": 5.7e-05
+    }
+   ],
+   "ms": 5095,
+   "arm": "B",
+   "name": "reuse-2",
+   "turn": 0,
+   "state": [
+    {
+     "ref": "wiki://lab/INDEX.md",
+     "revision": 1,
+     "title": "INDEX",
+     "description": "",
+     "text": "",
+     "kind": "index",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/5544fd81d79d7e4f5011301ac46e7e6a.md",
+     "revision": 1,
+     "title": "批单 0",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 506。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/3408a19f16281d48dad77f507458b6ec.md",
+     "revision": 1,
+     "title": "批单 1",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 507。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8fa387b1432ed10f4810a42086b9020f.md",
+     "revision": 1,
+     "title": "批单 2",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 508。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/9767bdd707ca4c6ea068227b7dd1eab9.md",
+     "revision": 1,
+     "title": "批单 3",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 509。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6cbc626a54e162c0f9ce0ffd256988d5.md",
+     "revision": 1,
+     "title": "批单 4",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 510。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6d779d0b9b4f5e23996d5cd3c4e1c7f2.md",
+     "revision": 1,
+     "title": "批单 5",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 511。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ae9f1d17dfd6dba2f96bfd4a122c7f15.md",
+     "revision": 1,
+     "title": "批单 6",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 512。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/dd5794eac34f45488e9c427d61f64f1b.md",
+     "revision": 1,
+     "title": "批单 7",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 513。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/e895f969c1433c06a882fd745ccfdf87.md",
+     "revision": 1,
+     "title": "批单 8",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 514。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/4eff1c619214f628f3f8b11a678a80e9.md",
+     "revision": 1,
+     "title": "批单 9",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 515。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/d97ff477bce1266050451903b1ac612e.md",
+     "revision": 1,
+     "title": "批单 10",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 516。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/5a8f6f65b62418bee1e97b10871e12fd.md",
+     "revision": 1,
+     "title": "批单 11",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 517。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8d1f84cae89fac7abe7bac2926260dc4.md",
+     "revision": 1,
+     "title": "批单 12",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 518。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/8ade6bceda4b6380c7e76fc7331f4a55.md",
+     "revision": 1,
+     "title": "批单 13",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 519。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/4a9d4494a5ee28c4205b6d5f1234642d.md",
+     "revision": 1,
+     "title": "批单 14",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 520。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/80981d10e0eca7c3e99eeb52cb1928d6.md",
+     "revision": 1,
+     "title": "批单 15",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 521。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/ed3c40748adbc4f8c1c5aa007314665f.md",
+     "revision": 1,
+     "title": "批单 16",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 522。",
+     "kind": "source",
+     "arxiv": null
+    },
+    {
+     "ref": "wiki://lab/source-archive/originals/6ed921d86d8b17f1f171399969a92d12.md",
+     "revision": 1,
+     "title": "批单 17",
+     "description": "",
+     "text": "台架固件 L2，基准间隔 523。",
+     "kind": "source",
+     "arxiv": null
+    }
+   ]
+  }
+ ]
+}

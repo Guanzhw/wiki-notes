@@ -1,0 +1,18 @@
+{
+  "A": {
+    "import_ms": 21922.17,
+    "original_reads": 499501,
+    "repeat35_ms": 1597.39,
+    "repeated_reads": 34405,
+    "full_10000_ms": 445.14,
+    "reverse_10000_ms": 565.61
+  },
+  "B": {
+    "import_ms": 434.21,
+    "original_reads": 1,
+    "repeat35_ms": 4.25,
+    "repeated_reads": 35,
+    "full_10000_ms": 428.65,
+    "reverse_10000_ms": 628.98
+  }
+}
