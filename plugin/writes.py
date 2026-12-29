@@ -125,6 +125,33 @@ class Writer:
             self.db.execute("UPDATE note_metadata SET arxiv=? WHERE object_id=?", (changes["arxiv"], key))
         self.project.changed(self.db)
 
+    def original(self, data):
+        """Use a rebuildable shortlist. Actual bytes still decide identity."""
+        db = self.db
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='source_digest'").fetchone():
+            db.execute("CREATE TABLE source_digest(id TEXT PRIMARY KEY, digest BLOB)")
+            db.execute("CREATE INDEX source_by_digest ON source_digest(digest)")
+            db.execute("INSERT INTO source_digest(id) SELECT id FROM objects WHERE kind='source' AND media_type=''")
+            # Triggers also invalidate entries written by a pre-upgrade host.
+            for event in ("INSERT", "UPDATE OF file"):
+                name = "add" if event == "INSERT" else "reset"
+                db.execute(f"""CREATE TRIGGER {name}_source_digest AFTER {event} ON objects
+                    WHEN new.kind='source' AND new.media_type=''
+                    BEGIN INSERT OR REPLACE INTO source_digest(id) VALUES(new.id); END""")
+            db.execute("""CREATE TRIGGER forget_source_digest AFTER DELETE ON objects
+                          BEGIN DELETE FROM source_digest WHERE id=old.id; END""")
+        pending = db.execute("""SELECT o.id,o.file FROM source_digest s JOIN objects o ON o.id=s.id
+                                WHERE s.digest IS NULL""").fetchall()
+        for row in pending:
+            actual = hashlib.sha256(self.project.body(row)).digest()
+            db.execute("UPDATE source_digest SET digest=? WHERE id=?", (actual, row["id"]))
+        key = hashlib.sha256(data).digest()
+        for row in db.execute("""SELECT o.id,o.file FROM source_digest s JOIN objects o ON o.id=s.id
+                                 WHERE s.digest=? ORDER BY o.rowid""", (key,)):
+            if self.project.body(row) == data:
+                return self.project.get(db, row["id"]), key
+        return None, key
+
     def create(self, req):
         for key in ("text", "title", "description", "arxiv", "attachment_path", "search_text"):
             if key in req and not isinstance(req[key], str):
@@ -142,14 +169,14 @@ class Writer:
         if kind == "source" and not mime:
             # Text source identity includes original line endings. Earlier writes in
             # this transaction are visible to subsequent entries in the manifest.
-            for row in self.db.execute(self.project.select_objects(self.db) + " WHERE kind='source' AND media_type=''"):
-                if (self.project.root / row["file"]).stat().st_size == len(data) and self.project.body(row) == data:
-                    changes = {k: req[k] for k in ("title", "description", "arxiv") if k in req and row[k] != req[k]}
-                    if row["auto_title"] and "title" in req:
-                        changes["auto_title"] = 0
-                    if changes:
-                        self.update(row["id"], changes)
-                    return self.receipt(row["id"], False)
+            row, digest = self.original(data)
+            if row:
+                changes = {k: req[k] for k in ("title", "description", "arxiv") if k in req and row[k] != req[k]}
+                if row["auto_title"] and "title" in req:
+                    changes["auto_title"] = 0
+                if changes:
+                    self.update(row["id"], changes)
+                return self.receipt(row["id"], False)
             filename = uuid4().hex + ".md"
             key = ORIGINALS + "/" + filename
             default_title = source_title(data, filename)
@@ -167,6 +194,8 @@ class Writer:
             (key, req.get("arxiv"), now(), req.get("search_text")),
         )
         self.project.changed(self.db)
+        if kind == "source" and not mime:
+            self.db.execute("UPDATE source_digest SET digest=? WHERE id=?", (digest, key))
         if not mime and "[[" in text:
             self.dirty.add(key)
         return self.receipt(key, True)

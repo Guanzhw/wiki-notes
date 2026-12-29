@@ -165,3 +165,32 @@ class Evolution(unittest.TestCase):
             self.assertFalse(result["committed"])
             self.assertEqual(self.w.read(original), f"[[{old}]]")
             self.assertEqual(self.w.read(old)["text"], "same")
+
+    def test_text_dedup_tracks_edits_deletions_and_digest_collisions(self):
+        import hashlib
+        from unittest.mock import patch
+        from plugin.store import Project
+        source = lambda text: self.create(text, kind="source")
+        for n in range(5):
+            old, new = f"行{n}\r\n下", f"行{n}\n下"
+            a = source(old)
+            b = source(new)
+            self.assertNotEqual(a, b)
+            self.edit(a, old, new)
+            self.assertEqual(source(new), a)
+            self.w.delete(a)
+            self.assertEqual(source(new), b)
+            self.assertNotEqual(source(old), a)
+        project = Project(self.root, "lab")
+        with project.transaction(write=True) as db:
+            db.execute("UPDATE source_digest SET digest=?", (hashlib.sha256(b"new").digest(),))
+        with patch.object(Project, "body", autospec=True, side_effect=Project.body) as read:
+            fresh = source("new")
+            self.assertEqual(source("new"), fresh)
+            self.assertGreater(read.call_count, 1)
+        self.assertEqual(self.w.read(fresh), "new")
+        for dry in (True, False):
+            result = self.w.batch([dict(op="create", kind="source", text="other"),
+                                   dict(op="delete", ref="missing")], dry_run=dry)
+            self.assertFalse(result["committed"])
+        self.assertTrue(self.w.request("create", kind="source", text="other")["created"])
