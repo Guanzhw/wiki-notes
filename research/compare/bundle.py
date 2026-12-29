@@ -112,6 +112,8 @@ def prepare(dest, repeats, trajectory, high):
         metrics.index_cap_table(records, extra, proof)
         audit.export(dest / "index-cap.jsonl.gz", audit.clean(extra))
         audit.export(dest / "index-units.jsonl.gz", audit.unit_checks(extra, diagnostic))
+        link_checks = [load(p) for p in sorted((diagnostic / "links").glob("*.json"))]
+        audit.export(dest / "index-links.jsonl.gz", link_checks)
         audit.export(dest / "index-cap-replay.jsonl.gz", proof)
         manifest["runs"]["index-cap"] = info
         records.extend(extra)
@@ -132,7 +134,7 @@ def prepare(dest, repeats, trajectory, high):
         )
     )
     save(dest / "audit.json", manifest)
-    for name in ("timing", "replay", "literal", "compact", "trace"):
+    for name in ("timing", "replay", "literal", "compact", "trace", "links"):
         rows = [load(f) for f in sorted((BASE / "main" / name).glob("*.json"))]
         if name == "timing":
             audit.check_scale([r for r in rows if "points" in r])

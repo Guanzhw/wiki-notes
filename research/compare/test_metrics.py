@@ -140,6 +140,25 @@ class Tests(unittest.TestCase):
         rec = metrics.paired("sql", left, right, "regret")
         self.assertEqual((5, 5, 1), (rec["pairs"], rec["notes_win"], rec["mean_gain"]))
 
+    def test_link_isolation_requires_first_visibility_and_new_original(self):
+        from .links import trace
+
+        evidence = [("S01", "red"), ("S02", "blue")]
+        opening = "[[S01|S01 first]] [[S02]] [[S03]]"
+        seen = trace(evidence, [opening, "red", "blue"], [[], ["S01"], ["S02"]])
+        self.assertEqual(seen, dict(linked=2, requested=2, only_in_links=2, new_evidence=2))
+        for context in ("S01", "something S01 here", "[[S01]]"):
+            prior_hit = trace(evidence, [opening, context, "red"], [[], [], ["S01"]])
+            self.assertEqual(prior_hit, dict(linked=2, requested=1, only_in_links=0, new_evidence=0))
+        text = "S01 and [[S01|first]] [[S02]]"
+        plain = trace(evidence, [text, "red"], [[], ["S01"]])
+        self.assertEqual(plain["only_in_links"], 0)
+        for text in ("[[S01", "S01", "[[S01|title]"):
+            self.assertEqual(trace(evidence, [text, "red"], [[], ["S01"]])["linked"], 0)
+        for prior, actual in (("red", "red"), ("", "truncated")):
+            result = trace(evidence, [opening, prior, actual], [[], [], ["S01"]])
+            self.assertEqual((result["only_in_links"], result["new_evidence"]), (1, 0))
+
     def test_same_sql_block_omitted_across_repeats_and_cold_cost_reused(self):
         trials = []
         for k in range(3):

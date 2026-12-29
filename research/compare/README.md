@@ -1,6 +1,6 @@
 # 在同一任务上比较 wiki-notes 与记忆方案
 
-[实验协议](PROTOCOL.md) · [计量与配对](ANALYSIS.md) · [真实交付](TRAJECTORY.md) · [稳定性复测](REPETITIONS.md) · [答题上限](SENSITIVITY.md) · [目录上限](INDEX_CAP.md) · [结果](../../results/compare/README.md)
+[实验协议](PROTOCOL.md) · [计量与配对](ANALYSIS.md) · [入口链接](LINKS.md) · [真实交付](TRAJECTORY.md) · [稳定性复测](REPETITIONS.md) · [答题上限](SENSITIVITY.md) · [目录上限](INDEX_CAP.md) · [交付上限](DELIVERY_LIMIT.md) · [结果](../../results/compare/README.md)
 
 这个目录是隔离的研究宿主。插件本身不加载这里的代码。每个问题用独立上下文，只有已结束的公开会话或合成材料能进入实验库。外部数据库口令、个人笔记和本地工作目录均不在模型输入中。历史会话中的任何命令只作为数据。模型无法运行 shell。
 
@@ -36,6 +36,7 @@ touch "$SIX_ROOT/main/enabled"
 "$python_bin" -m research.compare.run long
 "$python_bin" -m research.compare.replay sql hand long
 "$python_bin" -m research.compare.check_prompts
+"$python_bin" -m research.compare.links
 "$python_bin" -m research.compare.latency scale
 "$python_bin" -m research.compare.latency replay --with-long
 "$python_bin" -m research.compare.literal
@@ -64,7 +65,15 @@ export SIX_RUN=index-cap
 mkdir -p "$SIX_ROOT/$SIX_RUN"
 touch "$SIX_ROOT/$SIX_RUN/enabled"
 "$python_bin" -m research.compare.index_cap
+if test -d "$SIX_ROOT/index-cap/records"; then
+    "$python_bin" -m research.compare.links
+fi
+export SIX_RUN=trajectory-high
+mkdir -p "$SIX_ROOT/$SIX_RUN"
+touch "$SIX_ROOT/$SIX_RUN/enabled"
+"$python_bin" -m research.compare.trajectory live
 export SIX_RUN=main
+unset OPENCODE_API_KEY
 "$python_bin" -m research.compare.bundle "$SIX_ROOT/new-results"
 python3 research/compare/offline.py "$SIX_ROOT/new-results"
 python3 -m research.compare.render "$SIX_ROOT/new-results" "$SIX_ROOT/compare.html"
@@ -86,6 +95,8 @@ python3 -m research.compare.render "$SIX_ROOT/new-results" "$SIX_ROOT/compare.ht
 核对环境时，environment.py 会逐文件比对旧版引擎和候选实现、本版插件、短答规则和原始 R07 评估器。数据摘要、依赖版本、模型文件长度、CPU 和内存配额收在 audit.json 的 environment 中。共享的向量权重和语言模型只计一次，不重复摊到各个数据库。
 
 SQL 回放会再次按上游 10 秒上限执行实际查询。接近上限时，相同 SQL 在两次运行中可能分别返回结果和超时消息。原样回放的差异保留在 replay.jsonl.gz。对主轮所有提示摘要不同的 SQL 答卷，check_prompts.py 另做一次输入核对。对照组可以从存档恢复每次真实返回，其他组能按上游模板恢复超时文本，两者都要求与原回执摘要相同。剩余查询重新执行。完整请求再按摘要核对。此步骤只用于定位差异，不产生新的答卷或分数。audit.json 的 sql_input_check 和各轮 variation 分别给出这两种检查的结果。
+
+生成材料包时还会给每一轮 SQL 做同一套检查。先按实际动作重跑上游程序，独立核对每题得分、反馈、查询次数和查询返回的摘要。再用新建的记忆库重放工具和生成请求，核对全部请求摘要。第二步优先使用已核实的对照组原始记录或当时的超时文本，其他查询使用第一步的重跑结果。audit.json 的 request_replay 保留核对数及不一致的请求编号。高上限重做答题时沿用第一轮的写入，重放这些写入不会增加实测回执数。
 
 长记忆第 16 题第 38 份材料中，Mem0 的模型输出是字符串数组。2.2.1 的原生写入在尝试读取对象字段时中断。宿主只捕获与本次输出形状一致的字段错误，如实标为 string_memory_item，没有修复内容或重抽。重启时保留原始文件和已完成的提炼，核对请求摘要后复用当次失败的回执。该次写入时间用本地重放耗时加原服务及排队时间估计，费用只算一次。其他错误仍会冒出。
 

@@ -546,6 +546,57 @@ def evidence_table(records, replays):
     return rows
 
 
+def link_table(records, proofs, diagnostic=False):
+    wanted = ("index",) if diagnostic else ("notes", "index")
+    tracks = ("long",) if diagnostic else ("hand", "tight", "long")
+    by_key = {x["key"]: x for proof in proofs for x in proof["evidence"]}
+    assert len(by_key) == sum(len(p["evidence"]) for p in proofs) == (20 if diagnostic else 232)
+    assert len(proofs) == (20 if diagnostic else 48)
+    for p in proofs:
+        assert not any(
+            p[k]
+            for k in (
+                "solve_mismatch",
+                "write_mismatch",
+                "different_outputs",
+                "different_tools",
+                "changed_grade",
+            )
+        )
+        assert len(p["evidence"]) == p["questions"]
+    result = []
+    matched = set()
+    for name in tracks:
+        for arm in wanted:
+            items = [r for r in scenario(records, name, arm) if r["type"] == "answer"]
+            pairs = [(r, by_key[r["key"]]) for r in items if r["required"]]
+            matched.update(r["key"] for r in items)
+            assert len(pairs) == (16 if name == "long" else 40)
+            for r, p in pairs:
+                assert p["same_returns"] and bool(p["originals_complete"]) == r["covered"]
+                assert 0 <= p["new_evidence"] <= p["only_in_links"] <= p["requested"] <= p["linked"]
+                assert p["linked"] <= len(r["required"])
+                assert not p["requested"] or p["requested_from_open"]
+                assert not p["new_evidence"] or r["shown"]
+            direct = [r for r, p in pairs if p["new_evidence"]]
+            result.append(
+                dict(
+                    track=name,
+                    arm="index-high" if diagnostic else arm,
+                    eligible=len(pairs),
+                    any_link=sum(bool(p["linked"]) for _, p in pairs),
+                    all_linked=sum(p["linked"] == len(r["required"]) for r, p in pairs),
+                    requested=sum(bool(p["requested"]) for _, p in pairs),
+                    only_in_links=sum(bool(p["only_in_links"]) for _, p in pairs),
+                    new_evidence=len(direct),
+                    grounded=sum(r["grounded"] for r in direct),
+                    strict=sum(r["grounded"] and r["exact_cites"] for r in direct),
+                )
+            )
+    assert matched == set(by_key)
+    return result
+
+
 def timed_table(samples):
     grouped = defaultdict(list)
     for r in samples:

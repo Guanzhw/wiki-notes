@@ -74,8 +74,8 @@ td:before{content:attr(data-heading);display:block;font-size:12px;color:var(--qu
 <header>
 <div class="brand">
 <div class="titleRow"><b>wiki<span>-notes</span> <small>0.5.0</small></b><small>OpenCode Go · DeepSeek V4.1 Flash</small></div>
-<h1>同一任务下的记忆方案对照</h1>
-<p>六种方法与一种额外维护目录的配置。每个项目从空库开始，单独计算答题和维护成本。</p>
+<h1>笔记与记忆方案实测</h1>
+<p>同一个模型，同一批任务。六种方法分别从空库开始，另测 wiki-notes 维护目录的效果。</p>
 </div>
 <div><nav class="nav" id="nav" aria-label="查看任务"></nav></div>
 </header>
@@ -106,6 +106,7 @@ td:before{content:attr(data-heading);display:block;font-size:12px;color:var(--qu
 const data=JSON.parse(document.getElementById("study").textContent);
 const byId=id=>document.getElementById(id);
 const names={none:["无记忆","只看当前任务"],raw:["原始全文","SQLite FTS5"],cookbook:["Cookbook","本地移植"],mem0:["Mem0 OSS","2.2.1"],r07:["wiki-memory","R07"],notes:["wiki-notes","0.5.0 默认"],index:["wiki-notes + INDEX","额外维护目录"],"notes-single":["wiki-notes 逐条","相同引擎"]};
+names["index-high"]=["wiki-notes + INDEX","目录上限 8,192"];
 const order=Object.keys(names);
 let selected=data.summary.some(a=>a.track==="long")?"long":data.summary.some(a=>a.track==="hand")?"hand":"local";
 const num=n=>Number(n).toLocaleString("zh-CN",{maximumFractionDigits:1});
@@ -132,12 +133,16 @@ function setView(key){
  if(key==="local")modes=[["512","512 条"],["128","128 条"],["32","32 条"],["8","8 条"],["hand","交接库"],["long","长记忆库"],["sql","SQL 库"]].filter(o=>data.local.some(r=>r.group===o[0]||r.group==="scale"&&r.documents===Number(o[0])));
  if(key==="lookup")modes=[...(data.trace?.length?[["trace","实际搜索词"]]:[]),["compact","文档级索引"],["literal","位置索引"]];
  if(key==="multi")modes=[["all","各轮合计"],...Array.from(new Set(data.repetitions.map(r=>r.repeat))).map(i=>[String(i),"第 "+i+" 轮"]),...(data.sensitivity?.length?[["high","4,096 上限"]]:[])];
+ if(key==="multi"&&data["sql-stability"]?.length)modes.splice(1,0,["stability","配对与波动"]);
  byId("variant-box").hidden=!modes.length;
  options(byId("variant"),modes);
  byId("measure-box").hidden=!["long","hand","sql"].includes(key);
  const metrics=[["scores","质量与总成本"]];
+ if(data.pairs?.length)metrics.push(["pairs","同题胜负与波动"]);
  if(key==="long"&&data.units?.length)metrics.push(["units","数字和单位判分"]);
  if(key!=="sql")metrics.push(["evidence","证据与引用"],...(data.discovery?.length?[["discovery","检索过程"]]:[]));
+ if(key!=="sql"&&data.links?.length)metrics.push(["links","入口链接追踪"]);
+ if(data.targets?.length)metrics.push(["targets","达到目标的开销"]);
  metrics.push(["usage","开销明细"],["latency","服务耗时"]);
  if(key==="long"&&data.reuse?.length)metrics.push(["reuse","复用估算"]);
  if(key==="long"&&data["index-cap"]?.length)metrics.push(["index-cap","目录上限诊断"]);
@@ -145,6 +150,14 @@ function setView(key){
  refreshBudget();
 }
 function refreshBudget(){
+ if(selected==="multi"){
+  const active=byId("variant").value==="all"&&data["sql-budgets"]?.length;
+  byId("budget-box").hidden=!active;
+  const caps=active?Array.from(new Set(data["sql-budgets"].map(r=>r.budget))).filter(n=>n<high(data.repetitions,"cold_incl_tokens")):[];
+  options(byId("budget"),[["all","全程"],...caps.map(n=>[n,"每轮 "+num(n)])]);
+  draw();
+  return;
+ }
  byId("budget-box").hidden=byId("measure-box").hidden||byId("measure").value!=="scores";
  const track=selected==="hand"?byId("variant").value:selected;
  const rows=data.summary.filter(r=>r.track===track);
@@ -184,7 +197,15 @@ function draw(){
   const n=r[0].n;
   const intro=sql?"30 道固定题。首五题共用冷启动，余下每五题共享上一批已结束的历史。":selected==="long"?"来自 LongMemEval-S 的 20 道新题，含 16 道可答题和 4 道缺证题。保留全部 944 个会话。":"四个同结构的合成项目，共 48 次交接。分别测量事实更新、跨来源组合、例外和缺证。";
   const caution=sql?"探索损失越低越好。答对时计实际查询次数，答错计 15。单题最多 15 次探索，单步输出最多 1,200 token。":"有据答对要求答对且所有指定原文均已送达，分母仅包含可答题。正确拒答单列。该检查不能证明模型如何推理。";
-  if(metric==="units"){
+  if(metric==="pairs"){
+   const paired=data.pairs.filter(t=>t.track===id&&t.measure==="correct");
+   const pp=x=>(x>0?"+":"")+num(100*x);
+   const long=id==="long";
+   paint(["对照方案","同题数","默认版胜","平","默认版负","正确率差",long?"重采样范围":"去一组范围"],paired.map(x=>[x.arm,[
+    x.pairs,x.notes_win,x.tie,x.other_win,pp(x.mean_gain),pp(x.lo)+" 至 "+pp(x.hi)
+   ]]),[]);
+   narrative(tabs[selected]+" · 与默认版逐题比较",sql?"共用的冷启动题已剔除，只看第 6 至 30 题。":intro,"默认版胜表示同一题只有 wiki-notes 默认版答对。正确率差为默认版减对照方案，末两列单位均为百分点。",long?"每次在各题型内有放回抽取相同数量的问题，重复一万次，列出 2.5% 和 97.5% 分位数。区间包含零无法证明两种方法等价。":"依次去掉"+(sql?"一个五题区块":"一个合成项目")+"，列出剩余配对正确率差的最小值和最大值。只描述样本敏感性。");
+  } else if(metric==="units"){
    const rows=data.units.filter(t=>t.arm!=="index-high");
    paint(["方法","原规则","明确等值","假设沿用单位","允许近似措辞","明确等值且有原文"],rows.map(x=>[x.arm,[
     ...["strict_correct","explicit_correct","assumed_correct","lenient_correct"].map(k=>score(x[k],x.n)),score(x.explicit_grounded,r[0].eligible)
@@ -213,6 +234,22 @@ function draw(){
     x.verified+" / "+x.eligible,...["all_ids_open","all_ids_any","originals_open","originals_search","originals_read"].map(k=>x.verified?score(x[k],x.verified):"—")
    ]]),[]);
    narrative(tabs[selected]+" · 原文如何送达",intro,"只统计原工具返回能逐字回放的可答题。编号齐要求所有指定的来源编号都曾出现。能看到编号不保证拿到了原句。","末三列按最后一条所需原句首次到达的步骤分类，互不重叠。原句不齐的题不会计入这三列。");
+  } else if(metric==="links"){
+   const rows=data.links.filter(x=>x.track===id);
+   paint(["入口","必要链接齐","读过目标","编号只见于链接","新增原句","有据答对","引文也吻合"],rows.map(x=>[x.arm,[
+    ...["all_linked","requested","only_in_links","new_evidence","grounded","strict"].map(k=>score(x[k],x.eligible))
+   ]]),[]);
+   narrative(tabs[selected]+" · 入口链接追踪","只看 wiki-notes 两种入口。分母为可答题数。长记忆若有目录上限补测，单独列出。","必要链接齐要求全部指定来源都在入口形成完整链接。读过目标只要求 READ 请求过其中一份。后面各列在请求过的题上逐层收紧。","仅见于链接要求请求前去掉入口的完整链接及标题，其他可见文字里找不到编号。新增原句还要求本次读取送达此前未见的指定原句。无法由此断言链接语法的因果作用。");
+  } else if(metric==="targets"){
+   const goals=data.targets.filter(t=>t.track===id);
+   const cell=(a,k,p)=>{
+    const t=goals.find(g=>g.arm===a&&g.measure===k&&g.percent===p);
+    return !t||t.spent===""?"未达到":num(t.spent)+"<small>做完 "+t.done+" 题</small>";
+   };
+   const kinds=sql?["correct"]:["correct","grounded"];
+   const cols=kinds.flatMap(k=>[50,80].map(p=>[k,p]));
+   paint(["方法",...cols.map(([k,p])=>(k==="correct"?"答对 ":"有据答对 ")+p+"%")],r.map(x=>[x.arm,cols.map(([k,p])=>cell(x.arm,k,p))]),[]);
+   narrative(tabs[selected]+" · 首次达到目标所需 token",intro,"全卷答对的分母是全部题目，有据答对的分母是可答题目。按目标比例向上取整。","从空库顺序计费，包含维护和失败成本。未达到表示做完整卷后仍未满足目标。各组达到目标时做完的题目数可能不同。");
   } else if(metric==="usage"){
    paint(["方法","维护 token","答题 token","生成次数","检索动作","历史字符","每答对一题"],r.map(x=>[x.arm,[
     num(x.write_tokens),num(x.answer_tokens),num(x.calls),num(x.memory_calls),num(x.memory_chars),x.tokens_per_right===""?"—":num(x.tokens_per_right)
@@ -240,8 +277,29 @@ function draw(){
   paint(["方法","有效交付","主评分","连续工作","反馈后","旅行","合计 token"], rows.map(x=>[x.arm,[x.delivered+" / 13",x.complete?score(x.primary,12):"未核验",valid(x.continuous,4),valid(x.feedback,3),valid(x.travel,5),costs(x,high(rows,"tokens"))]]),colors);
   narrative("R07 · 连续交付",mode==="trajectory"?"每组应交 13 份结构化答卷，初次无反馈探索不计主分。":"所有配置在独立空库上重新完成相同任务。仅放宽单步答题上限。","每组只会收到自己已交答卷产生的反馈。反馈得分须通过两份关键反馈的归属和先后顺序核验。","未核验表示该组缺少有效交付或完整封存。缺交也计入成本。两个上限分别汇报，不挑选较好的成绩。");
  }else if(selected==="multi"){
+  if(mode==="stability"){
+   const ref=data["sql-stability"].filter(r=>r.reference==="none");
+   const unit=ref.filter(r=>r.measure==="correct");
+   const sign=v=>(v>0?"+":"")+num(v);
+   paint(["方法","总答对增量","少损失","胜 / 平 / 负","全对题","全错题","有波动"],unit.map(x=>[x.arm,[
+    sign(x.net_gain),sign(ref.find(y=>y.arm===x.arm&&y.measure==="regret").net_gain),
+    [x.wins,x.ties,x.losses].join(" / "),x.always_correct,x.never_correct,x.mixed
+   ]]),[]);
+   narrative("SQL · 配对与波动","以每轮无记忆为参照，逐一配对同轮第 6 至 30 题。正值表示比无记忆答对更多或损失更低。","胜、平、负按配对的答对情况计。末三列按 25 道不同题目计，分别为每次都正确、每次都不正确、出现过两种结果的题数。","五题一批的历史在同轮共用，不能把每次重复当作一套新题。");
+   return;
+  }
   if(mode==="all"){
    const reps=new Set(data.repetitions.map(x=>x.repeat)).size;
+   if(cap!=="all"){
+    const points=data["sql-budgets"].filter(r=>r.budget===Number(cap));
+    const rows=order.filter(a=>points.some(r=>r.arm===a)).map(a=>{
+     const q=points.filter(r=>r.arm===a);
+     return [a,[score(total(q,"correct"),30*reps),total(q,"done")+" / "+30*reps,num(total(q,"spent")),usd(total(q,"list_usd"))]];
+    });
+    paint(["方法","全卷答对","已测题数","合计 token","标价 · USD"],rows,[]);
+    narrative("SQL · 各轮等预算",reps+" 轮，每轮从空库开始，分别给 "+num(cap)+" token。","包括冷启动、维护和已发生的失败。每轮按原顺序消费，下一步超出上限即停止，结余不跨轮。","用原回执重算，模型没有根据新上限调整策略。仍然只有 30 道不同题目。");
+    return;
+   }
    const rows=order.filter(a=>data.repetitions.some(r=>r.arm===a)).map(a=>{
     const s=data.repetitions.filter(r=>r.arm===a);
     return {arm:a,correct:total(s,"correct"),range:Math.min(...s.map(r=>r.correct))+" – "+Math.max(...s.map(r=>r.correct)),regret:total(s,"regret"),tokens:total(s,"tokens"),write_tokens:total(s,"write_tokens"),all:total(s,"cold_incl_correct")};

@@ -107,6 +107,7 @@ def assemble(directory):
         assert sum(row["original_inputs"].values()) == len(record["observations"])
     checked["sql_followup_mismatches"] = sum(len(r["solve_mismatch"]) for r in supplementary)
     tables["discovery"] = m.evidence_table(main, replays)
+    tables["links"] = m.link_table(main, read("links"))
     assert checked["write_prompts"] + checked["solve_prompts"] == m.usage(main)["calls"]
     assert checked["tool_returns"] == sum(len(r.get("memory", [])) for r in main)
     timing = read("timing")
@@ -133,6 +134,7 @@ def assemble(directory):
         m.check(extra, full=False)
         tables["index-cap"] = m.index_cap_table(main, extra, read("index-cap-replay"))
         tables["units"].extend(m.unit_table(extra, read("index-units"), diagnostic=True))
+        tables["links"].extend(m.link_table(extra, read("index-links"), diagnostic=True))
         physical["index-cap"] = extra
     series = [main]
     for tag in manifest["repeat_sets"]:
