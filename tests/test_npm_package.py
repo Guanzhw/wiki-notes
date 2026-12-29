@@ -77,7 +77,7 @@ class NpmPackageTest(unittest.TestCase):
             self.assertEqual(request(op="read", ref=csv["ref"]+"#L2", delivery="images"), "port,7314")
             hit, = request(op="search", query="port,7314")
             self.assertEqual(hit["match_ref"], csv["ref"]+"#L2")
-            saved = request(op="batch", operations=[
+            saved = request(op="batch", validate_links=True, operations=[
                 {"op": "create", "text": "line one\nline two", "alias": "guide"},
                 {"op": "edit", "ref": page["ref"], "expected_revision": 1,
                  "before": "7314", "after": "[[{{ref:guide}}]]"},
@@ -94,6 +94,19 @@ class NpmPackageTest(unittest.TestCase):
             self.assertEqual(hit["groups"][0]["hits"][0]["snippet"], "two")
             groups = request(op="search", queries=["one", "two"], format="grouped", ref=ref)["groups"]
             self.assertEqual([g["hits"][0]["line_range"] for g in groups], [[1, 1], [2, 2]])
+            impacted = request(op="check", ref=ref, impact_depth=2)["impacted"]
+            self.assertEqual([(i["ref"], i["depth"]) for i in impacted], [(page["ref"], 1)])
+            lookup = dict(op="search", format="grouped", query="port", ref=page["ref"], linked_chars=8)
+            hit, = request(**lookup)["groups"][0]["hits"]
+            self.assertEqual(hit["linked"][0]["text"], "line one")
+            preview = request(op="batch", validate_links=True, dry_run=True,
+                              operations=[dict(op="delete", ref=ref)])
+            self.assertEqual(preview["items"][0]["error"], "invalid_link")
+            request(op="edit", ref=page["ref"], before=ref, after=ref+"#L2")
+            request(op="edit", ref=ref, before="line one", after="first\nline one")
+            moved, = request(**lookup)["groups"][0]["hits"][0]["linked"]
+            self.assertEqual((moved["reason"], moved["suggested_ref"]), ("moved", ref+"#L3"))
+            self.assertNotIn("text", moved)
 
 
 if __name__ == "__main__":

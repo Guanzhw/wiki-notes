@@ -194,3 +194,45 @@ class Evolution(unittest.TestCase):
                                    dict(op="delete", ref="missing")], dry_run=dry)
             self.assertFalse(result["committed"])
         self.assertTrue(self.w.request("create", kind="source", text="other")["created"])
+
+    def test_merge_checks_both_input_guards_even_when_the_conflict_names_the_destination(self):
+        old, keep = [self.create("same", title=name) for name in ("copy", "keep")]
+        op = dict(op="merge", ref=old, into=keep)
+        for stale, field in [(old, "expected_revision"), (keep, "into_revision")]:
+            for per_op in (False, True):
+                guards = {old: 1, keep: 1}
+                item = op.copy()
+                if per_op:
+                    item[field] = 2
+                else:
+                    guards[stale] = 2
+                for dry in (True, False):
+                    result = self.w.batch([item], expected_revision=guards, dry_run=dry)
+                    self.assertFalse(result["committed"])
+                    conflict, = result["items"]
+                    self.assertTrue(conflict["conflict"])
+                    self.assertEqual((conflict["ref"], conflict["revision"]), (stale, 1))
+                    self.assertEqual(len(self.w.list_files()), 3)
+        result = self.w.batch([op], expected_revision={old: 1, keep: 1})
+        self.assertTrue(result["committed"])
+
+    def test_strict_merge_includes_all_rewritten_pages_in_the_final_check(self):
+        for i, error in enumerate(("out_of_range", "missing_target", "malformed")):
+            old, keep = [self.create(str(i), title=t) for t in ("copy", "keep")]
+            citation = f"[[{old}#L1|note]]"
+            bad = [f"[[{old}#L2]]", "[[gone]]", "[[unfinished]"][i]
+            text = citation + "\n" + bad
+            holder = self.create(text)
+            op = dict(op="merge", ref=old, into=keep)
+            for dry in (True, False):
+                result = self.w.batch([op], validate_links=True, dry_run=dry)
+                self.assertFalse(result["ok"])
+                item, = result["items"]
+                self.assertEqual(item["error"], "invalid_link")
+                issue, = item["link_errors"]
+                self.assertEqual((issue["ref"], issue["reason"]), (holder, error))
+                self.assertEqual(self.w.read(holder)["text"], text)
+                self.assertIn(old, self.w.list_files())
+            fix = dict(op="edit", ref=holder, before="\n"+bad.replace(old, keep), after="")
+            self.assertTrue(self.w.batch([op, fix], validate_links=True)["committed"])
+            self.assertEqual(self.w.read(holder)["text"], citation.replace(old, keep))
