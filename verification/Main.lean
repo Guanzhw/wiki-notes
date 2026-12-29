@@ -1,0 +1,61 @@
+import Lean.Data.Json
+import Wiki
+
+/-! Offline JSON adapter for differential tests. Pages start at revision 1
+    with the page's own index as its body. No file or network access. -/
+open Lean Wiki Wiki.Batch
+
+deriving instance FromJson for Edge
+deriving instance FromJson for Edit
+deriving instance FromJson for Manifest
+
+structure Request where
+  manifest : Manifest
+  key : Option Nat
+  dry : Bool
+  deriving FromJson
+
+structure Suite where
+  citations : List (List Edge)
+  batches : List (List Request)
+  pageCount : Nat
+  deriving FromJson
+
+def eventJson : Event → Json
+  | .text t => toJson ("text", [t])
+  | .warning o t => toJson ("warning", [o, t])
+
+def itemJson : Item → Json
+  | .ok v => toJson ("ok", some v)
+  | .revision v => toJson ("revision", some v)
+  | .missing v => toJson ("missing", some v)
+  | .rolledBack => toJson ("rolled_back", (none : Option Nat))
+
+def statusString : Status → String
+  | .committed => "committed"
+  | .preview => "preview"
+  | .aborted => "aborted"
+  | .keyMismatch => "key_mismatch"
+  | .replayed => "replayed"
+
+def trace (count : Nat) (s : Store) : List Request → List Json
+  | [] => []
+  | r :: rs =>
+    let step := submit s r.manifest r.key r.dry
+    let pages := (List.range count).map fun k =>
+      let p := step.store.pages k
+      (p.revision, p.body)
+    let receipt := Json.mkObj [("status", toJson (statusString step.status)),
+      ("items", toJson (step.items.map itemJson)), ("pages", toJson pages)]
+    receipt :: trace count step.store rs
+
+def main : IO Unit := do
+  let input ← (← IO.getStdin).getLine
+  match Json.parse input >>= (fromJson? (α := Suite)) with
+  | .error msg => throw (IO.userError msg)
+  | .ok suite =>
+    let start : Store := ⟨fun i => ⟨1, i⟩, fun _ => none⟩
+    let output := Json.mkObj [
+      ("citations", toJson (suite.citations.map (fun es => (report es).map eventJson))),
+      ("batches", toJson (suite.batches.map (trace suite.pageCount start)))]
+    IO.println output.compress

@@ -1,0 +1,13 @@
+name = "wikiVerification"
+defaultTargets = ["Wiki", "oracle"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "Wiki"
+
+[[lean_exe]]
+name = "oracle"
+root = "Main"

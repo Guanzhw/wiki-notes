@@ -65,6 +65,45 @@ class CitationConsistency(unittest.TestCase):
                 self.assertCountEqual([r["via"] for r in rows if r.get("reason") == "changed_citation"], stale)
                 self.assertFalse(result["links_truncated"])
 
+    def test_same_resolved_range_cannot_be_accepted_by_changing_spelling(self):
+        for i, (old, new) in enumerate((("#L2", "#L2-L2"), ("#L2-3", "#L2-L3"), ("#L2", "#L2"))):
+            raw = self.note(f"{i}\nold\ntail", "source")
+            full = raw + old
+            relative = raw.split("/", 3)[3].removesuffix(".md") + new
+            owner = self.note(f"claim [[{full}]]")
+            self.edit(raw, "old", "new")
+            rename = dict(op="edit", ref=owner, before=full, after=relative)
+            for dry in (True, False):
+                result = self.w.batch([rename], validate_links=True, dry_run=dry)
+                self.assertFalse(result["ok"])
+                self.assertEqual(result["items"][0]["error"], "invalid_link")
+                self.assertEqual(self.preview(owner)["reason"], "changed_citation")
+            self.edit(owner, full, relative)
+            self.assertEqual(self.preview(owner)["reason"], "changed_citation")
+            self.assertEqual(self.w.request("check", ref=owner)["broken_links"][0]["reason"], "changed_citation")
+            confirm = dict(op="confirm_citation", ref=owner, target=full, expected_revision=2, target_revision=2)
+            self.assertTrue(self.w.batch([confirm], validate_links=True)["committed"])
+            self.assertEqual(self.preview(owner)["text"], self.w.read(full))
+            self.assertFalse(self.w.request("check", ref=owner)["broken_links"])
+
+    def test_repeated_spellings_share_evidence_without_losing_occurrences(self):
+        for i, fragment in enumerate(("#L2", "#L2-2", "#L2-L2")):
+            raw = self.note(f"header {i}\nold", "source")
+            ref = raw+"#L2"
+            other = raw.split("/", 3)[3]+fragment
+            page = self.note(f"rule [[{ref}]]\n[[{other}]]")
+            live, = self.w.read(page, linked_chars=1000)["linked"]
+            self.assertEqual(live["text"], "old")
+            self.edit(raw, "old", "new")
+            warn, = self.w.read(page, linked_chars=1000)["linked"]
+            self.assertEqual(warn["reason"], "changed_citation")
+            self.assertEqual(len(self.w.request("check", ref=raw, backlinks_only=True)["backlinks"]), 2)
+            self.edit(page, f"[[{ref}]]", f"[[{raw.removesuffix('.md')}#L2]]")
+            only, = self.w.read(page, linked_chars=1000)["linked"]
+            self.assertEqual(only["reason"], "changed_citation")
+            self.edit(page, other, raw+"#L1")
+            self.assertEqual(self.w.read(page, linked_chars=1000)["linked"][1]["text"], f"header {i}")
+
     def test_confirmation_guards_both_ends_and_only_changes_the_selected_binding(self):
         for i in range(3):
             raw = self.note(f"old {i}\nsecond", "source")

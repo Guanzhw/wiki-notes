@@ -1,0 +1,175 @@
+"""Build the Lean oracle and replay its inputs through the real Python/SQLite API."""
+import argparse
+import io
+from itertools import permutations, product
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+PAGES = 3
+
+
+def citation_inputs():
+    # Two owners cite before the change, two after. Some edges have two spellings.
+    for mode, order in product(("plain", "aliases", "respelled"), permutations(range(4))):
+        edges = [dict(owner=i, target=0, stale=i<2) for i in order for _ in range(2 if mode == "aliases" else 1)]
+        yield mode, order, edges
+
+
+def citations(wiki, mode, order):
+    def create(text, kind="page"):
+        return wiki.request("create", kind=kind, text=text)["ref"]
+    ref = create("header\nold evidence", "source")
+    full = ref+"#L2"
+    local = full.removeprefix("wiki://lab/")
+    links = f"[[{full}]]" + (f" [[{local}]]" if mode == "aliases" else "")
+    owners = []
+    for i in range(4):
+        if i == 2:
+            wiki.request("edit", ref=ref, before="old", after="verified")
+        owners.append(create(f"{i} {links}"))
+    if mode == "respelled":
+        for owner in owners:
+            wiki.request("edit", ref=owner, before=full, after=local)
+    root = create(" ".join(f"[[{owners[i]}]]" for i in order))
+    result = wiki.read(root, linked_chars=5000, link_depth=2)
+    assert not result["links_truncated"]
+    observations = []
+    for item in result["linked"]:
+        if item["ref"] in owners:
+            continue
+        assert item["ref"] == full, item
+        if item.get("reason") == "changed_citation":
+            observations.append(["warning", [owners.index(item["via"]), 0]])
+        else:
+            assert item["text"] == "verified evidence", item
+            observations.append(["text", [0]])
+    return observations
+
+
+def edit(ref, before, after, expected=None):
+    return dict(ref=ref, before=before, after=after, expected=expected)
+
+
+def request(*edits, guards=(), key=None, dry=False):
+    return dict(manifest=dict(guards=list(guards), edits=list(edits)), key=key, dry=dry)
+
+
+def batch_inputs():
+    # Every failure position, including two independent errors and changes after an earlier error.
+    for versions in product((1, 2, None), repeat=PAGES):
+        ops = [edit(i, i, i+10, v) for i, v in enumerate(versions)]
+        good = [edit(i, i, i+10, 1) for i in range(PAGES)]
+        yield [request(*ops, key=1, dry=True), request(*ops, key=1),
+               request(*good, key=1), request(*good, key=1)]
+    # Initial guards and guards on the second edit to the same page are distinct.
+    for first, second, no_change in product((1, 2), (1, 2, None), (False, True)):
+        body = 0 if no_change else 4
+        yield [request(edit(0, 0, body), edit(0, body, 8, second), guards=[(0, first)])]
+    # Cached receipts survive intervening writes and mismatched or dry retries.
+    for i in range(PAGES):
+        a = edit(i, i, 10, 1)
+        b = edit(i, 10, 11, 2)
+        yield [request(edit(i, 99, 10), key=0), request(a, key=0), request(b, key=2),
+               request(a, key=0), request(a, key=0, dry=True), request(b, key=0), request(b, key=2)]
+        for slot in range(4):
+            ops = [edit(1, 1, 8), edit(0, 0, 7), edit(1, 8, 3, 2)]
+            ops.insert(slot, edit(i, 99, 10))
+            yield [request(*ops), request(a), request(a)]
+
+
+def batches(wiki, trace):
+    # Whole unique words prevent substring, empty-passage and ambiguity effects.
+    def token(i):
+        return f"⟦{i}⟧"
+    refs = [wiki.request("create", text=token(i))["ref"] for i in range(PAGES)]
+    for req in trace:
+        m = req["manifest"]
+        ops = []
+        for e in m["edits"]:
+            op = dict(op="edit", ref=refs[e["ref"]], before=token(e["before"]), after=token(e["after"]))
+            if e["expected"] is not None:
+                op["expected_revision"] = e["expected"]
+            ops.append(op)
+        try:
+            result = wiki.batch(ops, expected_revision={refs[i]: v for i,v in m["guards"]},
+                                dry_run=req["dry"], idempotency_key=None if req["key"] is None else str(req["key"]))
+        except ValueError as err:
+            if "idempotency_key already used with different operations" not in str(err):
+                raise
+            status, items = "key_mismatch", []
+        else:
+            status = ("replayed" if result["replayed"] else "committed" if result["committed"]
+                      else "preview" if result["ok"] else "aborted")
+            items = [["ok" if r["ok"] else r["error"], r["revision"]] for r in result["items"]]
+            assert result["ok"] == (status != "aborted")
+            assert result["committed"] == (status in ("committed","replayed"))
+            assert [r["ref"] for r in result["items"]] == [o["ref"] for o in ops]
+        rows = wiki.read(refs=refs, structured=True)
+        pages = [[row["revision"],int(row["text"][1:-1])] for row in rows]
+        assert all(row["text"] == token(page[1]) for row, page in zip(rows, pages, strict=True))
+        yield dict(status=status, items=items, pages=pages)
+
+
+def compare(engine, suite):
+    sys.path.insert(0, str(engine))
+    from plugin import WikiNotes
+    mismatches = dict(plain=0, aliases=0, respelled=0, batches=0)
+    for (mode, order, _), expected in zip(citation_inputs(), suite["citations"], strict=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            actual = citations(WikiNotes(Path(tmp), "lab"), mode, order)
+            if sorted(actual) != sorted(expected):
+                if not mismatches[mode]:
+                    print(mode, order, "expected", expected, "got", actual, file=sys.stderr)
+                mismatches[mode] += 1
+    for trace, expected in zip(batch_inputs(), suite["batches"], strict=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            actual = list(batches(WikiNotes(Path(tmp), "lab"), trace))
+            if actual != expected:
+                if not mismatches["batches"]:
+                    print(trace, "expected", expected, "got", actual, file=sys.stderr)
+                mismatches["batches"] += 1
+    return mismatches
+
+
+def main(history):
+    subprocess.run(["lake", "build"], cwd=HERE, check=True)
+    inputs = dict(citations=[v[2] for v in citation_inputs()], batches=list(batch_inputs()), pageCount=PAGES)
+    binary = HERE / ".lake/build/bin" / ("oracle.exe" if os.name == "nt" else "oracle")
+    reference = subprocess.check_output([binary], text=True, input=json.dumps(inputs)+"\n")
+    print("Citations", len(inputs["citations"]), "traces",len(inputs["batches"]),
+          "batch calls",sum(map(len,inputs["batches"])), flush=True)
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0)}
+    if history:
+        expected["v0.3.9"] = dict(plain=24,aliases=24,respelled=24,batches=0)
+        expected["v0.4.0"] = dict(plain=0,aliases=24,respelled=24,batches=0)
+    for version, wanted in expected.items():
+        with tempfile.TemporaryDirectory() as scratch:
+            engine = ROOT
+            if version != "current":
+                engine = Path(scratch)
+                archive = subprocess.check_output(["git","archive",version,"plugin"], cwd=ROOT)
+                with tarfile.open(fileobj=io.BytesIO(archive)) as src:
+                    src.extractall(engine,filter="data")
+            result = subprocess.check_output([sys.executable,"-IB",__file__,"--engine",engine],
+                                             input=reference, text=True)
+            print(version, "mismatches", result.strip(), flush=True)
+            if json.loads(result) != wanted:
+                raise SystemExit(f"{version} diverged from the expected counts")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--history",action="store_true")
+    parser.add_argument("--engine",type=Path,help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.engine:
+        print(json.dumps(compare(args.engine, json.load(sys.stdin))))
+    else:
+        main(args.history)
