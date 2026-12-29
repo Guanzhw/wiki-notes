@@ -140,6 +140,42 @@ class Tests(unittest.TestCase):
         rec = metrics.paired("sql", left, right, "regret")
         self.assertEqual((5, 5, 1), (rec["pairs"], rec["notes_win"], rec["mean_gain"]))
 
+    def test_same_sql_block_omitted_across_repeats_and_cold_cost_reused(self):
+        trials = []
+        for k in range(3):
+            rows = []
+            for arm in metrics.ARMS:
+                for i in range(1 if arm == "none" else 6, 31):
+                    right = i <= 5 or (i == 6 and arm == "notes" and k > 0)
+                    rows.append(
+                        dict(
+                            answer(1000, right),
+                            arm=arm,
+                            project="sql",
+                            block=(i - 1) // 5 + 1,
+                            cap=12000,
+                            id=f"q{i:02d}",
+                            regret=3 if right else 15,
+                        )
+                    )
+            trials.append(rows)
+        counts, regret = [
+            r for r in metrics.sql_stability(trials) if r["arm"] == "notes" and r["reference"] == "none"
+        ]
+        self.assertEqual(
+            (75, 25, 24, 1),
+            tuple(counts[k] for k in ("pairs", "distinct_questions", "never_correct", "mixed")),
+        )
+        self.assertEqual(
+            (2, 0, 2, 1), tuple(counts[k] for k in ("wins", "losses", "runs_better", "runs_equal"))
+        )
+        self.assertEqual(
+            (24, 0, 0.4), tuple(regret[k] for k in ("net_gain", "omit_block_min", "omit_block_max"))
+        )
+        points = [r for r in metrics.sql_budgets(trials) if r["budget"] == 10000 and r["arm"] == "notes"]
+        self.assertEqual([10, 10, 10], [r["done"] for r in points])
+        self.assertEqual([5, 6, 6], [r["correct"] for r in points])
+
     def test_original_post_and_index_label_are_separate(self):
         from .trajectory import Native, Observation
         from .test_protocol import Fake

@@ -117,6 +117,8 @@ def assemble(directory):
         physical[tag] = cases
         series.append(cases)
     tables["repetitions"] = m.repeated_sql(series)
+    tables["sql-stability"] = m.sql_stability(series)
+    tables["sql-budgets"] = m.sql_budgets(series)
     if manifest["higher_limit"]:
         high = read("sensitivity")
         m.check(high, full=False)

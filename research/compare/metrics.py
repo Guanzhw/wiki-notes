@@ -227,6 +227,7 @@ def summary(steps):
         write_generations=sum(x["label"] != "archive" for x in e),
         write_invalid=sum(bool(x["result"] and not x["result"]["valid"]) for x in e),
         write_refused=sum((x["result"] or {}).get("refused", 0) for x in e),
+        answer_service_ms=round(math.fsum(active), 3),
         answer_p50_ms=pct(active, 0.5),
         answer_p95_ms=pct(active, 0.95),
         queue_incl_p50_ms=pct(wall, 0.5),
@@ -667,10 +668,81 @@ def repeated_sql(runs):
                     cold_incl_correct=full["correct"],
                     cold_incl_tokens=full["tokens"],
                     cold_incl_regret=full["regret"],
+                    cold_incl_queries=full["queries"],
+                    cold_incl_answer_service_ms=full["answer_service_ms"],
+                    cold_incl_p50_ms=full["answer_p50_ms"],
+                    cold_incl_p95_ms=full["answer_p95_ms"],
                     **summary(warm),
                 )
             )
     return output
+
+
+def sql_stability(runs):
+    """Keep 25 distinct post-cold tasks. Remove the same five-task block in every repeat."""
+    lookup = {}
+    for i, data in enumerate(runs):
+        for arm in ARMS:
+            group = scenario(data, "sql", arm)
+            warm = [r for r in group if r["type"] == "answer" and r["block"] > 1]
+            assert [r["id"] for r in warm] == [f"q{n:02d}" for n in range(6, 31)]
+            lookup[i, arm] = warm
+    results = []
+    for arm in ARMS:
+        candidate = [lookup[i, arm] for i in range(len(runs))]
+        same_question = list(zip(*candidate, strict=True))
+        always = sum(all(r["correct"] for r in q) for q in same_question)
+        never = sum(not any(r["correct"] for r in q) for q in same_question)
+        for reference in ("none", "notes"):
+            if arm == reference:
+                continue
+            base = [lookup[i, reference] for i in range(len(runs))]
+            for field in ("correct", "regret"):
+                pair = paired(
+                    "sql",
+                    [r for batch in candidate for r in batch],
+                    [r for batch in base for r in batch],
+                    field,
+                )
+                direction = 1 if field == "correct" else -1
+                per_run = [
+                    direction * sum(a[field] - b[field] for a, b in zip(left, right, strict=True))
+                    for left, right in zip(candidate, base, strict=True)
+                ]
+                results.append(
+                    dict(
+                        arm=arm,
+                        reference=reference,
+                        measure=field,
+                        runs=len(runs),
+                        distinct_questions=len(same_question),
+                        always_correct=always,
+                        never_correct=never,
+                        mixed=len(same_question) - always - never,
+                        pairs=pair["pairs"],
+                        wins=pair["notes_win"],
+                        ties=pair["tie"],
+                        losses=pair["other_win"],
+                        runs_better=sum(n > 0 for n in per_run),
+                        runs_equal=per_run.count(0),
+                        runs_worse=sum(n < 0 for n in per_run),
+                        net_gain=sum(per_run),
+                        mean_gain=pair["mean_gain"],
+                        omit_block_min=pair["lo"],
+                        omit_block_max=pair["hi"],
+                    )
+                )
+    return results
+
+
+def sql_budgets(runs):
+    """A fresh, identical per-run cap, including that run's shared cold block and all prior writes."""
+    return [
+        dict(repeat=i, arm=arm, **point)
+        for i, run in enumerate(runs, 1)
+        for arm in ARMS
+        for point in budgets(scenario(run, "sql", arm))
+    ]
 
 
 def literal_table(studies):
