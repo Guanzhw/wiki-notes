@@ -1,6 +1,6 @@
 # Pi coding agent
 
-这个包给 Pi 提供 wiki-notes 的六个原生工具，并在模型处理项目任务前加入当前索引。安装和读取依赖本地 Python 和完整的 wiki-notes 仓库。已使用 Pi 1.7.0、Node 24 和 Python 3.12 在 Linux 上验证。
+这个包给 Pi 提供 wiki-notes 的原生工具，并在模型处理项目任务前加入当前索引。安装和读取依赖本地 Python 和完整的 wiki-notes 仓库。已使用 Pi 1.7.0、Node 24 和 Python 3.12 在 Linux 上验证。
 
 页面编辑、INDEX、媒体和各宿主能够返回的内容见[统一工具示例](../../docs/usage.md#维护页面和媒体)。
 
@@ -27,7 +27,9 @@ pi list
 |---|---|---|
 | `wiki_create` | 正文或附件 | 创建可编辑页面或保存附件原件 |
 | `wiki_edit` | `ref, before, after` | 修改正文、标题、说明或 INDEX |
-| `wiki_search` | `query` 或 `queries` | 搜索字面文本，批量命中按引用去重 |
+| `wiki_search` | `query` 或 `queries` | 按引用合并，或传 `format="grouped"` 独立分页 |
+| `wiki_batch` | `operations` | 在同一项目中预演或提交多项新建、编辑和删除 |
+| `wiki_check` | 可选 `ref` | 核查反向链接、坏链、孤立条目和重复正文 |
 | `wiki_delete` | `ref` | 删除当前记忆中的来源并更新索引 |
 | `wiki_read` | `ref` 或 `refs` | 读取一篇或按顺序打开多篇原文 |
 | `wiki_list` | 可选 `format`、`limit`、`cursor` | 默认列出 25 项，`refs` 只列引用，按 `next_cursor` 翻页 |
@@ -44,7 +46,7 @@ node integrations/pi/test-pi.mjs /tmp/wiki-pi-sdk
 python3 -B integrations/pi/test_cli.py --binary /tmp/wiki-pi-sdk/node_modules/.bin/pi
 ```
 
-回归覆盖个人安装、受信项目的本地安装、注册的六种工具、独立会话之间的读写、实际传给模型的消息转换、独立仓库隔离、压缩后索引刷新。测试由 SDK 写入合成压缩摘要并触发真实的压缩完成事件，使用临时记忆库，全程无模型推理。
+回归覆盖个人安装、受信项目的本地安装、工具注册、独立会话之间的读写、实际传给模型的消息转换、独立仓库隔离、压缩后索引刷新。测试由 SDK 写入合成压缩摘要并触发真实的压缩完成事件，使用临时记忆库，全程无模型推理。
 
 第三条命令先启动两个独立的 Pi CLI 进程。第一个会话按本地协议应答调用 `wiki_create` 写入随机生成的事实。第二个会话的问题不含该事实。测试在它的首次出站请求中核对索引正文和链接，再要求 Pi 通过 `wiki_read` 打开原件，并逐字比对工具事件与后续请求里的原文。随后启动 RPC 模式的 Pi CLI，在同一会话中触发真实 `compact`，核对返回的摘要和压缩后下一条用户消息携带的最新项目索引。终端会打印写读两次会话的 ID、回环请求数、写入回执摘要，以及压缩检查结果。
 

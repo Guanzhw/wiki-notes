@@ -46,7 +46,7 @@ try {
     session.appendMessage({ role: "user", content: prompt, timestamp: Date.now() });
     const tools = wrapRegisteredTools(runner.getAllRegisteredTools(), runner);
     const names = tools.map(tool => tool.name).filter(name => name.startsWith("wiki_")).sort();
-    assert.deepEqual(names, ["wiki_create", "wiki_delete", "wiki_edit", "wiki_list", "wiki_read", "wiki_search"]);
+    assert.deepEqual(names, ["wiki_batch", "wiki_check", "wiki_create", "wiki_delete", "wiki_edit", "wiki_list", "wiki_read", "wiki_search"]);
     return {
       runner, session,
       rawTool: (name, args) => tools.find(tool => tool.name === name).execute("test-call", args),
@@ -76,6 +76,18 @@ try {
   await author.tool("wiki_edit", {ref:page.ref, edits:[
     {before:"alpha", after:"beta"}, {before:"beta", after:"alpha"}]});
   assert.equal(JSON.parse(await author.tool("wiki_read", {ref:page.ref})).text, "beta alpha");
+  const write = await author.rawTool("wiki_batch", {
+    expected_revision: { [page.ref]: 2 }, dry_run: true,
+    operations: [{ op: "edit", ref: page.ref, before: "beta", after: "other" }, { op: "create", text: "New" }],
+  });
+  assert.equal(write.details.ok, true);
+  assert.equal(write.details.committed, false);
+  assert.match(write.details.items[0].diff, /other/);
+  const grouped = await author.rawTool("wiki_search", { format:"grouped", queries:["beta","alpha"], limit:1 });
+  assert.deepEqual(grouped.details.groups.map(g => g.hits[0].ref), [page.ref, page.ref]);
+  const window = await author.rawTool("wiki_read", { ref:page.ref, max_chars:4 });
+  assert.equal(window.details.items[0].text, "beta");
+  assert.ok(window.details.items[0].next_cursor);
   const source = "The original 标记 is marble-8317.";
   const receipt = JSON.parse(await author.tool("wiki_create", { kind: "source", text: source }));
   const reader = await open(projects[0], question);
@@ -138,7 +150,7 @@ try {
     assert.deepEqual(errors, []);
     assert.equal(extensions.some(ext => ext.tools.has("wiki_read")), project === projects[1] && trusted);
   }
-  console.log("Personal and project Pi CLI installs, SDK load, six tools, cross-session recall, ephemeral index, compaction refresh and project isolation passed.");
+  console.log("Personal and project Pi CLI installs, SDK load, eight tools, cross-session recall, ephemeral index, compaction refresh and project isolation passed.");
 } finally {
   await rm(temp, { recursive: true, force: true });
 }

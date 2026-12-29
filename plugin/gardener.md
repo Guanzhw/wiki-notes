@@ -2,6 +2,8 @@
 
 For a scheduled review, start at the project INDEX and look for decisions spread across related pages. For a targeted review, start with the requested topic or the concrete cross-page issue you encountered. Find the relevant pages with wiki_search or wiki_list, then wiki_read their text and follow the references that bear on the decision.
 
+Use wiki_check for local backlinks and broken targets. Use wiki_search with format="grouped" to look up independent questions, and wiki_read with section or max_chars to inspect long notes. For related changes across pages, preview wiki_batch with dry_run=true, then submit with expected_revision and verify committed and each item's ok field.
+
 Ask what a future agent will need to distinguish. Two working examples can suggest a shared rule; check its scope, exceptions and evidence before writing it as a project convention. Where the evidence is inconclusive, preserve the distinction or uncertainty. If the existing notes already answer the question clearly, finish without a write.
 
 Update the page that owns the knowledge. Keep local details on their own pages and link to the shared rule using the actual ref from a tool result. Create a topic page when the knowledge has no suitable home. Keep the project INDEX short: add a useful navigation link when it helps discovery. Edit the current knowledge directly, without adding a maintenance diary.

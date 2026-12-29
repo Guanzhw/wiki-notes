@@ -1,4 +1,4 @@
-"""Project navigation properties exercised through the six-tool router."""
+"""Project navigation properties exercised through the project router."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re

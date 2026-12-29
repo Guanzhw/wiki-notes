@@ -1,7 +1,6 @@
 """Derived PDF text belongs to the current attachment. It is never a separate note."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
-import fnmatch
 import importlib.util
 import json
 from pathlib import Path
@@ -24,12 +23,12 @@ def _tools():
     return [(name, _stamp(Path(name))) for name in paths if name]
 
 
-def prepare_pdfs(project, media_type, refresh):
+def prepare_pdfs(project, include, refresh):
     """Extract outside project transactions. Publish each finished file independently."""
     with project.transaction() as db:
-        files = [file for file, name, mime in db.execute(
-            "SELECT file,filename,media_type FROM objects WHERE media_type != ''"
-        ) if (not media_type or fnmatch.fnmatchcase(mime, media_type)) and document_kind(mime, name) == "pdf"]
+        files = [row["file"] for row in db.execute(project.select_objects(db) + " WHERE media_type != ''")
+                 if include(row) and document_kind(row["media_type"], row["filename"]) == "pdf"
+                 and not row["search_text"]]
     if not files:
         return {}
 
@@ -74,25 +73,3 @@ def pdf_body(db, file, stamps):
         if cached:
             return cached[0], json.loads(cached[1])
     return "", ["PDF text unavailable. Retry with attachments=refresh."]
-
-
-def find_body(text, terms, pdf, ref):
-    """Preserve physical page numbers across empty pages and handle Unicode case folding."""
-    found = set()
-    evidence = {}
-    for page, part in enumerate(text.split("\f") if pdf else [text], 1):
-        folded = part.casefold()
-        matches = {query for query, term in terms.items() if term in folded}
-        if not matches:
-            continue
-        found.update(matches)
-        if pdf:
-            evidence.setdefault("pages", []).append(page)
-        if "match_ref" not in evidence:
-            for n, line in enumerate(part.splitlines(), 1):
-                lower = line.casefold()
-                if any(terms[q] in lower for q in matches):
-                    evidence["match_ref"] = ref + (f"#page={page}" if pdf else f"#L{n}")
-                    evidence["snippet"] = line
-                    break
-    return found, evidence

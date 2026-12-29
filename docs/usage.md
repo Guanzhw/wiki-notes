@@ -8,18 +8,79 @@
 
 ### Agent 工具
 
-三个宿主都提供 `wiki_list`、`wiki_search`、`wiki_read`、`wiki_create`、`wiki_edit` 和 `wiki_delete`。宿主在会话启动及压缩后自动准备 INDEX，并在后续请求中提供已变更的可编辑 INDEX。
+三个宿主都提供 `wiki_list`、`wiki_search`、`wiki_read`、`wiki_create`、`wiki_edit`、`wiki_delete`、`wiki_batch` 和 `wiki_check`。宿主在会话启动及压缩后自动准备 INDEX，并在后续请求中提供已变更的可编辑 INDEX。
 
 用 `wiki_create(text=...)` 建立可持续修订的知识页，用 `wiki_create(kind="source", text=...)` 原样归档依据。相同字节的文本原件复用已有引用。旧来源链接可以继续读取、编辑和删除。附件通过同一个创建工具保存。
+
+### 一次写入多页和来源
+
+`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit` 和 `delete`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
+
+```json
+{
+  "project": "papers",
+  "dry_run": true,
+  "atomic": true,
+  "idempotency_key": "paper-2410.16682-import-1",
+  "expected_revision": {"INDEX.md": 3},
+  "operations": [
+    {"op": "create", "alias": "paper", "attachment_path": "papers/2410.16682.pdf", "arxiv": "2410.16682"},
+    {"op": "edit", "ref": "wiki://papers/objects/guide", "expected_revision": 7,
+     "edits": [{"before": "来源待补", "after": "[[{{ref:paper}}|论文原件]]"}]},
+    {"op": "edit", "ref": "INDEX.md", "before": "## 论文", "after": "## 论文\n- [[{{ref:paper}}|2410.16682]]"}
+  ]
+}
+```
+
+- 先看 `ok` 和各项的 `diff`。预演不提交，不占用幂等键，新建引用只是临时值。确认后用相同清单和版本条件传 `dry_run=false`。预演不会锁住两次调用之间的版本。
+- `alias` 是本次创建的局部名字。后续页面的 `text` 和替换用的 `after` 可以写 `{{ref:名字}}`。原始 source 的 `text` 和用于匹配的 `before` 保持原样。名字可以包含字母、数字、下划线、点和短横线。
+- 顶层 `expected_revision` 按 ref 检查批次开始时的版本，操作内的同名整数检查执行到该步时的版本。单独调用 `wiki_edit`、`wiki_delete` 也可传这个整数。版本冲突会返回 `conflict=true`、`reason="revision"` 和当前版本，已删除时版本为 0。重新读取并核对内容后再决定是否重试。
+- 默认 `atomic=true`。任一项失败，整批不发布，原本能成功的项标作 `error="rolled_back"`。只有明确允许部分成功时才用 `atomic=false`。批次只能写一个项目，共享库由顶层 `project` 指定。
+- `ok` 表示是否全部通过，`committed` 表示有成功项且已提交。按输入顺序读取 `items[]`，每项都有从 0 开始的 `index`、`op`、`ok`、`ref`、`revision`、`error` 和 `conflict`。删除返回被删除的版本，清空 INDEX 返回新版本。提交后按需读回关键引用。
+- 网络或宿主中断时可用相同的幂等键、清单、原子模式和版本条件重试。项目内已提交的批次返回原回执和 `replayed=true`，包括部分成功的批次。插件仅保存请求摘要和简短回执。路径由清单指定，重放不会重读文件。修改文件后重新导入或只补交失败项要换新键。
+
+批量归档时，每份文件占一项 `{"op":"create","attachment_path":"docs/report.pdf"}`，纯文本用 `{"op":"create","kind":"source","text":"原始资料"}`。相同字节的文本原件复用 ref。MCP 也可用 `attachment` 传 `filename`、`base64` 和可选的 `media_type`。OpenCode 和 Pi 还可按宿主消息中的 `attachment_number` 选择附件。
+
+### 按章节和字符预算读原文
+
+```json
+{"ref":"wiki://papers/objects/guide","section":"原始材料档案","start_line":1,"end_line":80,"context_lines":2,"max_chars":1200}
+```
+
+把这些参数传给 `wiki_read`。行号从 1 开始，包含首尾，按全文计数。按标题定位时选择第一个同名 Markdown 井号标题，包含下级章节，到下一个同级或更高层级标题之前为止。匹配忽略大小写和围栏代码中的标题。可用 `paragraph=2` 选择第二个由空行分隔的文本块，指定章节后从标题下一行开始计数。多个条件先取交集，然后向两侧扩展 `context_lines` 行。
+
+`max_chars` 按 Unicode 字符截取，长行也能分段。只设预算时保留原始换行，按行或章节选取时用换行符 `\n` 连接。返回 `text`、`line_range`、`has_more` 和 `next_cursor`。续读传 `wiki_read(ref=上一项.ref, cursor=上一项.next_cursor)`，可调整预算。按顺序直接拼接 `text`。版本或正文变化会使旧游标失效。批量 `refs` 共用选择条件，每个 ref 各有预算和游标，续读时一次跟进一个 ref。
+
+PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_chars`。PDF 原件不接受行号、段落或章节选择。文本附件和文本原件都支持行号，旧的 `#L1-L5` 和 `part={"lines":[1,5]}` 仍可用。
+
+### 多个问题独立搜索
+
+```json
+{"format":"grouped","queries":["2410.16682","残差分支"],"limit":5,"context_lines":1}
+```
+
+将上述参数传给 `wiki_search`。`groups` 按输入顺序保留每个问题，包括重复词和零命中问题。每个组独立排序，默认最多 25 条，`limit` 只作用于单组。不同问题需要的条件不同时可以分别调用。
+
+- 每个 `groups[i].hits[]` 含 `ref`、`title`、`kind`、`revision`、`field`、`match_ref`、`line_range`、`columns`、`snippet` 和 `context`。同页每个命中行占一条，同一行多个起点列在 `columns`，列号从 1 开始。只命中元数据时 `line_range` 为 `null`。PDF 的行号仅指提取文本在该页内的位置，回读请用带物理页码的 `match_ref`。
+- 单独翻页时传 `query=组.query`、`cursor=组.next_cursor`。整组翻页时保留 `queries` 和顶层 `next_cursor`。保留原格式及过滤条件，直到对应的 `has_more=false`。项目版本或 PDF 提取结果改变后要重新查询。联合搜索使用 `format="report"` 也可按引用翻页。
+- 用 `ref` 限定一篇，`kind` 限定类型，`section`、`start_line`、`end_line` 搜索正文范围。PDF 页码用 `physical_page`。用 `title` 忽略大小写精确匹配标题，`arxiv="2410.16682"` 精确查标识符。建议建页时明确填写 `arxiv`，也可用 `wiki_edit(field="arxiv", ...)` 修改。未填写时从标题和文件名识别现代编号。精确编号优先于正文引用。
+- `updated_after`、`updated_before` 接受 ISO 8601 时间，包含边界，省略时区按 UTC 处理。旧库没有可靠更新时间的对象返回 `updated=null`，首次修改后开始参与时间过滤。
+- 页面与文本 source 搜索直接读取已提交的当前正文。PDF 提取在搜索返回前完成。分组和报告格式给出项目 `version`、`index_status` 和 `warnings`。遇到 `partial` 时先检查未命中的附件，`metadata_only` 表示跳过了附件正文。原有 `queries` 默认仍按引用合并，依靠 `matched_queries` 标识来源，共享一个 `limit`。
+
+### 核查链接与解析结果
+
+`wiki_check()` 从当前项目的 INDEX、页面和文本原件中识别 `[[ref|标题]]`。返回 `backlinks`、`broken_links`、`orphans`、`duplicates` 和 `external_links`。孤立条目指没有其他本地条目指向的对象。重复组按正文或附件原始字节相同判定。检查目标是否存在，跳过片段有效性检查，跨项目链接只列出。传 `ref` 可聚焦该页的反向链接、出站坏链和重复组。
+
+常规 MCP 客户端可直接读取 `structuredContent`。单次和批量读取都从 `items[]` 取值，媒体字节仍在原生内容块中。目录始终提供 `items`、`has_more`、`next_cursor`。Pi 也通过 `details` 提供对象。Codex 会优先采用结构化结果，因此带图片的读取和旧调用保留原内容块，避免丢失图片或改变原文。跨宿主脚本可以使用 `wiki_list(structured=true)`、`wiki_read(structured=true, ref=...)` 以及搜索的 `grouped` 或 `report` 格式。
 
 ### 从目录到原文
 
 会话开始时先显示本项目的导航和最近添加的六个条目标题。`Shared projects` 单独列出共享项目的名称、用途和模式，随后展开设为 `index` 的项目导航。
 
-- `wiki_list()` 默认按创建顺序列出最多 25 项，首页第一项为 INDEX。默认的 `details` 提供标题、说明、类型和引用，`format="refs"` 只列引用。大型库优先用 INDEX 和 `wiki_search` 定位内容。
+- `wiki_list()` 默认按创建顺序列出最多 25 项，首页第一项为 INDEX。默认的 `details` 提供标题、说明、类型、版本和引用，`format="refs"` 只列引用。大型库优先用 INDEX 和 `wiki_search` 定位内容。
 - `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，浏览完整目录请用 `wiki_list` 翻页。
 - `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。命中附件正文时，用 `wiki_read(ref=hit.match_ref)` 直达首个匹配页或行。原件引用仍为 `hit.ref`。
-- `wiki_search(queries=["BF16", "loss spike"], limit=5, format="details")` 只看前五条，附带元数据和首个匹配片段。批量检索先按命中的不同词数降序排列。覆盖词数相同时，优先看标题或文件名是否精确匹配，再看标题或文件名、说明各命中多少词。重复关键词、大小写变体和正文中重复出现的词都不会提高排名。
+- `wiki_search(queries=["BF16", "loss spike"], limit=5, format="details")` 只看前五条，附带元数据和首个匹配片段。批量检索先按命中的不同词数降序排列。覆盖词数相同时，优先看 arXiv 编号、标题或文件名是否精确匹配，再看标题或文件名、说明各命中多少词。重复关键词、大小写变体和正文中重复出现的词都不会提高排名。
 - `wiki_search(queries=["Peri-LN"], format="refs")` 只返回引用数组，可直接交给 `wiki_read(refs=...)`。不传 `limit` 就不截断。单词检索 `wiki_search(query="Peri-LN")` 和多词检索使用相同的排序、去重和输出格式。默认 `compact`，需要片段和元数据可用 `details`。
 - `wiki_read(refs=[ref1, ref2, ref3])` 按给定顺序返回各篇内容。失效引用在对应位置返回 `error`，其他有效条目仍可读取。可以混用不同项目的完整引用。
 
@@ -27,7 +88,7 @@
 
 先调用 `wiki_list(project="payments", limit=25)`。响应中的 `items` 是本页条目。把 `next_cursor` 原样传给下一次调用的 `cursor`，保持项目和格式不变，直到 `next_cursor` 为 `null`。可按需调大或调小 `limit`。
 
-指定 `limit` 或 `cursor` 时始终返回上述对象，适合脚本使用。两个参数都省略时，能在一页内列完的小库仍返回原数组，大库返回分页对象。翻页读取当前目录，改名不会改变顺序，删除已读条目不会跳过下一条。
+指定 `structured=true` 时会同时返回 `has_more`。指定 `limit` 或 `cursor` 也能固定返回分页对象。三个参数都省略时，能在一页内列完的小库仍返回原数组，大库返回分页对象。翻页读取当前目录，改名不会改变顺序，删除已读条目不会跳过下一条。
 
 ### 自动整理
 
@@ -65,6 +126,10 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 | `wiki_read(ref=pdf_ref+"#page=14")` | 仅物理第 14 页的文字和 PNG。页码从 1 开始，可能与印刷页码不同。OpenCode 1 仅返回文字 |
 | `wiki_read(ref=csv_ref+"#L2-L4")` | 读取第 2 到 4 行。TXT、Markdown、JSON、常见代码文件等也可以按行读取 |
 | `wiki_read(refs=[pdf_ref+"#page=14", csv_ref+"#L2"])` | 按引用顺序交付各项结果。无效页码只影响该项 |
+
+创建来源时 `extraction_status` 标明正文是 `ready`、等待按需提取的 `pending`，还是 `unsupported`。阅读和搜索提取异常时会标明 `partial` 或 `failed`。即使使用图片核对，也请先看文字提取状态。
+
+已经有校对过的文本、宿主缺少提取工具或归档的是 ZIP 时，可以在创建附件时传 `search_text`。例如 `wiki_create(attachment_path="paper.pdf", search_text="第一行\n原文摘录")`。搜索优先使用这份文本，`match_ref` 形如 `#search_text=L2`。用 `wiki_read(ref=ref, view="search_text")` 可以阅读全部文本或按行选择。普通 PDF 读取仍针对原始 PDF。文本与该附件共享一个 ref，随附件一起删除。
 
 **只有 PDF 需要外部工具。** 提取文字可以用 Xpdf 或 Poppler 的 `pdftotext`，页面图片使用 Poppler 的 `pdftoppm`。两者可以来自不同安装目录。插件直接读取已归档的文件，兼容只接受文件名输入的 Xpdf 4.00。
 
@@ -123,7 +188,7 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 - `wiki_create(text="本地复现先启动 mock 网关")` 写入当前项目。
 - `wiki_create(project="payments", text="退款重试复用同一个幂等键")` 写入共享库，回执的 `ref` 可直接保存或转发。
 - 在 web 中调用 `wiki_search(project="payments", query="幂等键")`，再把结果的 `wiki://…` 引用传给 `wiki_read(ref=...)`。删除同样支持完整引用。
-- 六个工具都接受可选的 `project`。显式选择项目的 list、search 返回带项目的引用。相对路径可在来源项目内使用。所有工具读取当前版本。
+- 所有工具都接受可选的 `project`。显式选择项目的 list、search 返回带项目的引用。相对路径可在来源项目内使用。所有工具读取当前版本。
 
 `WIKI_NOTES_PROJECT` 仍可设置当前项目的名字。默认按仓库定位的项目使用 `repo-` 加 64 位十六进制摘要作为可转发的逻辑地址；该格式保留给仓库地址。
 

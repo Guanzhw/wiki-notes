@@ -57,7 +57,7 @@ def checked_review(events):
     """A clean CLI exit alone can hide a refused call or an editor conflict."""
     inspected = failed = False
     for name, args, output, ok in tool_calls(events):
-        if name in ("wiki_edit", "wiki_create", "wiki_delete"):
+        if name in ("wiki_edit", "wiki_create", "wiki_delete", "wiki_batch"):
             if isinstance(output, dict) and "content" in output:
                 output = next((p["text"] for p in output["content"] if p["type"] == "text"), "")
             if isinstance(output, str):
@@ -65,9 +65,9 @@ def checked_review(events):
                     output = json.loads(output)
                 except ValueError:
                     pass
-            if not ok or (isinstance(output, dict) and output.get("conflict")):
+            if not ok or (isinstance(output, dict) and (output.get("conflict") or output.get("ok") is False)):
                 failed = True
-        elif ok and name in ("wiki_list", "wiki_search"):
+        elif ok and name in ("wiki_list", "wiki_search", "wiki_check"):
             inspected = True
         elif ok and name == "wiki_read":
             refs = [args.get("ref"), *args.get("refs", [])]

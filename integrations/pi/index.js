@@ -31,7 +31,7 @@ export default function wikiMemory(pi) {
     pi.registerTool({
       name: "wiki_" + op, label: "wiki-notes · " + op, description, parameters,
       async execute(_id, args, signal, _onUpdate, ctx) {
-        const operation = { op, ...(op === "create" ? fromMessage(args, state(ctx).attachments) : args) };
+        const operation = { op, ...(["create", "batch"].includes(op) ? fromMessage(args, state(ctx).attachments) : args) };
         if (op === "list") operation.format ??= "details";
         if (op === "read") operation.delivery = "images";
 
@@ -40,7 +40,16 @@ export default function wikiMemory(pi) {
         const items = operation.refs ? result : [result];
         const content = items.flatMap(item => displayObject(item, true) ??
           [{ type: "text", text: typeof item === "string" ? item : JSON.stringify(item) }]);
-        return { content, details: {} };
+        const details = op === "read" ? { items: items.map(item => {
+          if (typeof item === "string") return { ref: args.ref, text: item };
+          const { data, page_png, ...row } = item;
+          return row;
+        }) } : Array.isArray(result) ? { items: result } : result;
+        if (op === "list") {
+          details.next_cursor ??= null;
+          details.has_more = details.next_cursor !== null;
+        }
+        return { content, details };
       },
     });
   }

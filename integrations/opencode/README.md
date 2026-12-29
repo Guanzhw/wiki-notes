@@ -2,7 +2,7 @@
 
 从本仓库根目录运行安装器，`--project` 指向要让 OpenCode 使用记忆的项目。保留这一份 checkout 和安装时的 Python 解释器。安装器在目标项目生成一个 `.opencode/plugins/wiki-notes.js` 加载文件。已有的 `opencode.json` 配置可以继续使用。
 
-Linux、macOS 或 WSL（Python 3.9+）
+Linux、macOS 或 WSL（Python 3.11+）
 
 ```bash
 python3 integrations/opencode/install.py --project /path/to/your-project
@@ -10,7 +10,7 @@ cd /path/to/your-project
 opencode
 ```
 
-Windows PowerShell（Git 与 Python 3.9+；示例路径换为自己的项目）
+Windows PowerShell（Git 与 Python 3.11+；示例路径换为自己的项目）
 
 ```powershell
 py -3 .\integrations\opencode\install.py --project 'D:\WorkSpace\my-project'

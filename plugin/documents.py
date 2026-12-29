@@ -10,6 +10,10 @@ import subprocess
 from .pdf_unicode import recover
 
 
+class ExtractionError(ValueError):
+    """The original is preserved but no readable representation was delivered."""
+
+
 TEXT_EXTENSIONS = set("""
     .txt .md .markdown .rst .csv .tsv .json .jsonl .ndjson .yaml .yml .toml .xml .ini .sql
     .py .js .jsx .ts .tsx .mjs .cjs .go .rs .java .c .h .cpp .hpp .cs .rb .sh .ps1 .html .css
@@ -109,7 +113,8 @@ def read_pdf(path, page, images, *, extracted=None):
     if problem or method:
         note = f"Recovered text via {method}." if method else "Text may be missing or wrong."
         warnings.append(f"{problem or 'PDF character mapping issue.'} {note} Verify the page image with #page=N.")
-    result = {"representation": "document", "text": text}
+    status = "failed" if not text.strip() else "partial" if warnings else "ready"
+    result = {"representation": "document", "text": text, "extraction_status": status}
     if page and images:
         # Keep the renderer's working directory (and its font cache) outside the store.
         try:
@@ -122,7 +127,7 @@ def read_pdf(path, page, images, *, extracted=None):
     if not text.strip() and "page_png" not in result:
         if not warnings:
             warnings.append("No extractable PDF text. Use #page=N in an image-capable host.")
-        raise ValueError(" ".join(warnings))
+        raise ExtractionError(" ".join(warnings))
     if warnings:
         result["warnings"] = warnings
     return result

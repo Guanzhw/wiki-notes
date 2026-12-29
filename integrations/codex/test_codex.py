@@ -366,6 +366,20 @@ class CodexIntegration(unittest.TestCase):
                 {'before':'alpha','after':'beta'}, {'before':'beta','after':'alpha'}]})
             self.assertEqual(json.loads(batch)['revision'], 2)
             self.assertEqual(json.loads(app.tool(writer,'wiki_read',ref=page['ref']))['text'], 'beta alpha')
+            # Probe new object-shaped contracts through the actual host tool boundary.
+            manifest = {"operations": [
+                {"op": "create", "text": "Preview only"},
+                {"op": "edit", "ref": page["ref"], "before": "beta", "after": "other"},
+            ], "dry_run": True, "expected_revision": {page["ref"]: 2}}
+            preview = app.tool(writer, "wiki_batch", **manifest)
+            self.assertTrue(preview["ok"])
+            self.assertFalse(preview["committed"])
+            self.assertIn("+other", preview["items"][1]["diff"])
+            grouped = app.tool(reader, "wiki_search", queries=["beta", "alpha"], format="grouped", limit=1)
+            self.assertEqual([len(group["hits"]) for group in grouped["groups"]], [1, 1])
+            chunk = json.loads(app.tool(reader, "wiki_read", ref=page["ref"], max_chars=4))
+            self.assertEqual(chunk["text"], "beta")
+            self.assertTrue(chunk["next_cursor"])
             hit = app.tool(reader, 'wiki_search', query='AMBER-419', session=session)
             self.assertTrue(hit)
             self.assertIn(old, app.tool(reader, 'wiki_read', ref=receipt['source_path'], session=session))

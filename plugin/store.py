@@ -1,7 +1,6 @@
 """A project has one current collection. SQLite owns identity, files own the bytes."""
 
 import base64
-import fnmatch
 import hashlib
 import math
 import re
@@ -9,18 +8,14 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.parse import quote
-from uuid import uuid4
 
-from .documents import decode_text, document_kind, read_pdf
-from .document_search import find_body, pdf_body, prepare_pdfs
+from .documents import decode_text, document_kind, read_pdf, ExtractionError
+from .ranges import window
 from .migration import (
     INDEX,
-    ORIGINALS,
     initialize,
     native,
     select,
-    source_title,
-    store_file,
 )
 
 
@@ -63,18 +58,6 @@ def qualified(project, key):
     return "wiki://" + quote(project, safe="") + "/" + quote(path, safe="/")
 
 
-def search_rank(hit):
-    terms = {q.casefold() for q in hit["matched_queries"]}
-    names = (hit["title"].casefold(), hit["filename"].casefold())
-    desc = hit["description"].casefold()
-    return (
-        len(terms),
-        any(name in terms for name in names if name),
-        sum(any(term in name for name in names) for term in terms),
-        sum(term in desc for term in terms),
-    )
-
-
 def project_digest(project):
     if re.fullmatch("repo-[0-9a-f]{64}", project):
         return project[5:]
@@ -103,8 +86,8 @@ class Project:
             yield db
 
     def info(self, row):
-        fields = ("kind", "title", "description", "revision", "filename", "media_type")
-        return {"project": self.project, "ref": self.ref(row["id"]), **{field: row[field] for field in fields}}
+        fields = ("kind", "title", "description", "revision", "filename", "media_type", "arxiv", "updated")
+        return {"project": self.project, "ref": self.ref(row["id"]), **{k: row[k] for k in fields}}
 
     def body(self, row):
         return (self.root / row["file"]).read_bytes() if row["file"] else b""
@@ -113,96 +96,67 @@ class Project:
     def changed(db):
         db.execute("UPDATE state SET version=version+1")
 
-    def create(self, req):
-        asset = req.get("attachment")
-        text = req.get("text")
-        if (asset is not None) == (text is not None):
-            raise ValueError("Supply text or attachment")
-        kind = req.get("kind", "source" if asset is not None else "page")
-        if kind not in ("page", "source") or (asset is not None and kind != "source"):
-            raise ValueError("Expected page or source")
-        if asset is not None:
-            if (
-                not isinstance(asset, dict)
-                or not isinstance(asset.get("base64"), str)
-                or not isinstance(asset.get("filename"), str)
-            ):
-                raise ValueError("Attachment needs a filename and base64 bytes")
-            data = base64.b64decode(asset["base64"], validate=True)
-            filename, mime = asset["filename"], asset.get("media_type") or "application/octet-stream"
-            if not isinstance(mime, str):
-                raise ValueError("Expected a media type string")
-        else:
-            data, filename, mime = text.encode(), "", ""
-        with self.transaction(write=True) as db:
-            if kind == "source" and not mime:
-                # Use the original bytes, including CRLF, for source identity.
-                for row in db.execute("SELECT * FROM objects WHERE kind='source' AND media_type='' "):
-                    if (self.root / row["file"]).stat().st_size == len(data) and self.body(row) == data:
-                        title = req.get("title", row["title"])
-                        desc = req.get("description", row["description"])
-                        auto = row["auto_title"] and "title" not in req
-                        if (title, desc, auto) != (row["title"], row["description"], row["auto_title"]):
-                            db.execute(
-                                "UPDATE objects SET title=?,description=?,auto_title=?,revision=revision+1 WHERE id=?",
-                                (title, desc, auto, row["id"]),
-                            )
-                            self.changed(db)
-                        return self.receipt(db, row["id"], False)
-                filename = uuid4().hex + ".md"
-                key = ORIGINALS + "/" + filename
-                default_title = source_title(data, filename)
-            else:
-                key = "objects/" + uuid4().hex
-                line = next((s for s in (text or "").splitlines() if s.strip()), "")
-                default_title = filename or (line[2:].strip() if line.startswith("# ") else "Untitled")
-            file = store_file(self.root, data, bool(mime))
-            db.execute(
-                "INSERT INTO objects VALUES(?,?,?,?,1,?,?,?,?)",
-                (
-                    key,
-                    kind,
-                    req.get("title") or default_title,
-                    req.get("description", ""),
-                    filename,
-                    mime,
-                    file,
-                    not req.get("title") and not mime,
-                ),
-            )
-            self.changed(db)
-            return self.receipt(db, key, True)
-
-    def receipt(self, db, key, created):
-        result = self.info(self.get(db, key))
-        if key.startswith(ORIGINALS + "/"):
-            result.update(source_path=key, source_ref=result["ref"], created=created)
-        return result
-
     @staticmethod
-    def get(db, key):
-        row = db.execute("SELECT * FROM objects WHERE id=?", (key,)).fetchone()
+    def select_objects(db):
+        # Older hosts insert nine positional values into objects. Keep that
+        # table unchanged and allow read-only use before the first new write.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='note_metadata'").fetchone():
+            return """SELECT o.*, m.arxiv, m.updated, m.search_text
+                      FROM objects o LEFT JOIN note_metadata m ON m.object_id=o.id"""
+        return "SELECT o.*, NULL AS arxiv, NULL AS updated, NULL AS search_text FROM objects o"
+
+    @classmethod
+    def get(cls, db, key):
+        row = db.execute(cls.select_objects(db) + " WHERE o.id=?", (key,)).fetchone()
         if not row:
             raise ValueError("Unknown object reference")
         return row
 
-    def read_row(self, db, key, session=None, part=None, delivery=None):
+    def read_row(self, db, key, session, options, cursor, delivery):
         row = self.get(db, key)
         result = self.info(row)
-        part = locator(part)
-        mime = row["media_type"]
-        # A bridge read without a host delivery mode still returns the exact original.
-        doc = document_kind(mime, row["filename"]) if mime and delivery in ("images", "text", "host-files", "mcp") else None
+        part = locator(options.get("part"))
+        if "physical_page" in options:
+            if part:
+                raise ValueError("Supply physical_page or a locator")
+            part = {"page": options["physical_page"]}
         result["part"] = part
+        mime = row["media_type"]
+        local = bool(options.keys() - {"part"}) or cursor is not None
+        # Unqualified bridge reads still deliver the exact original bytes.
+        decode = local or delivery in ("images", "text", "host-files", "mcp")
+        doc = document_kind(mime, row["filename"]) if mime and decode else None
+        if "view" in options:
+            if not row["search_text"]:
+                raise ValueError("This attachment has no supplied search_text")
+            doc = "search_text"
+        if part and "page" in part and doc != "pdf" and (decode or not mime):
+            raise ValueError("physical_page requires a PDF")
         if doc == "pdf":
-            result.update(read_pdf(self.root / row["file"], (part or {}).get("page"), delivery != "text"))
-        elif not mime or doc == "text":
-            data = self.body(row)
-            text = decode_text(data, mime) if mime else data.decode()
-            if part and "lines" in part:
-                first, last = part["lines"][0], part["lines"][-1]
-                text = "\n".join(text.splitlines()[first - 1 : last])
+            if part and "page" not in part:
+                raise ValueError("Use physical_page for a PDF")
+            page = (part or {}).get("page")
+            result["physical_page"] = page
+            result.update(read_pdf(self.root / row["file"], page, delivery in ("images", "host-files", "mcp")))
+            if local:
+                window(result, options, cursor, pdf=True)
+        elif not mime or doc in ("text", "search_text"):
+            if doc == "search_text":
+                text = row["search_text"]
+                result["view"] = doc
+            else:
+                data = self.body(row)
+                try:
+                    text = decode_text(data, mime) if mime else data.decode()
+                except ValueError as exc:
+                    raise ExtractionError(str(exc)) from exc
             result.update(representation="text", text=text)
+            if row["kind"] == "source":
+                result["extraction_status"] = "ready"
+            if part or local:
+                window(result, options, cursor)
+        elif local:
+            raise ValueError("Text selection requires a readable document")
         elif delivery in ("description", "text") or (delivery == "images" and not mime.startswith("image/")):
             return {**result, "representation": "description"}
         else:
@@ -214,99 +168,13 @@ class Project:
             self.delivered(db, session, key, row["revision"], row["title"])
         return result
 
-    def edit(self, key, req):
-        field = req.get("field", "text")
-        if field not in ("text", "title", "description"):
-            raise ValueError("Expected text, title or description")
-        old_file = None
-        with self.transaction(write=True) as db:
-            row = self.get(db, key)
-            if field == "text" and row["media_type"]:
-                raise ValueError("Use description or title for media")
-            current = self.body(row).decode() if field == "text" else row[field]
-            if "edits" in req:
-                if "before" in req or "after" in req:
-                    raise ValueError("Supply edits or one before/after pair")
-                edits = req["edits"]
-            else:
-                edits = [{"before": req.get("before"), "after": req.get("after")}]
-            if not isinstance(edits, list) or not edits:
-                raise ValueError("Expected a nonempty edits array")
-
-            def conflict(index, reason):
-                return {
-                    **self.info(row),
-                    "conflict": True,
-                    "field": field,
-                    "current": current,
-                    "edit_index": index,
-                    "reason": reason,
-                }
-
-            spans = []
-            for index, edit in enumerate(edits):
-                if (
-                    not isinstance(edit, dict)
-                    or set(edit) != {"before", "after"}
-                    or not all(isinstance(v, str) for v in edit.values())
-                ):
-                    raise ValueError(f"Expected before and after strings at edit {index}")
-                before = edit["before"]
-                start = current.find(before)
-                if start < 0:
-                    return conflict(index, "missing")
-                if current.rfind(before) != start:
-                    return conflict(index, "ambiguous")
-                spans.append((start, start + len(before), index, edit["after"]))
-
-            pieces = []
-            cursor = 0
-            for start, end, index, after in sorted(spans):
-                if start < cursor or (not current and len(spans) > 1):
-                    return conflict(index, "overlap")
-                pieces.extend((current[cursor:start], after))
-                cursor = end
-            pieces.append(current[cursor:])
-            updated = "".join(pieces)
-            if updated != current:
-                if field == "text":
-                    old_file = row["file"]
-                    data = updated.encode()
-                    field, updated = "file", store_file(self.root, data, False)
-                    if row["auto_title"]:
-                        if row["kind"] == "source":
-                            title = source_title(data, row["filename"])
-                        else:
-                            line = next((s for s in data.decode().splitlines() if s.strip()), "")
-                            title = line[2:].strip() if line.startswith("# ") else "Untitled"
-                        db.execute("UPDATE objects SET title=? WHERE id=?", (title, key))
-                elif field == "title":
-                    db.execute("UPDATE objects SET auto_title=0 WHERE id=?", (key,))
-                db.execute(f"UPDATE objects SET {field}=?, revision=revision+1 WHERE id=?", (updated, key))
-                self.changed(db)
-            result = self.info(self.get(db, key))
-        if old_file:
-            (self.root / old_file).unlink(missing_ok=True)
-        return result
-
-    def delete(self, key):
-        with self.transaction(write=True) as db:
-            row = self.get(db, key)
-            if key == INDEX:
-                db.execute("UPDATE objects SET file='',revision=revision+1 WHERE id=?", (key,))
-            else:
-                db.execute("DELETE FROM objects WHERE id=?", (key,))
-            self.changed(db)
-        if row["file"]:
-            (self.root / row["file"]).unlink(missing_ok=True)
-        return {"ref": self.ref(key), "deleted": True}
-
     def catalog(self, db, *, after=0, limit=-1, newest=False):
         # Insertion order is independent of titles. A deleted cursor row need not exist.
-        query = "SELECT rowid,id,kind,title,description FROM objects WHERE id!=? AND rowid>? ORDER BY rowid"
+        query = "SELECT rowid,id,kind,title,description,revision FROM objects WHERE id!=? AND rowid>? ORDER BY rowid"
         query += " DESC LIMIT ?" if newest else " LIMIT ?"
-        for pos, key, kind, title, desc in db.execute(query, (INDEX, after, limit)):
-            yield pos, {"ref": self.ref(key), "kind": kind, "title": title, "description": desc}
+        for pos, key, kind, title, desc, revision in db.execute(query, (INDEX, after, limit)):
+            yield pos, {"ref": self.ref(key), "kind": kind, "title": title, "description": desc,
+                        "revision": revision}
 
     def preview(self, db):
         return [item for _, item in self.catalog(db, limit=6, newest=True)]
@@ -318,89 +186,14 @@ class Project:
             raise ValueError("Use the next_cursor returned by wiki_list")
         # INDEX has a logical position before all notes, regardless of migration order.
         rows = []
-        if cursor is None:
-            rows.append((0, {"ref": self.ref(INDEX), "kind": "index",
-                             "title": "Project INDEX", "description": "Navigation"}))
         with self.transaction() as db:
+            if cursor is None:
+                revision = db.execute("SELECT revision FROM objects WHERE id=?", (INDEX,)).fetchone()[0]
+                rows.append((0, {"ref": self.ref(INDEX), "kind": "index", "revision": revision,
+                                 "title": "Project INDEX", "description": "Navigation"}))
             rows.extend(self.catalog(db, after=int(cursor or 0), limit=limit + 1 - len(rows)))
         more = len(rows) > limit
         return [item for _, item in rows[:limit]], str(rows[limit-1][0]) if more else None
-
-    def search(self, req, queries):
-        terms = {query: query.casefold() for query in queries}
-        attachments = req.get("attachments", "include")
-        if attachments not in ("include", "metadata", "refresh"):
-            raise ValueError("Expected include, metadata or refresh for attachments")
-        scan = bool(terms) and attachments != "metadata" and req.get("kind") in (None, "source")
-        stamps = prepare_pdfs(self, req.get("media_type"), attachments == "refresh") if scan else {}
-        warnings = []
-        hits = []
-        with self.transaction() as db:
-            for row in db.execute("SELECT * FROM objects ORDER BY rowid"):
-                if req.get("kind") and row["kind"] != req["kind"]:
-                    continue
-                if req.get("media_type") and not fnmatch.fnmatchcase(row["media_type"], req["media_type"]):
-                    continue
-                fields = [row[k] for k in ("title", "filename", "description")]
-                if row["id"].startswith(ORIGINALS + "/"):
-                    fields.append(row["id"])
-                if terms and not row["media_type"]:
-                    fields += self.body(row).decode().splitlines()
-                matched, snippet = set(), None
-                for field in fields:
-                    folded = field.casefold()
-                    for query, term in terms.items():
-                        if term in folded:
-                            matched.add(query)
-                            if snippet is None:
-                                snippet = field
-                    if len(matched) == len(terms):
-                        break
-                evidence = {}
-                if scan and row["media_type"]:
-                    doc = document_kind(row["media_type"], row["filename"])
-                    issues = []
-                    if doc == "pdf":
-                        body, issues = pdf_body(db, row["file"], stamps)
-                    elif doc == "text":
-                        try:
-                            body = decode_text(self.body(row), row["media_type"])
-                        except (ValueError, OSError):
-                            body, issues = "", ["Cannot read or decode the text attachment."]
-                    if doc:
-                        ref = self.ref(row["id"])
-                        extra, evidence = find_body(body, terms, doc == "pdf", ref)
-                        matched.update(extra)
-                        if issues:
-                            warnings.append({"ref": ref, "title": row["title"], "warnings": issues})
-                            evidence["warnings"] = issues
-                if matched or not terms:
-                    hits.append(
-                        {
-                            **self.info(row),
-                            "snippet": snippet,
-                            "matched_queries": [q for q in terms if q in matched],
-                            **evidence,
-                        }
-                    )
-        if terms:
-            hits.sort(key=search_rank, reverse=True)
-        if "limit" in req:
-            limit = req["limit"]
-            if type(limit) is not int or limit < 1:
-                raise ValueError("Expected a positive integer for limit")
-            hits = hits[:limit]
-        output = req.get("format", "compact")
-        if output == "refs":
-            return [hit["ref"] for hit in hits]
-        if output == "compact":
-            keys = ("ref", "title", "matched_queries", "match_ref", "warnings")
-            return [{k: hit[k] for k in keys if k in hit} for hit in hits]
-        if output == "details":
-            return hits
-        if output == "report":
-            return {"items": hits, "warnings": warnings}
-        raise ValueError("Expected compact, details, refs or report for search format")
 
     def context(self, db, session):
         index = self.get(db, INDEX)

@@ -77,6 +77,17 @@ class NpmPackageTest(unittest.TestCase):
             self.assertEqual(request(op="read", ref=csv["ref"]+"#L2", delivery="images"), "port,7314")
             hit, = request(op="search", query="port,7314")
             self.assertEqual(hit["match_ref"], csv["ref"]+"#L2")
+            saved = request(op="batch", operations=[
+                {"op": "create", "text": "line one\nline two", "alias": "guide"},
+                {"op": "edit", "ref": page["ref"], "expected_revision": 1,
+                 "before": "7314", "after": "[[{{ref:guide}}]]"},
+            ])
+            self.assertTrue(saved["committed"], saved)
+            ref = saved["items"][0]["ref"]
+            self.assertEqual(request(op="check", ref=ref)["backlinks"][0]["ref"], page["ref"])
+            self.assertEqual(request(op="read", ref=ref, start_line=2, max_chars=4)["text"], "line")
+            groups = request(op="search", queries=["one", "two"], format="grouped", ref=ref)["groups"]
+            self.assertEqual([g["hits"][0]["line_range"] for g in groups], [[1, 1], [2, 2]])
 
 
 if __name__ == "__main__":

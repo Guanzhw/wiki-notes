@@ -34,7 +34,10 @@ async function host(version, directory) {
     execute = async (name, args) => (await tools[name].execute(args, { sessionID: id })).content;
     compact = () => hooks.compaction?.({ sessionID: id });
   } else {
-    const tool = Object.assign(spec => spec, { schema: { object: () => ({}), array: () => ({optional: () => ({})}), number: () => ({int: () => ({positive: () => ({optional: () => ({})})})}), string: () => ({ optional: () => ({}) }) } });
+    const schema = () => ({ optional: schema, int: schema, min: schema, max: schema, strict: schema, describe: schema });
+    const tool = Object.assign(spec => spec, { schema: {
+      object: schema, array: schema, number: schema, string: schema, record: schema, union: schema, enum: schema, boolean: schema,
+    } });
     const hooks = await createPlugin(python, async () => tool).server({ directory });
     const message = { info: { sessionID: id, id: "m", role: "user" }, parts: [{ type: "text", text: "Which marker?" }] };
     index = async () => {
@@ -84,6 +87,16 @@ test("OpenCode installers and current project reads", async t => {
     await api.execute("wiki_edit", {ref:page.ref, edits:[
       {before:"port=1", after:"port=2"}, {before:"url=:1", after:"url=:2"}]});
     assert.equal(JSON.parse(await api.execute("wiki_read", {ref:page.ref})).text, "port=2; url=:2");
+    const preview = JSON.parse(await api.execute("wiki_batch", {
+      operations: [{ op: "edit", ref: page.ref, before: "port", after: "host" }, { op: "create", text: "new" }],
+      dry_run: true, expected_revision: { [page.ref]: 2 },
+    }));
+    assert.ok(preview.ok && !preview.committed);
+    const groups = JSON.parse(await api.execute("wiki_search", { format:"grouped", queries:["port","url"], limit:1 }));
+    assert.deepEqual(groups.groups.map(g => g.hits[0].ref), [page.ref, page.ref]);
+    const chunk = JSON.parse(await api.execute("wiki_read", { ref:page.ref, max_chars:4 }));
+    assert.equal(chunk.text, "port");
+    assert.ok(chunk.next_cursor);
     const note = "The synthetic marker is ORCHID-42.";
     assert.ok(!(await api.index()).includes(note));
     const stored = JSON.parse(await api.execute("wiki_create", { kind: "source", text: note }));
@@ -142,6 +155,11 @@ test("attachment position preserves bytes and filename across host representatio
     ]) {
       const parts = [{type:"file",url:"file:///unselected"}, {type:"text",text:"hi"}, selected];
       assert.deepEqual(fromMessage({attachment_number:2}, parts).attachment, {filename,media_type:mime,base64});
+      const manifest = fromMessage({operations: [
+        {op:"create", attachment_number:2}, {op:"create", attachment_number:3},
+      ]}, parts);
+      assert.deepEqual(manifest.operations[0].attachment, {filename,media_type:mime,base64});
+      assert.ok(manifest.operations[1].attachment_error);
     }
   }
 });

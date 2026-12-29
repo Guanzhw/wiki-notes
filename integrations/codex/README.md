@@ -1,6 +1,6 @@
 # Codex CLI 接入 wiki-notes
 
-在要使用记忆的项目里安装一次。安装器把本地 MCP 服务和 `SessionStart`、`UserPromptSubmit`、`PostToolUse` 钩子添加到该项目的 `.codex/config.toml`。Codex 在新会话、恢复和上下文压缩后自动注入项目索引，agent 可通过六个 MCP 工具查阅和写入。
+在要使用记忆的项目里安装一次。安装器把本地 MCP 服务和 `SessionStart`、`UserPromptSubmit`、`PostToolUse` 钩子添加到该项目的 `.codex/config.toml`。Codex 在新会话、恢复和上下文压缩后自动注入项目索引，agent 可通过MCP 工具查阅和写入。
 
 页面编辑、INDEX、媒体和各宿主能够返回的内容见[统一工具示例](../../docs/usage.md#维护页面和媒体)。升级 Codex 钩子时需重新运行其安装器。
 
@@ -32,6 +32,8 @@ codex
 | MCP 工具 | 用途 |
 |---|---|
 | `wiki_create`、`wiki_edit` | 创建页面或媒体，更新正文、标题、说明与 INDEX |
+| `wiki_batch` | 在同一项目中预演或提交多项新建、编辑和删除 |
+| `wiki_check` | 核查反向链接、坏链、孤立条目和重复正文 |
 | `wiki_delete` | 按来源引用删除当前记忆，已有会话刷新后可见 |
 | `wiki_list`、`wiki_search`、`wiki_read` | 列出、查找及打开归档来源或阅读页 |
 

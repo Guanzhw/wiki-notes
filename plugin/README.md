@@ -72,14 +72,24 @@ notes = WikiNotes("./example-store", "payments")
 page = notes.request("create", title="退款", text="重试复用首次请求的幂等键。")
 print(notes.request("search", query="退款", format="refs"))
 print(notes.read(page["ref"])["text"])
+preview = notes.batch([
+    {"op": "edit", "ref": page["ref"], "expected_revision": page["revision"],
+     "before": "首次请求", "after": "原请求"},
+    {"op": "create", "kind": "source", "text": "同一笔退款应复用原请求的键。"},
+], dry_run=True)
+print(preview["items"])
+print(notes.request("search", format="grouped", queries=["退款", "幂等键"], limit=2))
+print(notes.read(page["ref"], max_chars=10))
 ```
 
 也可启动 `python3 -B plugin/wiki_notes.py --store ./example-store --project payments`，每行输入一个 JSON 对象，每行返回一次结果。
 
 ```jsonl
-{"op":"list","format":"details"}
+{"op":"list","format":"details","structured":true}
 {"op":"search","queries":["重试","退款"],"limit":5}
 {"op":"read","ref":"INDEX.md"}
 ```
+
+JSONL 的 `op="batch"`、`op="check"` 和各工具共用[同一套参数](../docs/usage.md#一次写入多页和来源)。外层 `ok` 表示请求处理成功，批量写还要检查 `result.ok`、`result.committed` 和每项状态。直接执行 Python 或 JSONL 时，附件路径相对于当前工作目录。通过宿主桥接时，相对于宿主的项目目录。
 
 `WikiMemory` 仍为兼容导入名。旧版的 `engine=` 和 `--engine` 只在仓库的 `research/legacy` 中使用。新版单词和多词检索都默认返回精简结果，需要片段时请传 `format="details"`。INDEX 的 `text` 可以编辑，`preview` 给出最近添加的六个标题。工具和 JSONL 的目录默认每页 25 项，传 `limit` 可稳定获得 `items` 和 `next_cursor`，用 `cursor` 续读。[分页示例](../docs/usage.md#浏览大目录)。Python 的 `list_files()` 自动遍历所有页并返回引用数组。详见[工具、共享项目与媒体](../docs/usage.md)。

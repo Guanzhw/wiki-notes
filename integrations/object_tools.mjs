@@ -3,10 +3,23 @@ import { fileURLToPath } from "node:url";
 
 const spec = JSON.parse(readFileSync(new URL("./tools.json", import.meta.url), "utf8"));
 spec.create.properties.attachment_number = { type:"integer", minimum:1, description:"1-based attachment in the latest user message" };
+spec.batch.properties.operations.items.properties.attachment_number = spec.create.properties.attachment_number;
 export const tools = Object.entries(spec).map(([name, {description, properties, required}]) =>
   [name, description, {type:"object", properties, required, additionalProperties:false}]);
 
 export function fromMessage(args, parts) {
+  if (Array.isArray(args.operations)) {
+    const operations = args.operations.map(item => {
+      if (item?.op !== "create" || item.attachment_number === undefined) return item;
+      try {
+        return fromMessage(item, parts);
+      } catch (error) {
+        // Let the engine report this slot and apply the caller's atomic policy.
+        return { op: "create", attachment_error: error.message };
+      }
+    });
+    return { ...args, operations };
+  }
   if (args.attachment_number === undefined) return args;
   if (args.attachment_path !== undefined || args.attachment !== undefined) throw new Error("Select one attachment source");
   const items = Array.isArray(parts) ? parts.filter(p => p.type === "image" || p.type === "file" || p.type === "media") : [];

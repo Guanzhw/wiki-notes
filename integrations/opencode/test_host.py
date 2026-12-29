@@ -44,6 +44,10 @@ class FixtureHandler(BaseHTTPRequestHandler):
             'fixture-save-image': ('wiki_create', {'attachment_path':'sample.png'}),
             'fixture-read-image': ('wiki_read', {'ref': getattr(self.server, 'image_ref', '')}),
             'fixture-find': ('wiki_search', {'query': 'TITANIUM-783'}),
+            'fixture-batch': ('wiki_batch', {'dry_run': True, 'expected_revision': {'INDEX.md': 1},
+                'operations': [{'op': 'create', 'text': 'guide', 'alias': 'g'},
+                               {'op': 'edit', 'ref': 'INDEX.md', 'before': '', 'after': '[[{{ref:g}}]]'}]}),
+            'fixture-grouped': ('wiki_search', {'format': 'grouped', 'queries': ['TITANIUM', '783'], 'limit': 1}),
             'fixture-compact': ('wiki_list', {}),
         }
         content = message['content']
@@ -157,6 +161,13 @@ def verify(binary):
         assert FIRST in system_text(stub.requests[offset]), 'first dispatch of second session omitted stored source'
         assert any(FIRST in m['content'] for q in stub.requests[offset:] for m in q['messages'] if m['role'] == 'tool')
         print('PASS real tool write, new-session index and literal search')
+
+        for name, keys in (('fixture-batch', ('committed', 'diff')), ('fixture-grouped', ('groups', 'line_range'))):
+            offset = len(stub.requests)
+            session(invoke(*run, name))
+            outputs = [m['content'] for q in stub.requests[offset:] for m in q['messages'] if m['role'] == 'tool']
+            assert all(key in str(outputs) for key in keys), outputs
+        print('PASS batch preview and grouped search in Code Mode')
 
         # Use the installed project's ordinary Code Mode, including a script that hides its editor result.
         worker = [sys.executable, '-B', str(HERE.parent/'gardener.py'), '--project', str(project),

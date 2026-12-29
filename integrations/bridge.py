@@ -106,20 +106,10 @@ def run_request(project_dir, request):
     for field in ("text", "title", "description", "kind", "query", "media_type", "attachment_path", "before", "after", "field"):
         if field in request and not isinstance(request[field], str):
             raise ValueError(f"Expected text for {field}")
-    if request.get("attachment_path") is not None and op == "create":
-        import base64
-        import mimetypes
-        if "attachment" in request:
-            raise ValueError("Supply one attachment")
-        source = Path(project_dir) / request["attachment_path"]
-        filename = request.get("attachment_filename") or source.name
-        request = {**request, "attachment": {"filename": filename,
-                   "media_type": request.get("media_type") or mimetypes.guess_type(filename)[0] or mimetypes.guess_type(source.name)[0],
-                   "base64": base64.b64encode(source.read_bytes()).decode()}}
     current = bound_project(project_dir)
     store = store_path()
     peers = shared_projects(project_dir, store) if op == "prepare" else {}
-    return route_request(store, current, request, peers=peers)
+    return route_request(store, current, request, peers=peers, directory=project_dir)
 
 
 def main():

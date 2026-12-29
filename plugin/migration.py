@@ -21,7 +21,11 @@ def native(path):
 def store_file(root, data, binary):
     sub = "attachments" if binary else "pages"
     name = sub + "/" + uuid4().hex + (".bin" if binary else ".md")
-    (root / name).write_bytes(data)
+    try:
+        (root / name).write_bytes(data)
+    except OSError:
+        (root / name).unlink(missing_ok=True)
+        raise
     return name
 
 

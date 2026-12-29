@@ -33,7 +33,7 @@ function memory(python) {
       return `<wiki-notes-project-index>\n${index}\n</wiki-notes-project-index>`;
     },
     async execute(directory, id, name, args, signal, fileSupport = false, scheduled = false) {
-      const request = { op: name, ...(name === "create" ? fromMessage(args, sessions.get(id)?.parts) : args) };
+      const request = { op: name, ...(["create", "batch"].includes(name) ? fromMessage(args, sessions.get(id)?.parts) : args) };
       if (name === "list") request.format ??= "details";
       if (name === "read") request.delivery = fileSupport ? "host-files" : "text";
 
@@ -41,7 +41,7 @@ function memory(python) {
       const result = await requestMemory(directory, request, signal, python);
       // Code Mode exposes subcall status even when a script discards the returned object.
       // Give the scheduled worker the native error status and the agent the original conflict.
-      if (scheduled && name === "edit" && result?.conflict) throw new Error(format(result));
+      if (scheduled && (result?.conflict || (name === "batch" && !result.ok))) throw new Error(format(result));
       if (fileSupport && request.refs) return result.flatMap(fileParts);
       if (fileSupport && (result?.representation === "original" || result?.page_png)) return fileParts(result);
       return displayObject(result, false)?.[0].text ?? format(result);
@@ -92,15 +92,29 @@ export function createPlugin(python, loadV1Tool) {
       // V1's message transform contains the exact outgoing conversation, including
       // the latest user prompt after resuming a session. Add context to its draft.
       function asSchema(field) {
-        if (field.type === "array") return tool.schema.array(asSchema(field.items));
-        if (field.type === "integer") return tool.schema.number().int().positive();
-        if (field.type === "object") return tool.schema.object(argsFor(field));
-        return tool.schema.string();
+        const z = tool.schema;
+        if (field.oneOf) return z.union(field.oneOf.map(asSchema));
+        if (field.enum) return z.enum(field.enum);
+        if (field.type === "array") {
+          let array = z.array(asSchema(field.items));
+          if (field.minItems) array = array.min(field.minItems);
+          if (field.maxItems) array = array.max(field.maxItems);
+          return array;
+        }
+        if (field.type === "boolean") return z.boolean();
+        if (field.type === "integer" || field.type === "number") {
+          const n = field.type === "integer" ? z.number().int() : z.number();
+          return field.minimum === undefined ? n : n.min(field.minimum);
+        }
+        if (field.type === "object" && !field.properties) return z.record(z.string(), asSchema(field.additionalProperties));
+        if (field.type === "object") return z.object(argsFor(field)).strict();
+        return z.string();
       }
       function argsFor(input) {
         return Object.fromEntries(Object.entries(input.properties).map(([key, field]) => {
           const schema = asSchema(field);
-          return [key, input.required.includes(key) ? schema : schema.optional()];
+          const named = field.description ? schema.describe(field.description) : schema;
+          return [key, input.required.includes(key) ? named : named.optional()];
         }));
       }
       const definitions = Object.fromEntries(tools.map(([name, description, input]) => [

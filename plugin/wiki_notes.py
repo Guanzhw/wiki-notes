@@ -11,7 +11,12 @@ from urllib.parse import unquote
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from plugin.migration import CATALOG, INDEX
+from plugin.documents import ExtractionError
+from plugin.ranges import READ_OPTIONS, read_options, window
 from plugin.store import Project, qualified
+from plugin.writes import batch, writing
+from plugin.search import search
+from plugin.check import check
 
 GARDENER_REF = "wiki-notes://guides/gardener"
 GUIDANCE = (
@@ -136,20 +141,27 @@ def read(store, current, req):
     if not refs:
         raise ValueError("Supply ref or refs")
     batch = "refs" in req
+    if "cursor" in req and len(refs) != 1:
+        raise ValueError("Resume one ref per read cursor")
+    local = any(k in req for k in READ_OPTIONS)
     result = [None] * len(refs)
     groups = {}
 
     def fail(i, exc):
+        if isinstance(exc, ExtractionError):
+            result[i] = {"ref": refs[i], "error": str(exc), "extraction_status": "failed"}
+            return
         if not batch:
             raise exc
         result[i] = {"ref": refs[i], "error": str(exc)}
 
     for i, ref in enumerate(refs):
-        if ref == GARDENER_REF:
-            text = Path(__file__).with_name("gardener.md").read_text(encoding="utf-8")
-            result[i] = {"ref": ref, "text": text} if batch else text
-            continue
         try:
+            if ref == GARDENER_REF:
+                text = Path(__file__).with_name("gardener.md").read_text(encoding="utf-8")
+                guide = {"ref": ref, "text": text}
+                result[i] = window(guide, *read_options(req, None)) if local else guide if batch else text
+                continue
             target, key, fragment = resolve(ref, current, req.get("project"))
             groups.setdefault(target, []).append((i, key, fragment))
         except (TypeError, ValueError) as exc:
@@ -160,15 +172,16 @@ def read(store, current, req):
         with project.transaction(write=bool(session)) as db:
             for i, key, fragment in items:
                 try:
+                    options, cursor = read_options(req, req.get("part", fragment))
                     if key == CATALOG:
                         rows = project.catalog(db)
                         text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for _, r in rows if r["kind"] == "source")
                         row = {"text": text, "ref": project.ref(key)}
+                        if local:
+                            window(row, options, cursor)
                     else:
-                        row = project.read_row(
-                            db, key, session, req.get("part") or fragment, req.get("delivery")
-                        )
-                    if key == INDEX and not fragment and not req.get("part"):
+                        row = project.read_row(db, key, session, options, cursor, req.get("delivery"))
+                    if key == INDEX and not local and not fragment and not req.get("part"):
                         row["preview"] = [r["title"] for r in project.preview(db)]
                     plain = (
                         key == CATALOG
@@ -179,13 +192,13 @@ def read(store, current, req):
                             and not req.get("structured")
                         )
                     )
-                    result[i] = row["text"] if not batch and plain else row
+                    result[i] = row["text"] if not batch and plain and not local and "view" not in row else row
                 except (ValueError, FileNotFoundError) as exc:
                     fail(i, exc)
     return result if batch else result[0]
 
 
-def route_request(store, current, request, *, peers=None):
+def route_request(store, current, request, *, peers=None, directory="."):
     op = request["op"]
     selected = request.get("project")
     if selected is not None and (not isinstance(selected, str) or not selected):
@@ -195,19 +208,25 @@ def route_request(store, current, request, *, peers=None):
         return read(store, current, request)
     if op == "prepare":
         return prepare(store, target, request, (peers or {}) if target == current else {})
-    if op in ("edit", "delete"):
+    key = None
+    if op in ("edit", "delete") or (op in ("search", "check") and "ref" in request):
         target, key, _ = resolve(request["ref"], current, selected)
     project = Project(store, target)
-    if op == "create":
-        return project.create(request)
+
+    def key_for(ref):
+        return resolve(ref, target, target)[1]
+
+    if op == "check":
+        return check(project, resolve, key)
+    if op == "batch":
+        return batch(project, request, key_for, directory)
     if op == "ingest":
-        return project.create({"kind": "source", "text": request["source"]})
-    if op == "edit":
-        return project.edit(key, request)
-    if op == "delete":
-        return project.delete(key)
+        request = {"op": "create", "kind": "source", "text": request["source"]}
+    if op in ("create", "ingest", "edit", "delete"):
+        with writing(project, directory) as writer:
+            return writer.apply(request, key)
     if op == "search":
-        return project.search(request, values(request, "query", "queries"))
+        return search(project, request, values(request, "query", "queries"), key)
     if op == "list":
         items, next_cursor = project.list_page(request.get("limit", 25), request.get("cursor"))
         if request.get("format") != "details":
@@ -218,9 +237,12 @@ def route_request(store, current, request, *, peers=None):
                     for r in items
                 ]
         # Preserve the original array for complete, unpaged listings of small projects.
-        if next_cursor is None and "limit" not in request and "cursor" not in request:
+        if not request.get("structured") and next_cursor is None and "limit" not in request and "cursor" not in request:
             return items
-        return {"items": items, "next_cursor": next_cursor}
+        page = {"items": items, "next_cursor": next_cursor}
+        if request.get("structured"):
+            page["has_more"] = next_cursor is not None
+        return page
     session = request.get("session")
     if op == "context":
         receipts = request.get("delivered", [])
@@ -259,11 +281,18 @@ class WikiNotes:
     def prepare(self, session, prompt=""):
         return self.request("prepare", session=session, prompt=prompt)
 
-    def read(self, ref, session=None):
-        return self.request("read", ref=ref, session=session)
+    def read(self, ref=None, session=None, **options):
+        if ref is not None:
+            options["ref"] = ref
+        return self.request("read", session=session, **options)
 
-    def search(self, query, session=None):
-        return self.request("search", query=query, session=session)
+    def search(self, query=None, session=None, **options):
+        if query is not None:
+            options["query"] = query
+        return self.request("search", session=session, **options)
+
+    def batch(self, operations, **options):
+        return self.request("batch", operations=operations, **options)
 
     def list_files(self, session=None):
         refs, cursor = [], None
@@ -274,8 +303,8 @@ class WikiNotes:
             if cursor is None:
                 return refs
 
-    def delete(self, ref):
-        return self.request("delete", ref=ref)
+    def delete(self, ref, **options):
+        return self.request("delete", ref=ref, **options)
 
 
 def main():

@@ -16,7 +16,7 @@ except ImportError:
 
 
 BRIDGE = Path(__file__).with_name("bridge.py").resolve()
-TOOLS = {"wiki_create","wiki_edit","wiki_delete", "wiki_list", "wiki_read", "wiki_search"}
+TOOLS = {"wiki_batch", "wiki_check", "wiki_create","wiki_edit","wiki_delete", "wiki_list", "wiki_read", "wiki_search"}
 
 
 def frame(number, method, **params):

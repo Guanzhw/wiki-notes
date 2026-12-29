@@ -56,6 +56,11 @@ class GardenerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "unresolved write"):
                     checked_review(read + failed + other)
                 checked_review(read + other)
+                for atomic in (True, False):
+                    batch = calls(host, "wiki_batch", {"atomic": atomic},
+                                  {"ok": False, "committed": not atomic, "items": [{"conflict": True}]})
+                    with self.assertRaisesRegex(ValueError, "unresolved write"):
+                        checked_review(read + batch)
 
     @unittest.skipIf(os.name == "nt", "uses an executable fixture script")
     def test_clock_stop_and_restart_never_runs_two_hosts(self):

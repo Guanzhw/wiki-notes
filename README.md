@@ -11,7 +11,7 @@ agent 决定哪些知识值得保存。适合留下的是下一次工作会用�
 需要 Python 3.11+。从 npm tarball 安装时，在本机保留一份稳定的全局安装，然后从目标项目运行对应命令：
 
 ```sh
-npm install --global ./wiki-notes-0.1.0.tgz
+npm install --global ./wiki-notes-0.2.0.tgz
 wiki-notes install codex      # Codex CLI
 wiki-notes install opencode   # OpenCode
 ```
@@ -51,11 +51,13 @@ git clone https://github.com/Guanzhw/wiki-notes.git "$HOME/wiki-notes"
 - **入口自动出现。** 新会话和上下文压缩后，宿主会注入项目索引。agent 可以搜索页面、读取原文、原地编辑；多个 agent 修改同页时，互不重叠的修改可以保留。
 - **笔记按项目共享。** 同一 Git 仓库的子目录和 worktree 默认共用笔记，独立 clone 各有自己的库。多个项目可以显式共享一份约定。[跨项目配置](docs/usage.md#子项目与共享记忆)
 - **自动整理。** 为项目启动独立 gardener 后，时钟会检查笔记变更并调用所选宿主整理；交互会话关闭后仍可运行。也可以直接请当前 agent 整理某个主题。[配置自动整理](docs/usage.md#自动整理) · [从旧名升级](docs/usage.md#从-wiki-memory-升级)
+- **一次更新多页。** `wiki_batch` 可在同一项目里归档附件、新建指南和更新 INDEX。建议先传 `dry_run=true` 查看差异，再带上 `expected_revision` 提交。[清单示例](docs/usage.md#一次写入多页和来源)
+- **按问题检索和续读。** `wiki_search(format="grouped", queries=[...])` 为每个问题分别排序、分页并定位匹配行。`wiki_read` 可以按章节和字符预算续读。[查询示例](docs/usage.md#多个问题独立搜索)
 - **从正文找到原页。** `wiki_search` 能搜索文本附件和 PDF 正文。将结果的 `match_ref` 交给 `wiki_read`，即可核对原行或页面图表。已有附件无需重新导入。[PDF 工具与中文恢复](docs/usage.md#阅读-pdf-和文本附件)
 
 ## 文档与验证
 
 - **安装、升级与排障** · [Codex CLI](integrations/codex/README.md) · [OpenCode](integrations/opencode/README.md) · [Pi](integrations/pi/README.md)
-- **接口与配置** · [六个 agent 工具、批量编辑和共享项目](docs/usage.md) · [Python 与 JSONL 接口](plugin/README.md)
+- **接口与配置** · [Agent 工具、批量编辑和共享项目](docs/usage.md) · [Python 与 JSONL 接口](plugin/README.md)
 - **评测依据** · [七轮实验结果及适用范围](https://github.com/Guanzhw/wiki-notes/blob/main/RESULTS.md)
 - **问题反馈** · [GitHub Issues](https://github.com/Guanzhw/wiki-notes/issues)

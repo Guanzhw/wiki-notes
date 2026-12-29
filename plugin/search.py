@@ -1,0 +1,264 @@
+"""Literal search on one current project snapshot, shared by union and grouped results."""
+from datetime import datetime, timezone
+import fnmatch
+import re
+
+from .document_search import pdf_body, prepare_pdfs
+from .documents import decode_text, document_kind
+from .migration import ORIGINALS
+from .ranges import bounds, decode_cursor, encode_cursor, fingerprint, positive, validate_bounds
+
+
+def arxiv_id(text):
+    return re.sub(r"^arxiv:\s*", "", text.strip().casefold())
+
+
+def identifiers(info):
+    if info["arxiv"]:
+        return {arxiv_id(info["arxiv"])}
+    return set(re.findall(r"(?<![\d.])\d{4}\.\d{4,5}(?:v\d+)?(?!\d)",
+                          (info["title"] + " " + info["filename"]).casefold()))
+
+
+def rank(info, terms):
+    names = (info["title"].casefold(), info["filename"].casefold())
+    desc = info["description"].casefold()
+    return (
+        len(terms),
+        bool(identifiers(info).intersection(arxiv_id(t) for t in terms)),
+        any(name in terms for name in names if name),
+        sum(any(term in name for name in names) for term in terms),
+        sum(term in desc for term in terms),
+    )
+
+
+def timestamp(value):
+    date = datetime.fromisoformat(value)
+    return (date if date.tzinfo else date.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+
+
+def filters(project, req, key):
+    since = timestamp(req["updated_after"]) if "updated_after" in req else None
+    until = timestamp(req["updated_before"]) if "updated_before" in req else None
+
+    def include(row):
+        if key is not None and row["id"] != key:
+            return False
+        if req.get("kind") and row["kind"] != req["kind"]:
+            return False
+        if req.get("media_type") and not fnmatch.fnmatchcase(row["media_type"], req["media_type"]):
+            return False
+        if "title" in req and row["title"].casefold() != req["title"].casefold():
+            return False
+        if "arxiv" in req and arxiv_id(req["arxiv"]) not in identifiers(project.info(row)):
+            return False
+        if since or until:
+            updated = project.info(row)["updated"]
+            if not updated or (since and timestamp(updated) < since) or (until and timestamp(updated) > until):
+                return False
+        return True
+
+    return include
+
+
+def content(project, db, row, stamps, scan):
+    if not row["media_type"]:
+        return project.body(row).decode(), "text", "ready", []
+    if not scan:
+        return "", None, "skipped", []
+    if row["search_text"]:
+        return row["search_text"], "search_text", "ready", []
+    doc = document_kind(row["media_type"], row["filename"])
+    if doc == "pdf":
+        text, warnings = pdf_body(db, row["file"], stamps)
+        status = "failed" if not text.strip() else "partial" if warnings else "ready"
+        return text, doc, status, warnings
+    if doc == "text":
+        try:
+            return decode_text(project.body(row), row["media_type"]), doc, "ready", []
+        except (ValueError, OSError):
+            return "", doc, "failed", ["Cannot read or decode the text attachment."]
+    return "", None, "unsupported", []
+
+
+def columns(line, term):
+    """One-based original character positions, including overlapping case-folded matches."""
+    lower = line.casefold()
+    positions = None
+    if len(lower) != len(line):
+        positions = [i for i, ch in enumerate(line, 1) for _ in ch.casefold()]
+    result = []
+    start = lower.find(term)
+    while start >= 0:
+        pos = positions[start] if positions else start + 1
+        if not result or result[-1] != pos:
+            result.append(pos)
+        start = lower.find(term, start + 1)
+    return result
+
+
+def locations(text, doc, terms, req, ref):
+    """Report one position per matching line or multiline passage within a page."""
+    radius = req.get("context_lines", 0)
+    by_height = {}
+    for q, term in terms.items():
+        by_height.setdefault(1 + term.count("\n"), {})[q] = term
+    for page, part in enumerate(text.split("\f") if doc == "pdf" else [text], 1):
+        if page != req.get("physical_page", page):
+            continue
+        lines = part.splitlines()
+        selected = bounds(lines, req)
+        if selected is None:
+            continue
+        first, stop = selected
+        for i in range(first, stop):
+            for height, needles in by_height.items():
+                end = i + height
+                if end > stop:
+                    continue
+                snippet = lines[i] if height == 1 else "\n".join(lines[i:end])
+                lower = snippet.casefold()
+                matches = [q for q, term in needles.items() if term in lower]
+                if not matches:
+                    continue
+                fragment = f"L{i+1}" if height == 1 else f"L{i+1}-L{end}"
+                if doc == "pdf":
+                    fragment = f"page={page}"
+                elif doc == "search_text":
+                    fragment = "search_text=" + fragment
+                yield matches, {
+                    "match_ref": ref + "#" + fragment, "snippet": snippet,
+                    "context": "\n".join(lines[max(0, i-radius):end+radius]) if radius else snippet,
+                    "line_range": [i+1, end], "physical_page": page if doc == "pdf" else None,
+                    "field": "search_text" if doc == "search_text" else "text",
+                }
+
+
+def metadata(row, info, terms):
+    fields = {k: info[k] or "" for k in ("title", "filename", "arxiv", "description")}
+    if row["id"].startswith(ORIGINALS + "/"):
+        fields["source_path"] = row["id"]
+    matches = {}
+    for field, value in fields.items():
+        lower = value.casefold()
+        for query, term in terms.items():
+            if term in lower or (field == "arxiv" and value and arxiv_id(term) == arxiv_id(value)):
+                matches.setdefault(query, {"field": field, "snippet": value, "context": value,
+                                           "match_ref": info["ref"], "line_range": None, "physical_page": None})
+    return matches
+
+
+def search(project, req, queries, key=None):
+    validate_bounds(req)
+    output = req.get("format", "compact")
+    grouped = output == "grouped"
+    if output not in ("compact", "details", "refs", "report", "grouped"):
+        raise ValueError("Expected compact, details, refs, report or grouped for search format")
+    terms = {query: query.casefold().replace("\r\n", "\n").replace("\r", "\n") for query in queries}
+    scoped = any(k in req for k in ("start_line", "end_line", "section", "physical_page"))
+    if (grouped or scoped) and (not terms or "" in terms):
+        raise ValueError("Supply nonempty queries for grouped or scoped search")
+    if "physical_page" in req and any(k in req for k in ("section", "start_line", "end_line")):
+        raise ValueError("Use physical_page separately from line or section filters")
+    attachments = req.get("attachments", "include")
+    if attachments not in ("include", "metadata", "refresh"):
+        raise ValueError("Expected include, metadata or refresh for attachments")
+    limit = positive(req["limit"], "limit") if "limit" in req else (25 if grouped else None)
+    cursor = decode_cursor(req["cursor"], "search") if "cursor" in req else None
+    if cursor and output not in ("report", "grouped"):
+        raise ValueError("Use format=grouped or report with a cursor")
+    offset = positive(cursor.get("offset"), "cursor offset") if cursor else 0
+    include = filters(project, req, key)
+    scan = bool(terms) and attachments != "metadata" and req.get("kind") in (None, "source")
+    scan_pdf = scan and not any(k in req for k in ("section", "start_line", "end_line"))
+    stamps = prepare_pdfs(project, include, attachments == "refresh") if scan_pdf else {}
+    hits, warnings, pdf_snapshots = [], [], {}
+    groups = {q: [] for q in terms}
+    with project.transaction() as db:
+        version = db.execute("SELECT version FROM state").fetchone()[0]
+        for row in db.execute(project.select_objects(db) + " ORDER BY o.rowid"):
+            if not include(row):
+                continue
+            if scoped:
+                pdf = (row["media_type"] and document_kind(row["media_type"], row["filename"]) == "pdf"
+                       and not row["search_text"])
+                if bool(pdf) != ("physical_page" in req):
+                    continue
+            info = project.info(row)
+            meta = {} if scoped else metadata(row, info, terms)
+            matched = set(meta)
+            first, pages = None, []
+            if terms:
+                text, doc, status, issues = content(project, db, row, stamps, scan)
+                if doc == "pdf" and output in ("grouped", "report"):
+                    pdf_snapshots[row["id"]] = fingerprint([status, text])
+                info["extraction_status"] = status
+                if issues:
+                    info["warnings"] = issues
+                    warnings.append({"ref": info["ref"], "title": info["title"], "warnings": issues,
+                                     "extraction_status": status})
+                if doc:
+                    counts = {}
+                    for names, loc in locations(text, doc, terms, req, info["ref"]):
+                        matched.update(names)
+                        first = first or loc
+                        if doc == "pdf" and (not pages or pages[-1] != loc["physical_page"]):
+                            pages.append(loc["physical_page"])
+                        if grouped:
+                            for q in names:
+                                meta.pop(q, None)
+                                # No single ref can contribute more than this to the requested prefix.
+                                counts[q] = counts.get(q, 0) + 1
+                                if counts[q] <= offset + limit + 1:
+                                    groups[q].append({**info, **loc})
+                        elif doc != "pdf" and len(matched) == len(terms):
+                            break
+            if grouped:
+                for q, loc in meta.items():
+                    groups[q].append({**info, **loc})
+            elif matched or not terms:
+                location = first or next(iter(meta.values()), {"snippet": None})
+                hit = {**info, **location, "matched_queries": [q for q in terms if q in matched]}
+                if pages:
+                    hit["pages"] = pages
+                hits.append(hit)
+
+    summary = {"warnings": warnings, "version": version,
+               "index_status": "partial" if warnings else "metadata_only" if attachments == "metadata" else "current"}
+    params = {k: v for k, v in req.items() if k not in ("cursor", "limit", "query", "queries", "session")}
+    def signature(names):
+        return fingerprint([project.project, version, params, names, pdf_snapshots])
+
+    if cursor and cursor.get("signature") != signature(queries):
+        raise ValueError("Stale or mismatched search cursor. Restart the search.")
+
+    def paging(names, more):
+        token = encode_cursor(kind="search", signature=signature(names), offset=offset+limit) if more else None
+        return {"has_more": more, "next_cursor": token}
+
+    stop = offset + limit if limit else None
+    if grouped:
+        results = []
+        for q in queries:
+            entries = groups[q]
+            entries.sort(key=lambda hit: rank(hit, {terms[q]}), reverse=True)
+            page = entries[offset:stop]
+            for hit in page:
+                hit["columns"] = columns(hit["snippet"], terms[q])
+            results.append({"query": q, "hits": page, **paging([q], len(entries) > stop)})
+        return {**summary, "groups": results, **paging(queries, any(g["has_more"] for g in results))}
+    if terms:
+        hits.sort(key=lambda hit: rank(hit, {terms[q] for q in hit["matched_queries"]}), reverse=True)
+    items = hits[offset:stop]
+    if output == "report":
+        return {**summary, "items": items, **paging(queries, stop is not None and len(hits) > stop)}
+    if output == "refs":
+        return [hit["ref"] for hit in items]
+    if output == "compact":
+        def compact(hit):
+            keys = ["ref", "title", "matched_queries", "warnings"]
+            if hit["media_type"] and hit.get("field") in ("text", "search_text"):
+                keys.append("match_ref")
+            return {k: hit[k] for k in keys if k in hit}
+        return [compact(hit) for hit in items]
+    return items

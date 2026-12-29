@@ -1,71 +1,148 @@
 {
   "create": {
-    "description": "Create a page, store original text with kind=source, or attach a file.",
+    "description": "Create a page, archive original text with kind=source or attach a file. Use wiki_batch for multiple objects.",
     "required": [],
     "properties": {
-      "text": {"type": "string", "description": "Page body"},
-      "title": {"type": "string", "description": "Display title"},
-      "description": {"type": "string", "description": "Description"},
-      "kind": {"type": "string", "description": "page or source"},
-      "attachment_path": {"type": "string", "description": "Attachment file path on the MCP host, relative to project directory or absolute"},
-      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
+      "text": {"type": "string", "description": "Page or source body"},
+      "title": {"type": "string"},
+      "description": {"type": "string"},
+      "arxiv": {"type": "string", "description": "Paper identifier, e.g. 2410.16682"},
+      "kind": {"type": "string", "enum": ["page", "source"]},
+      "attachment_path": {"type": "string", "description": "Path on the host, relative to the project directory or absolute"},
+      "search_text": {"type": "string", "description": "Optional searchable transcript for an attachment. Replaces automatic extraction in search. The original stays intact."},
+      "project": {"type": "string", "description": "Defaults to the current project."}
     }
   },
   "edit": {
-    "description": "Edit one field atomically: supply before/after or edits (an array of before/after pairs). Each passage must match uniquely without overlap in the original field.",
+    "description": "Edit one field atomically. Supply before/after or edits. Each passage must match uniquely without overlap in the original field. Use expected_revision to reject stale writes and wiki_batch for multiple refs or a preview.",
     "required": ["ref"],
     "properties": {
       "ref": {"type": "string", "description": "Object or editable INDEX ref"},
       "before": {"type": "string", "description": "Old passage"},
       "after": {"type": "string", "description": "Replacement"},
-      "field": {"type": "string", "description": "text, title or description"},
-      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
+      "field": {"type": "string", "enum": ["text", "title", "description", "arxiv"]},
+      "expected_revision": {"type": "integer", "minimum": 1},
+      "project": {"type": "string"},
       "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}}, "additionalProperties": false}}
     }
   },
   "delete": {
-    "description": "Delete a page, attachment or archived source by ref; deleting the editable INDEX clears it.",
+    "description": "Delete one object by ref. Deleting the editable INDEX clears it. Use wiki_batch for multiple refs.",
     "required": ["ref"],
     "properties": {
-      "ref": {"type": "string", "description": "Page or source ref."},
-      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
+      "ref": {"type": "string"},
+      "expected_revision": {"type": "integer", "minimum": 1},
+      "project": {"type": "string"}
+    }
+  },
+  "batch": {
+    "description": "Apply ordered create, edit and delete operations across refs in one project. Atomic by default. Returns ok, committed and ordered items with ok/ref/revision/error/conflict. Preview with dry_run. Supply the same idempotency_key and manifest for a safe retry.",
+    "required": ["operations"],
+    "properties": {
+      "project": {"type": "string", "description": "One target project for the whole batch."},
+      "atomic": {"type": "boolean", "default": true, "description": "False commits successful operations even if others fail."},
+      "dry_run": {"type": "boolean", "default": false, "description": "Validate and preview edits without publishing changes or consuming the key."},
+      "idempotency_key": {"type": "string", "minLength": 1},
+      "expected_revision": {"type": "object", "description": "Optional map from edit or delete refs to required revisions.", "additionalProperties": {"type": "integer", "minimum": 1}},
+      "operations": {
+        "type": "array", "minItems": 1,
+        "items": {
+          "type": "object", "required": ["op"], "additionalProperties": false,
+          "properties": {
+            "op": {"type": "string", "enum": ["create", "edit", "delete"]},
+            "ref": {"type": "string", "description": "Required for edit and delete."},
+            "expected_revision": {"type": "integer", "minimum": 1},
+            "kind": {"type": "string", "enum": ["page", "source"]},
+            "text": {"type": "string"},
+            "title": {"type": "string"},
+            "description": {"type": "string"},
+            "arxiv": {"type": "string"},
+            "attachment_path": {"type": "string", "description": "Create from a file on the host."},
+            "search_text": {"type": "string", "description": "Search this supplied transcript instead of extracting the attachment."},
+            "alias": {"type": "string", "description": "Name a create. Use {{ref:name}} in later page text or replacement strings."},
+            "field": {"type": "string", "enum": ["text", "title", "description", "arxiv"]},
+            "before": {"type": "string"},
+            "after": {"type": "string"},
+            "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}}, "additionalProperties": false}}
+          }
+        }
+      }
     }
   },
   "list": {
-    "description": "Browse in creation order, INDEX first. Returns an array if it fits. More results or explicit paging return {items, next_cursor}. Pass next_cursor as cursor with the same project and format until null. Prefer INDEX.md or wiki_search for discovery.",
+    "description": "Browse in creation order, INDEX first. Set structured=true for {items, next_cursor, has_more} at any size. Legacy unpaged small lists return an array. Pass next_cursor as cursor with the same project and format.",
     "required": [],
     "properties": {
-      "format": {"type": "string", "description": "details (default) or refs"},
-      "limit": {"type": "integer", "minimum": 1, "description": "Page size, default 25. Supply for consistent paged output."},
-      "cursor": {"type": "string", "description": "Continuation from next_cursor. Omit on the first page."},
-      "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
-      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."}
+      "format": {"type": "string", "enum": ["details", "refs"]},
+      "structured": {"type": "boolean"},
+      "limit": {"type": "integer", "minimum": 1, "description": "Page size, default 25."},
+      "cursor": {"type": "string"},
+      "session": {"type": "string"},
+      "project": {"type": "string"}
     }
   },
   "read": {
-    "description": "Read a ref or ordered refs. Use #L2-L4 for text, including text attachments. PDF text extraction can omit or misread characters. Check warnings and verify suspect text with the page image, e.g. #page=14 for physical page 14. INDEX.md has editable text and a title preview. Use wiki_list to browse pages of results.",
+    "description": "Read one ref or ordered refs. Select inclusive text lines, a Markdown section or paragraph. max_chars limits each ref. Resume one ref with cursor. PDF physical_page is separate from lines. Check extraction_status and warnings. Legacy #L2-L4 and #page=14 work.",
     "required": [],
     "properties": {
-      "part": {"type": ["string", "object"]},
+      "part": {
+        "description": "Legacy fragment or one media locator. Prefer named selectors for text and PDF.",
+        "oneOf": [
+          {"type": "string", "description": "L2-L4, page=14, t=1,3 or xywh=0,0,100,80"},
+          {"type": "object", "required": ["lines"], "additionalProperties": false, "properties": {"lines": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"type": "integer", "minimum": 1}}}},
+          {"type": "object", "required": ["page"], "additionalProperties": false, "properties": {"page": {"type": "integer", "minimum": 1}}},
+          {"type": "object", "required": ["time"], "additionalProperties": false, "properties": {"time": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}}}},
+          {"type": "object", "required": ["xywh"], "additionalProperties": false, "properties": {"xywh": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "integer", "minimum": 0}}}}
+        ]
+      },
       "ref": {"type": "string", "description": "Logical path or [[wiki link]] from the index or search results."},
-      "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
-      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
-      "refs": {"type": "array", "items": {"type": "string"}}
+      "refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+      "start_line": {"type": "integer", "minimum": 1, "description": "First line, inclusive."},
+      "end_line": {"type": "integer", "minimum": 1, "description": "Last line, inclusive."},
+      "section": {"type": "string", "description": "First matching Markdown heading including nested subsections."},
+      "paragraph": {"type": "integer", "minimum": 1, "description": "Blank-line-separated block in the section or document."},
+      "context_lines": {"type": "integer", "minimum": 0, "description": "Additional lines before and after selection."},
+      "max_chars": {"type": "integer", "minimum": 1, "description": "Unicode characters per ref, including context."},
+      "physical_page": {"type": "integer", "minimum": 1, "description": "One-based physical PDF page, with image if supported."},
+      "cursor": {"type": "string", "description": "Resume with the same ref and its next_cursor. Stale revisions are rejected."},
+      "view": {"type": "string", "enum": ["search_text"], "description": "Read the supplied attachment transcript."},
+      "structured": {"type": "boolean", "description": "Include reference and revision metadata for textual sources."},
+      "session": {"type": "string"},
+      "project": {"type": "string"}
     }
   },
   "search": {
-    "description": "Find literal terms in notes, text attachments and extracted PDF text, once per ref. Read match_ref for the first matching page or line. For missing results use format=report to check extraction warnings.",
+    "description": "Search current pages, sources, text attachments and PDFs. Choose format=grouped for independent queries, multiple matching lines per ref, context and cursors. Legacy formats merge queries and share one limit. Read hit.match_ref for evidence.",
     "required": [],
     "properties": {
-      "query": {"type": "string", "description": "Text to find."},
-      "kind": {"type": "string", "description": "index, page or source"},
+      "query": {"type": "string"},
+      "queries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+      "format": {"type": "string", "enum": ["compact", "details", "refs", "report", "grouped"], "description": "grouped returns groups[].hits per query. report returns merged items. Both include extraction warnings and next_cursor."},
+      "limit": {"type": "integer", "minimum": 1, "description": "Per query for grouped (default 25). Shared for merged formats (default all)."},
+      "cursor": {"type": "string", "description": "Resume the same grouped or report search. To resume one group use its query and next_cursor with identical filters."},
+      "ref": {"type": "string", "description": "Restrict to this page or source."},
+      "kind": {"type": "string", "enum": ["index", "page", "source"]},
+      "title": {"type": "string", "description": "Exact title, ignoring case."},
+      "arxiv": {"type": "string", "description": "Exact paper ID in metadata, title or filename."},
+      "updated_after": {"type": "string", "description": "Inclusive ISO 8601 lower bound, UTC by default."},
+      "updated_before": {"type": "string", "description": "Inclusive ISO 8601 upper bound, UTC by default."},
       "media_type": {"type": "string", "description": "MIME pattern"},
-      "session": {"type": "string", "description": "Optional host session identifier. Reads always use current notes."},
-      "format": {"type": "string", "description": "compact, details (snippet and matching PDF pages), refs or report (items and warnings, even for nonmatches)"},
-      "attachments": {"type": "string", "description": "include (default), metadata (skip attachment bodies), or refresh (re-extract PDFs)"},
-      "project": {"type": "string", "description": "Optional project name. Defaults to the current project."},
-      "queries": {"type": "array", "items": {"type": "string"}},
-      "limit": {"type": "integer", "minimum": 1, "description": "Optional number of top matches. Omit for all."}
+      "section": {"type": "string", "description": "Restrict to a Markdown section."},
+      "start_line": {"type": "integer", "minimum": 1},
+      "end_line": {"type": "integer", "minimum": 1},
+      "context_lines": {"type": "integer", "minimum": 0},
+      "physical_page": {"type": "integer", "minimum": 1, "description": "Restrict to this physical PDF page."},
+      "attachments": {"type": "string", "enum": ["include", "metadata", "refresh"], "description": "Include extracted bodies by default, skip them with metadata, or refresh cached PDFs."},
+      "session": {"type": "string"},
+      "project": {"type": "string"}
+    }
+  },
+  "check": {
+    "description": "Inspect local wiki links, backlinks, broken targets, orphans and duplicate content. External links are listed separately. No changes.",
+    "required": [],
+    "properties": {
+      "ref": {"type": "string", "description": "Optionally focus on one target and its incoming or outgoing links."},
+      "project": {"type": "string"}
     }
   }
 }

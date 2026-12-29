@@ -5,6 +5,7 @@ import sqlite3
 import sys
 
 from integrations.bridge import run_request
+from plugin.ranges import READ_OPTIONS
 
 
 VERSION = json.loads((Path(__file__).resolve().parents[1] / "package.json").read_text(encoding="utf-8"))["version"]
@@ -15,9 +16,11 @@ for op, spec in json.loads(Path(__file__).with_name("tools.json").read_text(enco
     TOOLS[name] = {"name":name, "description":spec.pop("description"),
                    "inputSchema":{"type":"object", "additionalProperties":False, **spec}}
 
-TOOLS["wiki_create"]["inputSchema"]["properties"]["attachment"] = {
+attachment = {
     "type": "object", "properties": {k: {"type": "string"} for k in ("base64","filename","media_type")},
     "required": ["base64", "filename"]}
+TOOLS["wiki_create"]["inputSchema"]["properties"]["attachment"] = attachment
+TOOLS["wiki_batch"]["inputSchema"]["properties"]["operations"]["items"]["properties"]["attachment"] = attachment
 
 
 def tool_result(value, error=False):
@@ -41,7 +44,10 @@ def tool_result(value, error=False):
             payload = {"type":"resource", "resource":{"uri":meta["ref"], "mimeType":mime, "blob":data}}
         return {"content":[{"type":"text","text":json.dumps(meta,ensure_ascii=False)}, payload], "isError":False}
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-    return {"content": [{"type": "text", "text": text}], "isError": error}
+    reply = {"content": [{"type": "text", "text": text}], "isError": error}
+    if error:
+        reply["structuredContent"] = value if isinstance(value, dict) else {"error": text}
+    return reply
 
 
 def call_tool(project_dir, name, arguments, *, image_only=False):
@@ -52,17 +58,11 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     for key, value in arguments.items():
         if key not in schema["properties"]:
             return tool_result(f"Unknown argument: {key}", error=True)
-        field_type = schema["properties"][key]["type"]
-        if field_type == "integer":
-            if type(value) is not int:
-                return tool_result(f"Expected an integer for {key}", error=True)
-            continue
-        if field_type == "array":
-            if not isinstance(value, list):
-                return tool_result(f"Expected an array for {key}", error=True)
-            continue
-        if not isinstance(value, str) and not (key in ("part", "attachment") and isinstance(value, dict)):
-            return tool_result(f"Expected a string for {key}", error=True)
+        spec = schema["properties"][key]
+        types = {option["type"] for option in spec.get("oneOf", [spec])}
+        actual = {bool: "boolean", int: "integer", str: "string", list: "array", dict: "object"}.get(type(value))
+        if actual not in types:
+            return tool_result(f"Expected {' or '.join(sorted(types))} for {key}", error=True)
 
     op = name[len("wiki_"):]
     request = {"op": op, **arguments}
@@ -78,7 +78,12 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     except (KeyError, ValueError, TypeError, sqlite3.Error) as exc:
         return tool_result(str(exc), error=True)
     if op != "read":
-        return tool_result(result)
+        reply = tool_result(result)
+        data = {"items": result} if isinstance(result, list) else result
+        if op == "list":
+            data = {**data, "next_cursor": data.get("next_cursor"), "has_more": data.get("next_cursor") is not None}
+        reply["structuredContent"] = data
+        return reply
     if "refs" in request:
         rows = result
         reply = {"content": [block for row in rows for block in tool_result(row)["content"]],
@@ -87,7 +92,16 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         rows = [result]
         # An original text must reach the model verbatim, even if it looks like JSON.
         plain = isinstance(result, dict) and result.get("kind") == "source" and result.get("representation") == "text"
-        reply = tool_result(result["text"] if plain else result)
+        if arguments.get("structured") or any(k in arguments for k in READ_OPTIONS) or (isinstance(result, dict) and "view" in result):
+            plain = False
+        reply = tool_result(result["text"] if plain else result, error=isinstance(result, dict) and "error" in result)
+    # Keep binary payloads in native content blocks, and expose ordered metadata
+    # and text directly to clients that understand MCP structured tool results.
+    reply["structuredContent"] = {"items": [
+        {k: v for k, v in row.items() if k not in ("data", "page_png")} if isinstance(row, dict)
+        else {"ref": request.get("ref"), "text": row}
+        for row in rows
+    ]}
     receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
                 if isinstance(row,dict) and row.get("representation") in ("text", "original", "document")]
     if receipts:
@@ -141,6 +155,16 @@ class Connection:
             if not isinstance(arguments, dict):
                 return rpc_error(request_id, -32602, "Expected an object for tool arguments")
             result = call_tool(self.project_dir, name, arguments, image_only=self.image_only)
+            # Codex prefers structuredContent over *all* content blocks. Keep
+            # original media, verbatim source text and legacy arrays deliverable.
+            if self.image_only and not result["isError"]:
+                legacy = not arguments.get("structured") and (
+                    name in ("wiki_create", "wiki_edit", "wiki_delete", "wiki_list")
+                    or (name == "wiki_search" and arguments.get("format") not in ("report", "grouped"))
+                    or (name == "wiki_read" and not any(k in arguments for k in READ_OPTIONS))
+                )
+                if legacy or any(block["type"] != "text" for block in result["content"]):
+                    result.pop("structuredContent", None)
         else:
             return rpc_error(request_id, -32601, "Method not found")
         return {"jsonrpc": "2.0", "id": request_id, "result": result}
