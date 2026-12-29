@@ -63,7 +63,10 @@ def usage(rs):
 
 def service(r):
     return round(
-        sum(c["ms"] for c in calls(r)) + sum(c["ms"] for c in r["memory"]) + sum(r.get("sql_ms", [])), 3
+        math.fsum(c["ms"] for c in calls(r))
+        + math.fsum(c["ms"] for c in r["memory"])
+        + math.fsum(r.get("sql_ms", [])),
+        3,
     )
 
 
@@ -204,7 +207,7 @@ def summary(steps):
     active = [service(r) for r in answers]
     api = [x["api_ms"] for x in c]
     wall = [r["ms"] for r in answers]
-    local = [sum(z["ms"] for z in r["memory"]) for r in answers]
+    local = [math.fsum(z["ms"] for z in r["memory"]) for r in answers]
     n = out["correct"]
     return dict(
         **out,
@@ -218,9 +221,9 @@ def summary(steps):
         source_bytes=sum(r["bytes_in"] for r in writes),
         final_bytes=sum(storage.values()),
         stores=len(storage),
-        prepare_ms=round(sum(r["init_ms"] for r in writes), 3),
-        write_wall_ms=round(sum(r["elapsed"] for r in writes), 3),
-        write_api_ms=round(sum(t["api_ms"] for r in writes for t in calls(r)), 3),
+        prepare_ms=round(math.fsum(r["init_ms"] for r in writes), 3),
+        write_wall_ms=round(math.fsum(r["elapsed"] for r in writes), 3),
+        write_api_ms=round(math.fsum(t["api_ms"] for r in writes for t in calls(r)), 3),
         write_generations=sum(x["label"] != "archive" for x in e),
         write_invalid=sum(bool(x["result"] and not x["result"]["valid"]) for x in e),
         write_refused=sum((x["result"] or {}).get("refused", 0) for x in e),
@@ -232,13 +235,13 @@ def summary(steps):
         api_p95_ms=pct(api, 0.95),
         local_p50_ms=pct(local, 0.5),
         local_p95_ms=pct(local, 0.95),
-        local_sql_ms=round(sum(sum(r.get("sql_ms", [])) for r in answers), 3),
+        local_sql_ms=round(math.fsum(t for r in answers for t in r.get("sql_ms", [])), 3),
         memory_calls=sum(x["action"] != "OPEN" for x in tool),
         memory_chars=sum(r["memory_chars"] for r in answers),
         clipped=sum(x["clipped"] for x in tool),
         tool_errors=sum(x["error"] for x in tool),
         embeddings=sum(x.get("embeddings", 0) for x in v),
-        embedding_ms=round(sum(x.get("embedding_ms", 0) for x in v), 3),
+        embedding_ms=round(math.fsum(x.get("embedding_ms", 0) for x in v), 3),
     )
 
 
@@ -247,7 +250,7 @@ def prefixes(steps):
     result = []
     for row in steps:
         used += tokens([row])
-        prices += sum(c["list_cost"] for c in calls(row))
+        prices += math.fsum(c["list_cost"] for c in calls(row))
         if row["type"] == "answer":
             finished += 1
             correct += int(row["correct"])
@@ -479,7 +482,7 @@ def timed_table(samples):
         if "points" in r:
             cumulative = 0
             for p in r["points"]:
-                cumulative += sum(x["wall_us"] for x in p["archive"])
+                cumulative += math.fsum(x["wall_us"] for x in p["archive"])
                 grouped["scale", r["method"], p["n"]].append(
                     dict(**p, cumulative=cumulative, source_bytes=p["n"] * 4096)
                 )
@@ -498,7 +501,7 @@ def timed_table(samples):
             disk_ratio=round(sum(r["storage"] for r in batch) / sum(r["source_bytes"] for r in batch), 4),
             archive_p50_ms=pct([p["cumulative"] / 1000 for p in batch], 0.5) if n else "",
             marginal_ms_per_doc=pct(
-                [sum(part["wall_us"] for part in p["archive"]) / 1000 / p["added"] for p in batch], 0.5
+                [math.fsum(part["wall_us"] for part in p["archive"]) / 1000 / p["added"] for p in batch], 0.5
             )
             if n
             else "",
@@ -546,7 +549,7 @@ def trajectory_table(trajectories):
             solver_tokens=total["tokens"] - tokens(write),
             bound_posts=len(run["binding"]["checks"]),
             tool_calls=sum(a["metrics"]["tool_calls"] for a in actions),
-            end_to_end_s=round(sum(a["elapsed"] for a in actions), 3),
+            end_to_end_s=round(math.fsum(a["elapsed"] for a in actions), 3),
             **total,
         )
         out.append(row)
@@ -619,8 +622,8 @@ def trace_table(rows):
         sample = [q for p in parts for q in p["queries"] if q["cap"] == cap]
         stock = [pct([e["stock"]["wall_us"] / 1000 for e in q["items"]], 0.5) for q in sample]
         fast = [pct([e["filtered"]["wall_us"] / 1000 for e in q["items"]], 0.5) for q in sample]
-        builds = sum(p["build"]["wall_us"] / 1000 for p in parts)
-        delta = sum(stock) - sum(fast)
+        builds = math.fsum(p["build"]["wall_us"] / 1000 for p in parts)
+        delta = math.fsum(stock) - math.fsum(fast)
         output.append(
             dict(
                 track=name,
@@ -630,10 +633,10 @@ def trace_table(rows):
                 median_extra_bytes=pct([p["index_bytes"] for p in parts], 0.5),
                 stock_p50_ms=pct(stock, 0.5),
                 filtered_p50_ms=pct(fast, 0.5),
-                stock_ms=round(sum(stock), 3),
-                filtered_ms=round(sum(fast), 3),
+                stock_ms=round(math.fsum(stock), 3),
+                filtered_ms=round(math.fsum(fast), 3),
                 build_ms=round(builds, 3),
-                combined_ms=round(sum(fast) + builds, 3),
+                combined_ms=round(math.fsum(fast) + builds, 3),
                 net_saved_ms=round(delta - builds, 3),
                 break_even_queries_per_batch=round(builds * len(sample) / (delta * len(parts)), 2)
                 if delta > 0

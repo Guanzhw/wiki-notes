@@ -204,6 +204,19 @@ class Tests(unittest.TestCase):
             finally:
                 state.close()
 
+    def test_trace_rounding_is_independent_of_input_order(self):
+        from itertools import permutations
+
+        # At this half-microsecond boundary a running float sum rounds differently on Python 3.11.
+        for durations in permutations((17762, 20072, 3214.5)):
+            batch = [
+                dict(project="sql", arm="index", queries=[], index_bytes=32, build={"wall_us": n})
+                for n in durations
+            ]
+            (row,) = metrics.trace_table(batch)
+            self.assertEqual(41.048, row["build_ms"])
+            self.assertEqual(-41.048, row["net_saved_ms"])
+
     def test_candidate_grams_are_not_evidence(self):
         from .literal import Membership, Snapshot, originals, probe, terms
         from .cases import Doc
