@@ -1,0 +1,191 @@
+"""Private replay checks. This module cannot start generation. Re-export only numeric evidence."""
+
+from collections import Counter
+import copy
+import gzip
+
+from .cases import Database, Doc, PROFILES, handover, long_case, select_lme, upstream
+from .meter import CEILINGS, RUN, digest, load, obj, packet
+from .metrics import calls, check, track
+
+
+def clean(rows):
+    data = copy.deepcopy(rows)
+    for r in data:
+        r.pop("answer_hash", None)
+        for c in calls(r):
+            c.pop("checks", None)
+    return data
+
+
+def export(path, rows):
+    body = "".join(packet(r) + "\n" for r in rows)
+    path.parent.mkdir(exist_ok=True, parents=True)
+    path.write_bytes(gzip.compress(body.encode(), mtime=0))
+
+
+def answer_value(item, run=RUN):
+    final = load(run / "private" / (item["receipts"][-1]["key"] + ".json"))
+    if final["receipt"]["finish"] != "stop" or item["failure"] in (
+        "timeout",
+        "memory_limit",
+        "budget",
+        "invalid",
+    ):
+        return ""
+    message = obj(final["content"])
+    result = message.get("content", "")
+    if type(result) not in (int, float, str):
+        return ""
+    return str(result).strip()
+
+
+def private_match(rows, root, sealed=True):
+    expected = {r["key"]: r for t in rows for r in calls(t)}
+    exists = {p.stem for p in (root / "private").glob("*.json")}
+    if sealed:
+        assert set(expected) == exists, (set(expected) - exists, exists - set(expected))
+        failed = [load(p) for p in (root / "failures").glob("*.json")]
+        rejected = [e for c in expected.values() for e in c["retries"]]
+        assert Counter(packet(e) for e in rejected) == Counter(packet(e) for e in failed)
+    for key, c in expected.items():
+        assert load(root / "private" / (key + ".json"))["receipt"] == c
+        assert all(c["checks"][k] < CEILINGS[k] for k in CEILINGS)
+    return dict(receipts=len(expected), total_private=len(exists))
+
+
+def verify_database():
+    db = Database(upstream())
+    try:
+        stats = Counter()
+        for r in db.task.instances:
+            cells = db.task._conn.execute(r["sql"]).fetchmany(2)
+            assert len(cells) == len(cells[0]) == 1
+            assert db.task._evaluate_answer(str(cells[0][0]), r)
+            stats[r["answer_type"]] += 1
+        return dict(stats)
+    finally:
+        db.close()
+
+
+def data(root=RUN):
+    return [load(f) for f in sorted((root / "records").glob("*.json"))]
+
+
+def check_inputs(records, root, include_long):
+    reference, keys = {}, {}
+    for i in range(len(PROFILES)):
+        for b, (docs, items) in enumerate(handover(i), 1):
+            reference[f"h{i + 1}", b] = docs
+            keys.update({x.key: x for x in items})
+    if include_long:
+        for i, row in enumerate(select_lme(), 1):
+            docs, items = long_case(row)
+            reference[f"l{i:02d}", 1] = docs
+            keys.update({x.key: x for x in items})
+    for w in records:
+        if w["type"] != "write" or w["arm"] == "none":
+            continue
+        b = w["block"]
+        if w["project"] == "sql":
+            ids = range(5 * (b - 2) + 1, 5 * (b - 1) + 1)
+            docs = [Doc(**load(root / "donors" / f"{i}.json")) for i in ids]
+            assert [d.key for d in docs] == [f"S{i:02d}" for i in ids]
+        else:
+            docs = reference[w["project"], b]
+        assert [digest(d.text) for d in docs] == w["inputs"]
+        assert sum(len(d.text.encode()) for d in docs) == w["bytes_in"]
+    return keys
+
+
+def verify_rows(rows, root=RUN, full=True):
+    check(rows, full)
+    stats = private_match(rows, root, sealed=full)
+    keys = check_inputs(rows, root, any(track(r) == "long" for r in rows))
+    db = Database(upstream())
+    seen = Counter()
+    try:
+        for r in rows:
+            if r["type"] != "answer":
+                continue
+            text = answer_value(r, root)
+            assert digest(text) == r["answer_hash"], r["key"]
+            if track(r) == "sql":
+                q = db.task.instances[int(r["id"][1:]) - 1]
+                right = db.task._evaluate_answer(text, q)
+            else:
+                item = keys[r["id"]]
+                right = item.grade(text, [], [])["correct"]
+                assert r["required_lines"] == len(item.evidence)
+                assert r["required"] == sorted(set(k for k, _ in item.evidence))
+                assert set(r["shown"]) <= set(r["required"])
+            assert right == r["correct"], r["key"]
+            seen[track(r)] += 1
+    finally:
+        db.close()
+    stats["rescored"] = dict(seen)
+    stats["checked_batches"] = sum(r["type"] == "write" and r["arm"] != "none" for r in rows)
+    return stats
+
+
+def replay_sql(rows, root=RUN):
+    """Repeat the official task offline from actual JSON actions, independently of the solve loop."""
+    db = Database(upstream())
+    stats = Counter()
+    changed = []
+    try:
+        for r in rows:
+            if r["type"] != "answer" or r["project"] != "sql":
+                continue
+            n = int(r["id"][1:])
+            db.task._current_question_idx = n - 1
+            db.task._queries_this_question = 0
+            db.task._awaiting_action = True
+            obs = []
+            for i, c in enumerate(calls(r)):
+                end = i == len(calls(r)) - 1
+                candidate = obj(load(root / "private" / (c["key"] + ".json"))["content"])
+                if end and r["failure"] not in (None, "budget"):
+                    result = db.step("ANSWER", "", timeout=r["failure"] == "timeout")
+                    break
+                action = str(candidate["action"]).upper()
+                if action in ("SEARCH", "READ"):
+                    continue
+                value = str(candidate["content"]).strip()
+                result = db.step(action, value)
+                if result.observation.instance_complete:
+                    break
+                obs.append(digest(result.observation.content))
+            assert result.observation.instance_complete
+            assert result.instance_outcome.success == r["correct"]
+            assert result.instance_outcome.reward == r["reward"]
+            assert result.instance_outcome.metadata["num_queries"] == r["queries"]
+            stats["grades"] += 1
+            stats["observations"] += len(obs)
+            if obs != r["observations"]:
+                changed.append(r["key"])
+            if r["arm"] == "none":
+                original = Doc(**load(root / "donors" / f"{n}.json"))
+                assert original.body.endswith("FEEDBACK:\n" + result.observation.content)
+                stats["control_feedback"] += 1
+    finally:
+        db.close()
+    return {**stats, "nonidentical_observations": changed}
+
+
+def check_scale(rows):
+    seen = set()
+    for r in rows:
+        name = r["method"], r["repeat"]
+        assert name not in seen
+        seen.add(name)
+        prev = 0
+        for j, b in enumerate(r["points"]):
+            assert b["n"] == (8, 32, 128, 512)[j] and b["added"] == b["n"] - prev
+            assert all(len(b[key]) == 30 for key in ("open", "search", "read"))
+            assert len(b["archive"]) == (
+                b["added"] if name[0] == "notes-single" else (b["added"] + 15) // 16
+            )
+            assert b["storage"] > 0
+            prev = b["n"]
+    assert len(seen) == 12

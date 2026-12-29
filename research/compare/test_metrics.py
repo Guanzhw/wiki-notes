@@ -1,0 +1,110 @@
+"""Evidence and accounting invariants without access to the live key."""
+
+from pathlib import Path
+import random
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from . import metrics
+from . import meter
+from .replay import Playback
+
+
+def call(inbound, outbound, *, cached=0, reasoning=0):
+    return dict(
+        input=inbound,
+        output=outbound,
+        cached=cached,
+        reasoning=reasoning,
+        list_cost=1.0,
+        cost=0.0,
+        allowance=0.6,
+        finish="stop",
+        retries=[],
+    )
+
+
+def write(n):
+    return dict(type="write", events=[dict(receipts=[call(n, 0)])])
+
+
+def answer(n, correct=True):
+    return dict(type="answer", receipts=[call(n, 0)], correct=correct, grounded=correct, required=["S01"])
+
+
+class Tests(unittest.TestCase):
+    def test_subfields_never_increase_total(self):
+        # A real length-limited response reported four more reasoning than completion tokens.
+        rng = random.Random(77)
+        for extra in range(10):
+            expected = 0
+            batch = []
+            for _ in range(10):
+                n = rng.randrange(1, 5000)
+                out = rng.randrange(1, 1201)
+                expected += n + out
+                batch.append(dict(type="answer", receipts=[call(n, out, cached=n, reasoning=out + extra)]))
+            self.assertEqual(metrics.tokens(batch), expected)
+            self.assertEqual(metrics.usage(batch)["token_detail_anomalies"], 10 if extra else 0)
+
+    def test_prefix_includes_maintenance_and_wrong(self):
+        s = [write(7000), answer(4000, False), answer(1), write(9000), answer(1)]
+        first, second, third = list(metrics.budgets(s))[:3]
+        self.assertEqual((0, 0, 7000), (first["done"], first["correct"], first["spent"]))
+        self.assertEqual((2, 1, 11001), (second["done"], second["correct"], second["spent"]))
+        self.assertEqual((3, 2, 20002), (third["done"], third["correct"], third["spent"]))
+        t = list(metrics.targets(s))
+        self.assertEqual(20002, t[0]["spent"])
+        self.assertEqual("", t[1]["spent"])
+
+    def test_budget_monotone(self):
+        rng = random.Random(24)
+        for n in (3, 7, 18, 52):
+            stages = [write(rng.randrange(50000))] + [
+                answer(rng.randrange(100000), rng.choice([False, True])) for _ in range(n)
+            ]
+            before = 0
+            for r in metrics.budgets(stages):
+                self.assertGreaterEqual(r["correct"], before)
+                self.assertLessEqual(r["spent"], r["budget"])
+                before = r["correct"]
+
+    def test_cold_and_shared_scenarios(self):
+        rows = []
+        for arm in metrics.ARMS:
+            for block in (1, 2):
+                if block > 1 or arm == "none":
+                    rows.append(
+                        dict(answer(1), project="sql", arm=arm, id=str(block), block=block, cap=12000)
+                    )
+                for cap in (12000, 2000):
+                    if arm == "none" and cap == 2000:
+                        continue
+                    rows.append(dict(answer(1), project="h1", arm=arm, id=str(block), block=block, cap=cap))
+        for arm in metrics.ARMS:
+            self.assertEqual(["none", arm], [r["arm"] for r in metrics.scenario(rows, "sql", arm)])
+            self.assertTrue(
+                all(
+                    r["cap"] == (12000 if arm == "none" else 2000)
+                    for r in metrics.scenario(rows, "tight", arm)
+                )
+            )
+
+    def test_replay_missing_never_posts(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(meter, "RUN", Path(tmp)),
+            patch.object(meter.CLIENT, "post", side_effect=AssertionError("network disabled")),
+        ):
+            with self.assertRaises(FileNotFoundError):
+                Playback("absent", {"solve_prompts": 0}, "solve").call([])
+
+    def test_compare_wins_lower_regret(self):
+        left, right = [], []
+        for i in range(1, 7):
+            row = dict(type="answer", id=i, project="sql", block=i, correct=True)
+            left.append(dict(row, regret=i))
+            right.append(dict(row, regret=i + 1))
+        rec = metrics.paired("sql", left, right, "regret")
+        self.assertEqual((5, 5, 1), (rec["pairs"], rec["notes_win"], rec["mean_gain"]))
