@@ -136,6 +136,9 @@ def provider_tool_turn(app, server, thread, tool, arguments, raw=False):
                if item.get('type') == 'function_call_output' and item.get('call_id') == call_id]
     if raw:
         return output
+    # Some Codex versions prefix string results with provider timing information.
+    if isinstance(output, str) and output.startswith("Wall time: ") and "\nOutput:\n" in output:
+        return output.split("\nOutput:\n", 1)[1]
     return output if isinstance(output, str) else output[-1]['text']
 
 
@@ -326,6 +329,19 @@ class CodexIntegration(unittest.TestCase):
                 app.turn(thread)
                 http.trace_turn = False
                 return json.dumps(http.turn_requests[-1]['input']).count(needle)
+
+            title = "search-proof-" + uuid4().hex
+            bill = app.tool(writer, "wiki_create", kind="source", title=title, text="cost 41")
+            rule = app.tool(writer, "wiki_create", text="price [[" + bill["ref"] + "#L1]]")
+            answer = provider_tool_turn(app, http, reader, "wiki_search",
+                                       {"query":"price", "ref":rule["ref"], "format":"grouped", "linked_chars":80})
+            self.assertEqual(json.loads(answer)["groups"][0]["hits"][0]["linked"][0]["text"], "cost 41")
+            app.tool(writer, "wiki_edit", ref=bill["ref"], before="41", after="45")
+            self.assertEqual(context_count(reader, "updated: " + title), 1)
+            self.assertEqual(context_count(other, "updated: " + title), 0)
+            confirm = dict(op="confirm_citation", ref=rule["ref"], target=bill["ref"]+"#L1",
+                           expected_revision=1, target_revision=2)
+            self.assertTrue(app.tool(reader, "wiki_batch", operations=[confirm])["committed"])
 
             for kind, n in (('source', 2), ('page', 2), ('page', 4)):
                 title = 'panel-' + uuid4().hex

@@ -14,7 +14,7 @@
 
 ### 一次写入多页和来源
 
-`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit` 和 `delete`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
+`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit`、`delete`、`merge` 和 `confirm_citation`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
 
 ```json
 {
@@ -39,7 +39,7 @@
 - `ok` 表示是否全部通过，`committed` 表示有成功项且已提交。按输入顺序读取 `items[]`，每项都有从 0 开始的 `index`、`op`、`ok`、`ref`、`revision`、`error` 和 `conflict`。删除返回被删除的版本，清空 INDEX 返回新版本。提交后按需读回关键引用。
 - 网络或宿主中断时可用相同的幂等键、清单、原子模式和版本条件重试。项目内已提交的批次返回原回执和 `replayed=true`，包括部分成功的批次。插件仅保存请求摘要和简短回执。路径由清单指定，重放不会重读文件。修改文件后重新导入或只补交失败项要换新键。
 
-建页后请读回 INDEX，核对链接确实能到达新页。可以调用 `wiki_read(ref="INDEX.md", linked_chars=800, link_depth=2)`，对照 `linked[].ref` 和批次返回的实际引用。标题单独写成 `[[青禾验证]]` 无法定位新对象，清单中应写成 `[[{{ref:guide}}|青禾验证]]`，其中 `guide` 是同批次较早创建的别名。即使批次提交成功、坏链计数为零，少写一个右括号仍可能让导航缺失。
+建页后请读回 INDEX，核对链接确实能到达新页。可以调用 `wiki_read(ref="INDEX.md", linked_chars=800, link_depth=2)`，对照 `linked[].ref` 和批次返回的实际引用。标题单独写成 `[[青禾验证]]` 无法定位新对象，清单中应写成 `[[{{ref:guide}}|青禾验证]]`，其中 `guide` 是同批次较早创建的别名。启用 `validate_links=true` 可以捕获缺少右括号等错误。另需核实目标内容是否符合预期。
 
 批量归档时，每份文件占一项 `{"op":"create","attachment_path":"docs/report.pdf"}`，纯文本用 `{"op":"create","kind":"source","text":"原始资料"}`。相同字节的文本原件复用 ref。MCP 也可用 `attachment` 传 `filename`、`base64` 和可选的 `media_type`。OpenCode 和 Pi 还可按宿主消息中的 `attachment_number` 选择附件。
 
@@ -229,9 +229,9 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 
 `wiki_read(ref=指南引用, section="结算", linked_chars=800)` 返回选中正文和 `linked[]`。每个起点单独分配 800 个 Unicode 字符，按正文次序在本项目直连的文本原文之间共享。重复引用同一片段只读一次。根页的 `max_chars` 单独计算。省略 `linked_chars` 维持原来的读取行为。
 
-每项给出可直接回读的 `ref`（保留片段）、标题、版本、正文及 `has_more`。预算不足看 `links_truncated`，需要完整内容时再读该项的 `ref`。失效引用单独返回 `error`。只处理选区内完整的双括号引用，跳过其他项目、虚拟目录和未指定文本副本的二进制附件。PDF 图表要用 `wiki_read` 明确打开对应物理页。
+每项给出可直接回读的 `ref`（保留片段）、标题、版本、正文及 `has_more`。预算不足看 `links_truncated`，需要完整内容时再读该项的 `ref`。失效引用单独返回 `error`。按读到最后一个右括号的窗口处理双括号引用，跳过其他项目、虚拟目录和未指定文本副本的二进制附件。PDF 图表要用 `wiki_read` 明确打开对应物理页。
 
-遇到「专题 → 规则 → 依据」时，可在同一次读取中传 `linked_chars=800, link_depth=2`。层数默认 1，多层时按广度优先返回，`via` 指向引出该项的引用，`depth` 标记层数。所有层共享同一笔预算，只展开已实际返回的文本，遇到循环或共享节点按完整引用去重。关联项的当前版本也计入本会话的阅读状态。
+遇到「专题 → 规则 → 依据」时，可在同一次读取中传 `linked_chars=800, link_depth=2`。层数默认 1，多层时按广度优先返回，`via` 指向引出该项的引用，`depth` 标记层数。所有层共享同一笔预算，只展开已实际返回的文本，对相同目标的正文按完整引用去重。多页引用同一行时，分别检查各页的指纹。一条路径失效、另一条有效时，预算足够会同时返回旧路径的警告和有效路径的正文。关联项的当前版本也计入本会话的阅读状态。
 
 链接检查和预览忽略 Markdown 围栏代码、同一行内的反引号代码和反斜杠转义的开括号。选区从代码块中间开始也沿用原文的围栏状态。这是针对常用 Markdown 语法的识别，不包含完整的 Markdown 解析器。
 
@@ -245,9 +245,26 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 
 ### 原文改动后核对行引用
 
-保存本项目的文本笔记时，会为可解析的本地行引用记录当前片段指纹。已存在的旧库从升级后第一次写入前的内容开始比对。插件不会恢复升级前已经移动的证据。移除引用后指纹随之删除。无需存储原文历史。
+保存本项目的文本笔记时，会为新引用的本地行段记录内容指纹。先写引用、后补足行数时，插件在首次能完整读取该片段的正文提交上建立指纹。移除引用后指纹随之删除。插件不保存原文历史。
 
-若被引片段变化，`wiki_check` 与 `wiki_read` 的链接预览会报告 `moved`、`changed_citation`、`ambiguous_citation` 或 `out_of_range`，不把别处文字当成原证据。只有原文在新位置完整且唯一出现时才返回 `suggested_ref`。先读回建议位置、确认上下文，再编辑引用。单独按 `#L2` 打开的仍是当前第 2 行。此检查不判断同一句话在新语境中是否还支持结论。
+旧宿主写入的引用可能缺少指纹。如果目标有过修订，且没有可靠的比对依据，`wiki_check` 和关联预览会报告 `unverified_citation`，不把现在同一位置的内容当作已经验证的证据。目标仍为第一版时可按原位置读取。插件无法恢复升级前已经移动的证据。
+
+若被引片段变化，`wiki_check` 与 `wiki_read` 的链接预览会报告 `moved`、`changed_citation`、`ambiguous_citation` 或 `out_of_range`，不把别处文字当成原证据。只有原文在新位置完整且唯一出现时才返回 `suggested_ref`。先读回建议位置、确认上下文，再编辑引用。单独按 `#L2` 打开的仍是当前第 2 行。只改链接标签会保留旧指纹。如果原件内容已经改写，先重读原件核对结论，必要时改引能完整说明新依据的行段。此检查不判断同一句话在新语境中是否还支持结论。
+
+### 核实后确认同一行
+
+例如，原件把第 2 行的限额从 125 改为 160。先读取引用页，用 `wiki_read(ref=原件引用, structured=true)` 核对现行原文、适用范围和两页版本。若行号已变化，应当修改链接。如果相同行段仍能支持结论，可用下列操作明确确认。此例中引用页是第 3 版，原件是第 7 版。
+
+```json
+{"dry_run":true,"validate_links":true,"operations":[
+  {"op":"confirm_citation","ref":"wiki://lab/objects/guide","expected_revision":3,
+   "target":"wiki://lab/source-archive/originals/bill.md#L2","target_revision":7}
+]}
+```
+
+确认目标必须是该页正文里已有的本地行引用。两端版本均为必填，按执行到该步时的版本检查。预演成功后去掉 `dry_run` 再提交。若有冲突，重新核对两端。确认只更新选定引用的指纹，发生变化时引用页版本加一。不会修改正文，也不会替其他页面确认。重复确认同一内容不会增加版本。
+
+需要更正结论时可在同一批先编辑引用页、再确认，此时 `expected_revision` 要包含前一步修改带来的版本增量。只更换标签或修改周围文字不会重置旧指纹。启用严格校验时，确认涉及的页面还会按批次最终状态核查链接。
 
 ### 在事务内检查链接
 
@@ -261,7 +278,7 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 
 ### 搜索时取回命中行引用的依据
 
-`wiki_search(format="grouped", queries=["行业标准", "本地例外"], linked_chars=400)` 会在每个命中的 `linked` 中返回直接引用的文本。每次调用的每个查询组有独立的 400 字关联预算，由组内当前页所有命中按顺序分享。只展开本项目笔记、文本原件及 INDEX 的正文命中行，不展开相邻行、只命中标题的条目或附件内的双括号。依据按原始命中行定位，即使摘要被截短也可取回。查看 `links_truncated` 和单项错误，再决定是否单独阅读。
+`wiki_search(format="grouped", queries=["行业标准", "本地例外"], linked_chars=400)` 会在每个命中的 `linked` 中返回直接引用的文本。每次调用的每个查询组有独立的 400 字关联预算，由组内当前页所有命中按顺序分享。只展开本项目笔记、文本原件及 INDEX 的正文命中行，不展开相邻行、只命中标题的条目或附件内的双括号。依据按原始命中行定位，即使摘要被截短也可取回。查看 `links_truncated` 和单项错误，再决定是否单独阅读。通过搜索实际返回的关联正文和 `wiki_read` 一样计入会话的阅读状态，后续原件更新或删除时可以收到提示。单纯命中标题、预算未覆盖的原件和错误项不登记为已读。
 
 ### 合并已经确认的重复页
 
@@ -272,6 +289,8 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
   {"op":"merge","ref":"wiki://lab/objects/copy","into":"wiki://lab/objects/main","expected_revision":2,"into_revision":4}
 ]}
 ```
+
+可用顶层 `expected_revision` 同时保护待删页和保留页的初始版本。操作内的 `expected_revision` 和 `into_revision` 分别检查执行到这一步时的待删页与保留页。冲突回执的 `ref` 指向实际冲突的那一页。启用 `validate_links` 后会同时检查被改写的页面。
 
 检查 `items[].rewritten` 中的变更和差异，核实后再提交。提交时按当时的入链重算，预演不会锁住引用这些页面的其他笔记。合并必须由调用方明确指定，不自动推断两份资料的用途相同。
 

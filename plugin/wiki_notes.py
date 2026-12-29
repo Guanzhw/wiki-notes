@@ -125,6 +125,9 @@ def prepare(store, target, req, peers):
             _, shared = navigation(Project(store, name), None, shared=True)
             indexes.append(shared)
     sections = [index]
+    if state["text"].strip():
+        sections.append("If this INDEX names the topic, start with wiki_read on its linked ref. "
+                        "Check the original for missing facts or changed citations before drawing a conclusion.")
     if links:
         sections.extend(["\n## Shared projects", *links, *indexes])
     sections.append(GUIDANCE)
@@ -230,7 +233,8 @@ def route_request(store, current, request, *, peers=None, directory="."):
         with writing(project, directory, key_for) as writer:
             return writer.apply(request, key)
     if op == "search":
-        return search(project, request, values(request, "query", "queries"), key, resolve)
+        session = request.get("session") or (request.get("default_session") if target == current else None)
+        return search(project, request, values(request, "query", "queries"), key, resolve, session)
     if op == "list":
         items, next_cursor = project.list_page(request.get("limit", 25), request.get("cursor"))
         if request.get("format") != "details":

@@ -129,6 +129,17 @@ try {
   await author.tool("wiki_create", { kind: "source", text: "The final marker is cobalt-5307." });
   assert.match(await (await open(projects[0], question)).view(), /cobalt-5307/);
 
+  const bill = JSON.parse(await author.tool("wiki_create", { kind:"source", title:"Signed rule", text:"cost 41" }));
+  const rule = JSON.parse(await author.tool("wiki_create", { text:"price [[" + bill.ref + "#L1]]" }));
+  const price = await reader.rawTool("wiki_search", { query:"price", ref:rule.ref, format:"grouped", linked_chars:100 });
+  assert.equal(price.details.groups[0].hits[0].linked[0].text, "cost 41");
+  await author.tool("wiki_edit", {ref:bill.ref, before:"41", after:"45"});
+  assert.match(await reader.view(), /updated: Signed rule/);
+  const confirmed = await reader.rawTool("wiki_batch", {operations:[{op:"confirm_citation", ref:rule.ref,
+    target:bill.ref+"#L1", expected_revision:1, target_revision:2}]});
+  assert.equal(confirmed.details.committed, true);
+  assert.equal(JSON.parse(await reader.tool("wiki_read", {ref:rule.ref, linked_chars:100})).linked[0].text, "cost 45");
+
   const shared = JSON.parse(await author.tool("wiki_create", { project: "payments", kind: "source", text: "refund-key-551" }));
   await writeFile(path.join(projects[1], ".wiki-memory.json"), JSON.stringify({ shared_projects: { payments: "Refund protocol" } }));
   const isolated = await open(projects[1], question);

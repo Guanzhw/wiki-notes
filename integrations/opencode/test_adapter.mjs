@@ -210,5 +210,15 @@ test("both OpenCode adapters expose linked evidence and the reverse citation", a
     assert.equal(reverse.backlinks[0].match_ref, guide.ref + "#L1");
     const hits = await tool("search", { query:"615", format:"grouped", snippet_chars:3 });
     assert.equal(hits.groups[0].hits[0].snippet, "615");
+    const bill = await tool("create", { kind:"source", title:"Signed rule", text:"cost 41" });
+    const price = await tool("create", { text:"price [[" + bill.ref + "#L1]]" });
+    const found = await tool("search", {ref:price.ref, query:"price", format:"grouped", linked_chars:100});
+    assert.equal(found.groups[0].hits[0].linked[0].text, "cost 41");
+    await tool("edit", {ref:bill.ref, before:"41", after:"45"});
+    assert.match(await api.index(), /updated: Signed rule/);
+    const commit = await tool("batch", {operations:[{op:"confirm_citation", ref:price.ref,
+      target:bill.ref+"#L1", expected_revision:1, target_revision:2}]});
+    assert.equal(commit.committed, true);
+    assert.equal((await tool("read", {ref:price.ref, linked_chars:100})).linked[0].text, "cost 45");
   }
 });

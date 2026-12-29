@@ -35,7 +35,7 @@ export default function wikiMemory(pi) {
         if (op === "list") operation.format ??= "details";
         if (op === "read") operation.delivery = "images";
 
-        if (op === "read") operation.default_session = session(ctx);
+        if (op === "read" || (op === "search" && args.linked_chars)) operation.default_session = session(ctx);
         const result = await request(ctx.cwd, operation, signal);
         const items = operation.refs ? result : [result];
         const content = items.flatMap(item => displayObject(item, true) ??

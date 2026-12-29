@@ -50,6 +50,20 @@ def tool_result(value, error=False):
     return reply
 
 
+def linked_receipts(rows):
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        for child in row.get("linked", ()):
+            if "text" not in child:
+                continue
+            ref = child["ref"].partition("#")[0]
+            if ref not in seen:
+                seen.add(ref)
+                yield {"ref": ref, "title": child["title"], "revision": child["revision"]}
+
+
 def call_tool(project_dir, name, arguments, *, image_only=False):
     schema = TOOLS[name]["inputSchema"]
     for field in schema["required"]:
@@ -83,6 +97,11 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         if op == "list":
             data = {**data, "next_cursor": data.get("next_cursor"), "has_more": data.get("next_cursor") is not None}
         reply["structuredContent"] = data
+        if op == "search" and arguments.get("linked_chars"):
+            rows = (hit for group in result["groups"] for hit in group["hits"])
+            receipts = list(linked_receipts(rows))
+            if receipts:
+                reply["_meta"] = {"wiki-notes": receipts}
         return reply
     if "refs" in request:
         rows = result
@@ -104,10 +123,7 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     ]}
     receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
                 if isinstance(row,dict) and row.get("representation") in ("text", "original", "document")]
-    for row in rows:
-        if isinstance(row, dict):
-            receipts.extend({"ref": child["ref"].split("#", 1)[0], "title": child["title"],
-                             "revision": child["revision"]} for child in row.get("linked", []) if "text" in child)
+    receipts.extend(linked_receipts(rows))
     if receipts:
         reply["_meta"] = {"wiki-notes": receipts}
     return reply

@@ -22,7 +22,7 @@ def main():
         return run_request(project, {"op": operation, "session": session, **fields})
 
     receipts = []
-    if name == "PostToolUse" and event.get("tool_name", "").endswith("__wiki_read"):
+    if name == "PostToolUse" and event.get("tool_name", "").endswith(("__wiki_read", "__wiki_search")):
         reply = event.get("tool_response", {})
         if isinstance(reply, dict):
             receipts = (reply.get("_meta") or {}).get("wiki-notes", [])

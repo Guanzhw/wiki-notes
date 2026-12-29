@@ -36,7 +36,7 @@
     }
   },
   "batch": {
-    "description": "Atomic ordered writes in one project. Preview with dry_run. Inspect committed and each item's ok, ref, revision, error and conflict. Retry identical manifests with idempotency_key.",
+    "description": "Atomic project writes. Preview with dry_run. Check committed and items. For confirm_citation supply the citing ref, expected_revision, target INCLUDING its #Lx or #Lx-Ly suffix, and target_revision. Retry with idempotency_key.",
     "required": ["operations"],
     "properties": {
       "project": {"type": "string", "description": "One target project for the whole batch."},
@@ -50,8 +50,10 @@
         "items": {
           "type": "object", "required": ["op"], "additionalProperties": false,
           "properties": {
-            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge"]},
-            "ref": {"type": "string", "description": "Edit, delete or duplicate page to merge."},
+            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge", "confirm_citation"]},
+            "ref": {"type": "string", "description": "Affected page. For confirm_citation, the citing page, with expected_revision."},
+            "target": {"type": "string", "description": "confirm_citation only. Copy the exact cited ref including the line fragment (e.g. source.md#L7). A bare ref fails. Verify the passage first."},
+            "target_revision": {"type": "integer", "minimum": 1},
             "into": {"type": "string", "description": "merge only. Keep this identical page, redirect local links and remove ref."},
             "into_revision": {"type": "integer", "minimum": 1},
             "expected_revision": {"type": "integer", "minimum": 1},
@@ -111,7 +113,7 @@
       "physical_page": {"type": "integer", "minimum": 1, "description": "1-based PDF page."},
       "cursor": {"type": "string", "description": "Resume next_cursor on the same ref."},
       "view": {"type": "string", "enum": ["search_text"], "description": "Read the supplied attachment transcript."},
-      "structured": {"type": "boolean", "description": "Include original text metadata."},
+      "structured": {"type": "boolean", "description": "Include text source metadata and revision."},
       "session": {"type": "string"},
       "project": {"type": "string"}
     }

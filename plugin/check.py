@@ -13,6 +13,7 @@ def linked_text(project, db, resolve, row, options, session, links):
     """Never open another project or decode a binary just to preview a link."""
     budget, depth = options["linked_chars"], options.get("link_depth", 1)
     seen = {row["ref"]}
+    checked = set()
     row["linked"] = []
     row["links_truncated"] = False
     pending = deque([(row["ref"], links, 1)])
@@ -26,14 +27,16 @@ def linked_text(project, db, resolve, row, options, session, links):
                 if owner != project.project or target.startswith("wiki-notes://") or key == CATALOG:
                     continue
                 ref = project.ref(key) + ("#" + fragment if fragment else "")
-                if ref in seen:
+                # Content is shared, but each owner has its own evidence binding.
+                edge = parent_key, target
+                if edge in checked or (not fragment and ref in seen):
                     continue
-                seen.add(ref)
-                if not budget:
+                checked.add(edge)
+                if not budget and ref not in seen:
                     row["links_truncated"] = True
                     return
                 dest = project.get(db, key)
-                selection, _ = read_options({"max_chars": budget}, fragment)
+                selection, _ = read_options({}, fragment)
                 mime = dest["media_type"]
                 if mime and "view" not in selection and document_kind(mime, dest["filename"]) != "text":
                     continue
@@ -41,7 +44,10 @@ def linked_text(project, db, resolve, row, options, session, links):
                 if changed:
                     row["linked"].append({**origin, "ref": ref, **changed, "error": "Recheck the cited passage"})
                     continue
-                selection["citation"] = True
+                if ref in seen:
+                    continue
+                seen.add(ref)
+                selection.update(citation=True, max_chars=budget)
                 more = [] if level < depth else None
                 child = project.read_row(db, key, None, selection, None, "text", links=more)
             except (ValueError, OSError, TypeError) as exc:
@@ -86,16 +92,24 @@ def fragment_error(project, db, row, fragment, counts):
 def validate_writes(writer, items, resolve):
     """Check the post-batch snapshot before commit, including inbound deletions."""
     project, db = writer.project, writer.db
-    changed = {r["ref"]: r for r in items if r["ok"] and not r.get("deleted")}
+    checked = set(writer.dirty)
+    changed = {}
+    for item in items:
+        if item["op"] == "confirm_citation":
+            checked.add(resolve(item["ref"], project.project)[1])
+        if not item.get("deleted"):
+            changed[item["ref"]] = item
+        for rewrite in item.get("rewritten", ()):
+            changed[rewrite["ref"]] = item
     removed = {r["ref"]: r for r in items if r["ok"] and r.get("deleted")}
     if removed:
         keys = [r[0] for r in db.execute("SELECT id FROM objects WHERE media_type=''")]
     else:
-        keys = sorted(writer.dirty)
+        keys = sorted(checked)
     counts = {}
     for key in keys:
         source = project.ref(key)
-        responsible = changed.get(source) if key in writer.dirty else None
+        responsible = changed.get(source) if key in checked else None
         row = project.get(db, key)
         malformed = []
         for line, target in citations(project.text(row), malformed=malformed):
@@ -129,6 +143,7 @@ def validate_writes(writer, items, resolve):
             if item["op"] == "create":
                 item["ref"] = None
             item.pop("deleted", None)
+            item.pop("rewritten", None)
 
 
 def affected(edges, root, depth):

@@ -107,6 +107,11 @@ class NpmPackageTest(unittest.TestCase):
             moved, = request(**lookup)["groups"][0]["hits"][0]["linked"]
             self.assertEqual((moved["reason"], moved["suggested_ref"]), ("moved", ref+"#L3"))
             self.assertNotIn("text", moved)
+            proof = dict(op="confirm_citation", ref=page["ref"], target=ref+"#L2",
+                         expected_revision=3, target_revision=2)
+            receipt = request(op="batch", operations=[proof], validate_links=True)
+            self.assertTrue(receipt["committed"], receipt)
+            self.assertEqual(request(**lookup)["groups"][0]["hits"][0]["linked"][0]["text"], "line one")
 
 
 if __name__ == "__main__":

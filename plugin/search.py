@@ -172,7 +172,7 @@ def metadata(row, info, terms):
     return matches
 
 
-def search(project, req, queries, key, resolve):
+def search(project, req, queries, key, resolve, session=None):
     validate_bounds(req)
     output = req.get("format", "compact")
     grouped = output == "grouped"
@@ -204,7 +204,7 @@ def search(project, req, queries, key, resolve):
     stamps = prepare_pdfs(project, include, attachments == "refresh", key) if scan_pdf else {}
     hits, warnings, pdf_snapshots = [], [], {}
     groups = {q: [] for q in terms}
-    with project.transaction() as db:
+    with project.transaction(write=bool(linked and session)) as db:
         version = db.execute("SELECT version FROM state").fetchone()[0]
         for row in project.search_rows(db, key):
             if not include(row):
@@ -262,7 +262,7 @@ def search(project, req, queries, key, resolve):
 
         summary = {"warnings": warnings, "version": version,
                    "index_status": "partial" if warnings else "metadata_only" if attachments == "metadata" else "current"}
-        params = {k: v for k, v in req.items() if k not in ("cursor", "limit", "query", "queries", "session")}
+        params = {k: v for k, v in req.items() if k not in ("cursor", "limit", "query", "queries", "session", "default_session")}
         def signature(names):
             return fingerprint([project.project, version, params, names, pdf_snapshots])
 
@@ -283,7 +283,7 @@ def search(project, req, queries, key, resolve):
                 if linked:
                     remaining = linked
                     for hit in page:
-                        linked_text(project, db, resolve, hit, {"linked_chars": remaining}, None, hit.pop("_links", []))
+                        linked_text(project, db, resolve, hit, {"linked_chars": remaining}, session, hit.pop("_links", []))
                         remaining -= sum(len(c.get("text", "")) for c in hit["linked"])
                 results.append({"query": q, "hits": page, **paging([q], len(entries) > stop)})
             return {**summary, "groups": results, **paging(queries, any(g["has_more"] for g in results))}

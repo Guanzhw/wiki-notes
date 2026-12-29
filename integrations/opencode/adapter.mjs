@@ -37,7 +37,7 @@ function memory(python) {
       if (name === "list") request.format ??= "details";
       if (name === "read") request.delivery = fileSupport ? "host-files" : "text";
 
-      if (name === "read") request.default_session = `opencode:${id}`;
+      if (name === "read" || (name === "search" && args.linked_chars)) request.default_session = `opencode:${id}`;
       const result = await requestMemory(directory, request, signal, python);
       // Code Mode exposes subcall status even when a script discards the returned object.
       // Give the scheduled worker the native error status and the agent the original conflict.

@@ -94,6 +94,7 @@ class Writer:
         self.dry_run = dry_run
         self.new_files, self.obsolete = [], []
         self.dirty = set()
+        self.prior_targets, self.prior_revisions = {}, {}
         db.execute("""CREATE TABLE IF NOT EXISTS note_metadata(
                       object_id TEXT PRIMARY KEY, arxiv TEXT, updated TEXT, search_text TEXT)""")
         db.execute("""CREATE TRIGGER IF NOT EXISTS forget_metadata AFTER DELETE ON objects
@@ -219,9 +220,22 @@ class Writer:
             current = self.project.info(row) if row else {"ref": self.project.ref(key), "revision": 0}
             return {**current, "conflict": True, "reason": "revision", "expected_revision": expected}
 
-    def merge(self, req, key, key_for):
+    def confirm(self, req, key, dest, key_for):
+        for obj, field in ((key, "expected_revision"), (dest, "target_revision")):
+            if field not in req:
+                raise ValueError("Confirmation requires expected_revision and target_revision")
+            if conflict := self.guard(obj, req[field]):
+                return conflict
+        owner = self.project.get(self.db, key)
+        row = self.project.get(self.db, dest)
+        changed = anchors.confirm(self.project, self.db, owner, row, req["target"], key_for)
+        if changed:
+            self.update(key, {})
+        return {"ref": self.project.ref(key), "revision": owner["revision"] + int(changed),
+                "target": req["target"], "target_revision": row["revision"]}
+
+    def merge(self, req, key, keep, key_for):
         """One explicit pair. Repoint parsed local links, never archived originals."""
-        keep = key_for(req["into"]) if "into" in req else None
         if not keep or keep == key:
             raise ValueError("Supply distinct ref and into pages")
         for obj, field in [(key, "expected_revision"), (keep, "into_revision")]:
@@ -289,6 +303,10 @@ class Writer:
         if updated != current:
             if field == "text":
                 self.obsolete.append(row["file"])
+                if key not in self.dirty:
+                    self.prior_revisions[key] = row["revision"]
+                    if "[[" in current:
+                        self.prior_targets[key] = anchors.targets(current)
                 data = updated.encode()
                 changes = {"file": self.save(data, False)}
                 if row["auto_title"]:
@@ -314,12 +332,12 @@ def writing(project, directory, key_for, dry_run=False):
         writer = Writer(project, db, directory, dry_run)
         try:
             anchors.initialize(project, db, key_for)
+            db.execute("CREATE INDEX IF NOT EXISTS pending_citations ON citation_pins(owner) WHERE head IS NULL")
             yield writer
             if dry_run or not db.in_transaction:
                 db.rollback()
             else:
-                for key in writer.dirty:
-                    anchors.sync(project, db, key, key_for)
+                anchors.finish(writer, key_for)
                 db.commit()
                 committed = True
         finally:
@@ -352,10 +370,11 @@ FIELDS = {
     "edit": {"ref", "field", "edits", "before", "after", "expected_revision"},
     "delete": {"ref", "expected_revision"},
     "merge": {"ref", "into", "expected_revision", "into_revision"},
+    "confirm_citation": {"ref", "target", "expected_revision", "target_revision"},
 }
 
 
-def apply_item(writer, index, item, key_for, guards, aliases):
+def apply_item(writer, index, item, key_for, guard, aliases):
     db = writer.db
     op = item.get("op") if isinstance(item, dict) else None
     result = {"index": index, "op": op, "ok": False, "ref": None, "revision": None,
@@ -364,7 +383,7 @@ def apply_item(writer, index, item, key_for, guards, aliases):
     db.execute("SAVEPOINT item")
     try:
         if not isinstance(op, str) or op not in FIELDS:
-            raise ValueError("Expected a create, edit, delete or merge operation")
+            raise ValueError("Unknown operation. Expected " + ", ".join(FIELDS))
         if op == "create" and "attachment_error" in item:
             raise ValueError(item["attachment_error"])
         unknown = set(item) - FIELDS[op] - {"op"}
@@ -379,12 +398,18 @@ def apply_item(writer, index, item, key_for, guards, aliases):
         if "alias" in item and (not isinstance(alias, str) or not re.fullmatch(r"[\w.-]+", alias) or alias in aliases):
             raise ValueError("Expected a unique batch alias")
         if op == "merge":
-            receipt = guards.get(key) or writer.merge(item, key, key_for)
+            keep = key_for(item["into"]) if "into" in item else None
+            source, destination = guard(key), guard(keep)
+            receipt = source or destination or writer.merge(item, key, keep, key_for)
+        elif op == "confirm_citation":
+            dest = key_for(item.get("target"))
+            source, destination = guard(key), guard(dest)
+            receipt = source or destination or writer.confirm(item, key, dest, key_for)
         else:
-            receipt = guards.get(key) or writer.apply(expand_links(item, aliases), key)
+            receipt = guard(key) or writer.apply(expand_links(item, aliases), key)
         # A batch response never repeats page bodies, even for conflicts.
         for field in ("ref", "revision", "created", "deleted", "conflict", "reason", "edit_index",
-                      "expected_revision", "diff", "extraction_status", "into", "rewritten"):
+                      "expected_revision", "diff", "extraction_status", "into", "rewritten", "target", "target_revision"):
             if field in receipt:
                 result[field] = receipt[field]
         if result["conflict"]:
@@ -443,14 +468,22 @@ def batch(project, req, key_for, directory, resolve):
         # Map guards describe the input snapshot. Per-operation guards describe
         # the revision at that step, including edits earlier in this batch.
         guards = {key: writer.guard(key, version) for key, version in guards.items()}
+        unmatched = set(guards)
+
+        def guard(key):
+            # A merge or confirmation guards two refs. A conflict names just one.
+            unmatched.discard(key)
+            return guards.get(key)
+
         aliases = {}
-        items = [apply_item(writer, i, item, key_for, guards, aliases) for i, item in enumerate(operations)]
-        if guards and not {project.ref(k) for k in guards}.issubset(
-            {r["ref"] for r in items if r["op"] in ("edit", "delete", "merge") and isinstance(r["ref"], str)}
-        ):
+        items = [apply_item(writer, i, item, key_for, guard, aliases) for i, item in enumerate(operations)]
+        if unmatched:
             raise ValueError("expected_revision contains a ref without a matching operation")
         if validate and all(r["ok"] for r in items):
+            anchors.finish(writer, key_for)
             validate_writes(writer, items, resolve)
+            writer.dirty.clear()
+            writer.prior_revisions.clear()
         ok = all(r["ok"] for r in items)
         if atomic and not ok:
             db.rollback()
