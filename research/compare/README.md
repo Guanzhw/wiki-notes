@@ -62,6 +62,7 @@ touch "$SIX_ROOT/$SIX_RUN/enabled"
 export SIX_RUN=main
 "$python_bin" -m research.compare.bundle "$SIX_ROOT/new-results"
 python3 research/compare/offline.py "$SIX_ROOT/new-results"
+python3 -m research.compare.render "$SIX_ROOT/new-results" "$SIX_ROOT/compare.html"
 ~~~
 
 ## 如何解读
@@ -75,3 +76,9 @@ python3 research/compare/offline.py "$SIX_ROOT/new-results"
 补充比较两种索引。第一份保存三字符片段的位置。第二份只保存文档是否含有这些片段，用最多 32 个不同片段取交集。即使一个文档包含所有片段，它们也可能不相邻。两种方法都交给原版搜索验证全文匹配并生成输出。三个独立重复，各用 11 类查询，每类 2 次预热和 12 次测量。结果按完整序列化返回逐字节核对，包含位置、顺序、分页和原文。受测物是 512 份各 4 KiB 的文本，含中英文、编号、标点和大小写变化，不能推断大规模混合附件的效果。
 
 实际查询诊断从已保存的响应里恢复 0.5.0 两组确实发出的非空 SEARCH，在各自当时的材料和索引上核对原结果摘要。每条查询先预热，再随机交替测 5 对，按逐查询中位数求和。另付每批重建一次轻量索引的开销，没有发出搜索的批次也付。达到收支平衡需要的查询数是在观测词频分布下的估算，不外推到其他语料。
+
+### 补充的证据链分析
+
+查看第一组交接结果后增加的回放诊断不影响原判分。discovery.csv 按原工具返回的摘要逐轮核对，只有返回一致的可答题才归入路径统计。all_ids_open 和 all_ids_any 分别表示在入口、在全部返回里出现过所有必要编号的题数。requested_from_open 和 requested_from_search 表示先在对应步骤看到所需编号，随后曾用 READ 请求该编号的题数。一道题可能走这两条路径，请求也可能被截短。资料内出现编号的字面量就算可见。
+
+originals_open、originals_search 和 originals_read 按最后一条所需原文首次出现的动作计题，互不重叠。缺一条就都不计。摘要可能已经足够回答。编号可见、原文送达、正确作答和正确列明来源分别核对。covered_wrong 包括已见原文但没有有效提交的题。缺证时把主动拒答、无依据作答和提交失败分开。这里衡量的是可观察的动作和已提供的材料，无法断言哪句话导致了模型决策。

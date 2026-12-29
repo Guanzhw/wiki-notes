@@ -10,6 +10,7 @@ from .offline import assemble
 def render(out, tables, *, check_sample=False):
     fields = (
         "summary",
+        "discovery",
         "budgets",
         "compact",
         "literal",

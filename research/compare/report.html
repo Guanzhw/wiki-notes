@@ -134,7 +134,7 @@ function setView(key){
  byId("variant-box").hidden=!modes.length;
  options(byId("variant"),modes);
  byId("measure-box").hidden=!["long","hand","sql"].includes(key);
- options(byId("measure"),[["scores","质量与总成本"],...(key!=="sql"?[["evidence","证据与引用"]]:[]),["usage","开销明细"],["latency","服务耗时"]]);
+ options(byId("measure"),[["scores","质量与总成本"],...(key!=="sql"?[["evidence","证据与引用"],...(data.discovery?.length?[["discovery","检索过程"]]:[])]:[]),["usage","开销明细"],["latency","服务耗时"]]);
  refreshBudget();
 }
 function refreshBudget(){
@@ -182,6 +182,12 @@ function draw(){
     ...["eligible_correct","covered","grounded","cited_correct","strict"].map(k=>score(x[k],x.eligible)),score(x.refused,x.absent)
    ]]),[]);
    narrative(tabs[selected]+" · 证据与引用",intro,"原文到达要求所有指定原句都完整出现。引用吻合要求提交的编号集合恰好等于标注的最小集合。多列一个补充来源也可能丢分。","摘要和片段可能足够解题，但不满足完整原句标准。送达证据无法证明模型实际使用了它。缺证题只进入最后一列。");
+  } else if(metric==="discovery"){
+   const p=data.discovery.filter(t=>t.track===id);
+   paint(["方法","回放一致","入口编号齐","最终编号齐","入口原文齐","搜索补齐","阅读补齐"],p.map(x=>[x.arm,[
+    x.verified+" / "+x.eligible,...["all_ids_open","all_ids_any","originals_open","originals_search","originals_read"].map(k=>x.verified?score(x[k],x.verified):"—")
+   ]]),[]);
+   narrative(tabs[selected]+" · 原文如何送达",intro,"只统计原工具返回能逐字回放的可答题。编号齐要求所有指定的来源编号都曾出现。能看到编号不保证拿到了原句。","末三列按最后一条所需原句首次到达的步骤分类，互不重叠。原句不齐的题不会计入这三列。");
   } else if(metric==="usage"){
    paint(["方法","维护 token","答题 token","生成次数","检索动作","历史字符","每答对一题"],r.map(x=>[x.arm,[
     num(x.write_tokens),num(x.answer_tokens),num(x.calls),num(x.memory_calls),num(x.memory_chars),x.tokens_per_right===""?"—":num(x.tokens_per_right)

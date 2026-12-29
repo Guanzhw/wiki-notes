@@ -66,7 +66,9 @@ def assemble(directory):
     m.check(main)
     assert_track(main, *m.TRACKS)
     tables = m.table_set(main)
-    checked = check_replay(read("replay"))
+    replays = read("replay")
+    checked = check_replay(replays)
+    tables["discovery"] = m.evidence_table(main, replays)
     assert checked["write_prompts"] + checked["solve_prompts"] == m.usage(main)["calls"]
     assert checked["tool_returns"] == sum(len(r.get("memory", [])) for r in main)
     timing = read("timing")

@@ -374,6 +374,57 @@ def table_set(records, tracks=TRACKS):
     return out
 
 
+def evidence_table(records, replays):
+    """Prefer missing diagnostics to attributing a path reconstructed from different returns."""
+    by_key = {x["key"]: x for r in replays for x in r["evidence"]}
+    assert len(by_key) == sum(len(r["evidence"]) for r in replays)
+    questions = [r for r in records if r["type"] == "answer" and track(r) != "sql"]
+    assert set(by_key) == {r["key"] for r in questions}
+    rows = []
+    for name in ("hand", "tight", "long"):
+        for arm in ARMS:
+            selected = scenario(questions, name, arm)
+            if not selected:
+                continue
+            parts = [(r, by_key[r["key"]]) for r in selected]
+            missing = [(r, p) for r, p in parts if not r["required"]]
+            assert all(p["unknown"] == r["correct"] for r, p in missing)
+            eligible = [(r, p) for r, p in parts if r["required"]]
+            confirmed = [(r, p) for r, p in eligible if p["same_returns"]]
+            for r, p in confirmed:
+                assert bool(p["originals_complete"]) == r["covered"]
+                assert all(
+                    p[f] is None or p[f] in {z["action"] for z in r["memory"]}
+                    for f in ("originals_complete", "ids_complete")
+                )
+            rows.append(
+                dict(
+                    track=name,
+                    arm=arm,
+                    eligible=len(eligible),
+                    verified=len(confirmed),
+                    all_ids_open=sum(p["ids_complete"] == "OPEN" for _, p in confirmed),
+                    all_ids_any=sum(bool(p["ids_complete"]) for _, p in confirmed),
+                    requested_from_open=sum(p["requested_from_open"] for _, p in confirmed),
+                    requested_from_search=sum(p["requested_from_search"] for _, p in confirmed),
+                    originals_open=sum(p["originals_complete"] == "OPEN" for _, p in confirmed),
+                    originals_search=sum(p["originals_complete"] == "SEARCH" for _, p in confirmed),
+                    originals_read=sum(p["originals_complete"] == "READ" for _, p in confirmed),
+                    covered_wrong=sum(r["covered"] and not r["correct"] for r, _ in eligible),
+                    uncovered_right=sum(not r["covered"] and r["correct"] for r, _ in eligible),
+                    requested_unknown=sum(p["unknown"] for _, p in eligible),
+                    failed=sum(bool(r["failure"]) for r, _ in eligible),
+                    absent=len(missing),
+                    refused=sum(r["correct"] for r, _ in missing),
+                    absent_failed=sum(bool(r["failure"]) for r, _ in missing),
+                    false_assertions=sum(not r["correct"] and not r["failure"] for r, _ in missing),
+                    searches=sum(s["action"] == "SEARCH" for r in selected for s in r["memory"]),
+                    reads=sum(s["action"] == "READ" for r in selected for s in r["memory"]),
+                )
+            )
+    return rows
+
+
 def timed_table(samples):
     grouped = defaultdict(list)
     for r in samples:

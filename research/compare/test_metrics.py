@@ -100,6 +100,37 @@ class Tests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 Playback("absent", {"solve_prompts": 0}, "solve").call([])
 
+    def test_discovery_counts_last_needed_line_once(self):
+        from .cases import Question
+        from .replay import ObservedView
+        from .stores import Store
+
+        q = Question("x", "combine", "question", "7", (("S01", "red"), ("S02", "blue")))
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Store("none", Path(tmp))
+            for size in (2, 12, 80, 12000):
+                v = ObservedView(s, size)
+                with (
+                    patch.object(s, "open", return_value="S01 red"),
+                    patch.object(s, "search", return_value="S02"),
+                    patch.object(s, "read", return_value="blue"),
+                ):
+                    v.invoke("OPEN")
+                    v.invoke("READ", "S02")
+                    self.assertFalse(v.path(q)["requested_from_search"])
+                    v.invoke("SEARCH", "tag")
+                    self.assertIsNone(v.path(q)["originals_complete"])
+                    v.invoke("READ", "S02#L1")
+                    p = v.path(q)
+                    self.assertEqual(bool(p["originals_complete"]), q.grade("7", [], v.texts)["covered"])
+                    if size > 60:
+                        self.assertEqual(p["ids_complete"], "SEARCH")
+                        self.assertEqual(p["originals_complete"], "READ")
+                        self.assertTrue(p["requested_from_search"])
+                        self.assertFalse(p["requested_from_open"])
+                    else:
+                        self.assertIsNone(p["originals_complete"])
+
     def test_compare_wins_lower_regret(self):
         left, right = [], []
         for i in range(1, 7):

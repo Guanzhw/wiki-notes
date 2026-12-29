@@ -1,15 +1,57 @@
 """Rebuild the stores and the exact prompts from saved replies. This path cannot generate."""
 
 import argparse
+import re
 import tempfile
 from pathlib import Path
 import random
+from unittest.mock import patch
 
 from .answer import solve
-from .audit import data
+from .audit import answer_value, data
 from .cases import ARMS, BASE, Database, Doc, PROFILES, handover, long_case, select_lme, upstream
 from .meter import Meter, RUN, load, save
-from .stores import Store
+from .stores import Store, View
+
+
+class ObservedView(View):
+    """Reconstruct discovery from the exact returned strings. Keep no text or terms in the report."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.requests = []
+
+    def invoke(self, action, arg="", *args, **kw):
+        requested = []
+        if action == "READ":
+            for token in arg.split(",")[:4]:
+                source = token.strip().strip("[]").split("|")[0].split("#", 1)[0]
+                if source in self.exposed:
+                    requested.append(source)
+        self.requests.append(requested)
+        return super().invoke(action, arg, *args, **kw)
+
+    def path(self, item):
+        needed = {k for k, _ in item.evidence}
+        if not needed:
+            return {}
+        first, seen, requested = {}, set(), set()
+        all_ids = full = None
+        for action, text, targets in zip(self.calls, self.texts, self.requests, strict=True):
+            requested.update(set(targets) & needed)
+            for source in set(re.findall(r"\bS\d{2,}\b", text)) & needed:
+                first.setdefault(source, action["action"])
+            if not all_ids and set(first) == needed:
+                all_ids = action["action"]
+            seen.update(j for j, (_, line) in enumerate(item.evidence) if line in text)
+            if not full and len(seen) == len(item.evidence):
+                full = action["action"]
+        return dict(
+            ids_complete=all_ids,
+            originals_complete=full,
+            requested_from_open=any(first[k] == "OPEN" for k in requested),
+            requested_from_search=any(first[k] == "SEARCH" for k in requested),
+        )
 
 
 class Playback(Meter):
@@ -48,6 +90,7 @@ def rebuild_and_check(project, arm, records, groups, types=None):
         "changed_grade": [],
         "questions": 0,
         "tool_returns": 0,
+        "evidence": [],
     }
     database = Database(types) if types else None
     with tempfile.TemporaryDirectory(dir=BASE) as t:
@@ -86,7 +129,9 @@ def rebuild_and_check(project, arm, records, groups, types=None):
                             database.task._awaiting_action = True
                             row, _ = solve(store, key, cap, database=database, meter=m)
                         else:
-                            row, _ = solve(store, key, cap, item=item, meter=m)
+                            view = ObservedView(store, cap)
+                            with patch("research.compare.answer.View", return_value=view):
+                                row, _ = solve(store, key, cap, item=item, meter=m)
                         report["questions"] += 1
                         report["tool_returns"] += len(expected["memory"])
                         if [c["result"] for c in row["memory"]] != [
@@ -108,6 +153,15 @@ def rebuild_and_check(project, arm, records, groups, types=None):
                         )
                         if any(row.get(k) != expected.get(k) for k in fields):
                             report["changed_grade"].append(key)
+                        if not types:
+                            match = key not in report["different_tools"]
+                            path = view.path(item) if match else {}
+                            if path:
+                                assert bool(path["originals_complete"]) == expected["covered"]
+                            value = answer_value(expected).strip(' \t\n."*').casefold()
+                            report["evidence"].append(
+                                dict(key=key, same_returns=match, unknown=value == "unknown", **path)
+                            )
             finally:
                 store.close()
     if database:
@@ -146,7 +200,7 @@ def main():
                 if r["project"] == project and r["arm"] == arm and r["type"] == "answer"
             )
             final = RUN / "replay" / f"{project}-{arm}.json"
-            if final.is_file():
+            if final.is_file() and "evidence" in load(final):
                 continue
             n = {"s": 30 if arm == "none" else 25, "l": 1, "h": 12 if arm == "none" else 24}[project[0]]
             if expected != n:
