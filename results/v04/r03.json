@@ -1,0 +1,602 @@
+{
+ "number": "03",
+ "commits": {
+  "A": "cf6477744477a0c7d6d2d459824f3827518a7db6",
+  "B": "701d052eaba707f1bb2f86000a8aac428cc3ba45"
+ },
+ "model": "openai/gpt-6-luna",
+ "pi": "1.7.0",
+ "harness": "4f019408b0520f650376248e23839ca3ec204f0e9393cd2bb34e305cf510b1e3",
+ "fixture": "ac9d58d5b8a5b650400da7191d1f90b748049f7da1451892786cfd8e1022d65b",
+ "rows": [
+  {
+   "answer": "914",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/78679762b56a6f10a9a5a6f02b7febdb",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 2,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "ae0fcc411bb88e1b6f72369584bde44fbe3fd72f159d263a9381f9d371fa95df"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/78679762b56a6f10a9a5a6f02b7febdb",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 2,
+      "structured": true,
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImViODE0NjI2MWFlYjQ4MzliNzdiY2I1ZWY2NDFjNGQ0M2E1YTU2MWNlYTc2NWE3ZWVkOTY3ODBiZDA0ODIzNDciLCJvZmZzZXQiOjQwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODAsImxpbmtfZGVwdGgiOjJ9fQ=="
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "46682ecd6e1d33ff73da4ebf7d70a350bb5e39541e6ec17cd3f41fdc2cf721ab"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/78679762b56a6f10a9a5a6f02b7febdb",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 2,
+      "structured": true,
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImViODE0NjI2MWFlYjQ4MzliNzdiY2I1ZWY2NDFjNGQ0M2E1YTU2MWNlYTc2NWE3ZWVkOTY3ODBiZDA0ODIzNDciLCJvZmZzZXQiOjgwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODAsImxpbmtfZGVwdGgiOjJ9fQ=="
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "a89e25512e252529f5026164426ce649f1505ff932d3cdd9eb7e2a068a8100f0"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/d1f632512bd19c918915fafba98922d6",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 2,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "6547fef85d3fbdfdbea3c80c868a9951002cfbadfa60086886e44497a377a8bc"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 2028,
+   "receipts": [
+    {
+     "id_hash": "d67621f4710f40a399c3d6f8145f5bfef0392da21eeab16ba49eaa7c6edde6b0",
+     "input": 1806,
+     "output": 64,
+     "estimate_usd": 0.000257675
+    },
+    {
+     "id_hash": "44b10d1d428f09f31d64f62829122e0de6845ba55fcc2197e2cd2b972c2e1478",
+     "input": 2158,
+     "output": 216,
+     "estimate_usd": 0.00017033
+    },
+    {
+     "id_hash": "6a170e067db005902a7093703e0b8bab74bc407d219494f7ebd78de15b066645",
+     "input": 2669,
+     "output": 215,
+     "estimate_usd": 0.000193225
+    },
+    {
+     "id_hash": "4188e37b69f79a6d4aec4be8f212aedf1159fbd54de8592e744099783d85e35a",
+     "input": 3016,
+     "output": 62,
+     "estimate_usd": 0.000101335
+    },
+    {
+     "id_hash": "2aedf37ab226fe1503e30c36ce9a9df77e019ff03b070b693de6d8813d2f13bd",
+     "input": 3234,
+     "output": 5,
+     "estimate_usd": 6.018e-05
+    }
+   ],
+   "ms": 7042,
+   "arm": "A",
+   "name": "split-0",
+   "turn": 0
+  },
+  {
+   "answer": "914",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/78679762b56a6f10a9a5a6f02b7febdb",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "5b55b18eee4fee311a6214107bcaf010fc6bca2b031df458c8a119c0d946b2bf"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/78679762b56a6f10a9a5a6f02b7febdb",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImY2ZDgwYTAyMjQzMzlmOGJkYTIxZWI3NDFlODcwZGNiNDIxODdmMWZiZDk2NTNmMTJmODUzOTM0NGRmNDEyZWMiLCJvZmZzZXQiOjQwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODAsImxpbmtfZGVwdGgiOjF9fQ==",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "a96eb41b25f1ab369d897a0ccf46890989f11b9ba4aad931e162634c1a27469c"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/78679762b56a6f10a9a5a6f02b7febdb",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImY2ZDgwYTAyMjQzMzlmOGJkYTIxZWI3NDFlODcwZGNiNDIxODdmMWZiZDk2NTNmMTJmODUzOTM0NGRmNDEyZWMiLCJvZmZzZXQiOjgwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODAsImxpbmtfZGVwdGgiOjF9fQ==",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "5505de11b63d868b2f8846ff01ecafece8ca39f2803b7afbf02ce5f3002283bf"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1728,
+   "receipts": [
+    {
+     "id_hash": "fb2280aa16085074613cad3f8202368136063e18b30559fc854494b831300006",
+     "input": 1808,
+     "output": 64,
+     "estimate_usd": 0.000257925
+    },
+    {
+     "id_hash": "f03dd4ba2dd0f098f440c9c54dbd46eca4641ca341d818821b57b9893a72a7d0",
+     "input": 2156,
+     "output": 212,
+     "estimate_usd": 0.00016785
+    },
+    {
+     "id_hash": "9f7a453cbe5c5ae50e8d13aa8ca4db5e24743dffd1993d02287f53b3c54b8d57",
+     "input": 2659,
+     "output": 211,
+     "estimate_usd": 0.000190205
+    },
+    {
+     "id_hash": "856cbd8cc999aac43ad1b009c4fe2e324230023bce803c710b82d484beb9ae02",
+     "input": 3057,
+     "output": 5,
+     "estimate_usd": 7.911e-05
+    }
+   ],
+   "ms": 8977,
+   "arm": "B",
+   "name": "split-0",
+   "turn": 0
+  },
+  {
+   "answer": "915",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4683eb8b408aeec3258dcd2b353fdce7",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "b9d3ca5e8f403040bbcb961c0f2474f661ebee479011168d3a6735198497c316"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4683eb8b408aeec3258dcd2b353fdce7",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImZjZmIxNDg1MmI2MzQwOWNiYjRkN2Q3MzQ5ZTA5YjE4YWE5NDkwNDdkZTI3N2QyZmJhMTAyZDQyODcyYWZhN2MiLCJvZmZzZXQiOjQwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODAsImxpbmtfZGVwdGgiOjF9fQ==",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "c74568e9cd3a7251eeeb2bb5fbb9136fd3dc4cca7dd01cdaf19d7501558ed512"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4683eb8b408aeec3258dcd2b353fdce7",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImZjZmIxNDg1MmI2MzQwOWNiYjRkN2Q3MzQ5ZTA5YjE4YWE5NDkwNDdkZTI3N2QyZmJhMTAyZDQyODcyYWZhN2MiLCJvZmZzZXQiOjgwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODAsImxpbmtfZGVwdGgiOjF9fQ==",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "e3903970e514ec0a8a95f618dbd8f501e0f7b1ee5bd715c80c25fabfab3444be"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1728,
+   "receipts": [
+    {
+     "id_hash": "e2dfd42a289f6c4c7344a038a6c574136a786d0aabf7431e4f93f639fbd6b10b",
+     "input": 1804,
+     "output": 61,
+     "estimate_usd": 0.000255925
+    },
+    {
+     "id_hash": "56f265a053e63b527f2353da50e0d5627c837242b9e2a69cbd9ae482a5abaa51",
+     "input": 2153,
+     "output": 216,
+     "estimate_usd": 0.000169935
+    },
+    {
+     "id_hash": "6851e2c81dbd15d569c0bd78daa4daa59ce320709391368e3402035e9d53a1f7",
+     "input": 2663,
+     "output": 215,
+     "estimate_usd": 0.00019305
+    },
+    {
+     "id_hash": "07dd18b11128ea8a82ba86faf6d854244f7e7e8e9374b2d781c118f737c0f774",
+     "input": 3061,
+     "output": 5,
+     "estimate_usd": 7.915e-05
+    }
+   ],
+   "ms": 7095,
+   "arm": "B",
+   "name": "split-1",
+   "turn": 0
+  },
+  {
+   "answer": "UNKNOWN",
+   "correct": false,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4683eb8b408aeec3258dcd2b353fdce7",
+      "paragraph": 1,
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "4f75707c68c026080b6f321427dd90370dbc4800a1caf54e5ad9bba6a33f79a5"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4683eb8b408aeec3258dcd2b353fdce7",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImJkZGE4YWM3MWIwM2E2MTVkNTBkMGFkZmViNzQyZmVhYjVhNWQ5YTg0NmM2ZjJhZTZiMzM2YWE4MDM2MjQzMTgiLCJvZmZzZXQiOjQwLCJvcHRpb25zIjp7InBhcmFncmFwaCI6MSwibWF4X2NoYXJzIjo0MCwibGlua2VkX2NoYXJzIjo4MCwibGlua19kZXB0aCI6MX19",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "2b28307e97c3b64ce5a19a839564c0e29820126c97c1909c4601eb2578130cdb"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/4683eb8b408aeec3258dcd2b353fdce7",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImJkZGE4YWM3MWIwM2E2MTVkNTBkMGFkZmViNzQyZmVhYjVhNWQ5YTg0NmM2ZjJhZTZiMzM2YWE4MDM2MjQzMTgiLCJvZmZzZXQiOjgwLCJvcHRpb25zIjp7InBhcmFncmFwaCI6MSwibWF4X2NoYXJzIjo0MCwibGlua2VkX2NoYXJzIjo4MCwibGlua19kZXB0aCI6MX19",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "2f3f09226f7ea060d9a7909f6021f20d90fbc6bc79b3215f99f809e45fc348be"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/abe46287b3c52d801878973171576437.md#L1",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "c7492821eda768df123eadf6291b8f457af824e42bd3a87745de438374092fca"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 2069,
+   "receipts": [
+    {
+     "id_hash": "400c8620c09077a559ade8ea74fdbc6f773e6484147c5180ec87f66cadf0299e",
+     "input": 1804,
+     "output": 65,
+     "estimate_usd": 0.000257925
+    },
+    {
+     "id_hash": "bb7ce355cdcadfde1746533950d24fb4c25887fbd5ead7ef020ab4ccef8ac68b",
+     "input": 2166,
+     "output": 225,
+     "estimate_usd": 0.00017606
+    },
+    {
+     "id_hash": "a8d0ec6d230caeb702799e8a134f74ad993d6ab80bd91cef92a28a52c49d64c3",
+     "input": 2694,
+     "output": 224,
+     "estimate_usd": 0.00019993
+    },
+    {
+     "id_hash": "4223fa2f89770a8df59e710391b161a8ffdb63b36bb55cdfeb3f79c1bf665a22",
+     "input": 3047,
+     "output": 65,
+     "estimate_usd": 0.000103835
+    },
+    {
+     "id_hash": "c9e79c3329c67706909580cf119521f1ff38c71c7aedbad034aa0ed90d57b635",
+     "input": 3268,
+     "output": 5,
+     "estimate_usd": 6.0865e-05
+    }
+   ],
+   "ms": 8146,
+   "arm": "A",
+   "name": "split-1",
+   "turn": 0
+  },
+  {
+   "answer": "916",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/3774e4d9f74398d32d35977140cbe83a",
+      "paragraph": 1,
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "979d3d8304cac250811df2e058b5737a8aecce22490db92d2710c8b39ba9260a"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/3774e4d9f74398d32d35977140cbe83a",
+      "paragraph": 1,
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6Ijg5ODNkZjFhYTdmODUxNDdiYWUzZGNkMWUxYjk0NmM0Yjc0ZTgwYjAxNWNlMmYxMDEwYjY3MDQ2NzNiZGNmN2EiLCJvZmZzZXQiOjQwLCJvcHRpb25zIjp7InBhcmFncmFwaCI6MSwibWF4X2NoYXJzIjo0MCwibGlua2VkX2NoYXJzIjo4MCwibGlua19kZXB0aCI6MX19"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "febcd1bf1e3581532e6c8e16a31a9a806afb76b928b485298ffca0bea2e87958"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/3774e4d9f74398d32d35977140cbe83a",
+      "paragraph": 1,
+      "max_chars": 40,
+      "linked_chars": 80,
+      "link_depth": 1,
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6Ijg5ODNkZjFhYTdmODUxNDdiYWUzZGNkMWUxYjk0NmM0Yjc0ZTgwYjAxNWNlMmYxMDEwYjY3MDQ2NzNiZGNmN2EiLCJvZmZzZXQiOjgwLCJvcHRpb25zIjp7InBhcmFncmFwaCI6MSwibWF4X2NoYXJzIjo0MCwibGlua2VkX2NoYXJzIjo4MCwibGlua19kZXB0aCI6MX19"
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "fdd7d7956269441df290c792b3bfc46bcedc8e4428f5684854c03e7a8f5b78eb"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/source-archive/originals/5d202ce64d2103d3f65fbcdda07456a3.md",
+      "part": "L1-L10",
+      "linked_chars": 80,
+      "max_chars": 40
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "793b89263f7e203ec487bfe832b0b6e807a4161287ea18f534bcdb8ba12f6556"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 2072,
+   "receipts": [
+    {
+     "id_hash": "6f8ec7d1047b88c54bd07c80e8d5cdf5d0e8b270e2ce2de474d564955ad04a83",
+     "input": 1810,
+     "output": 66,
+     "estimate_usd": 0.000259175
+    },
+    {
+     "id_hash": "788f93ec41aea11c52b63d2f7ab323feeae5cb39db122af46167ae15155154dc",
+     "input": 2172,
+     "output": 224,
+     "estimate_usd": 0.00017562
+    },
+    {
+     "id_hash": "c8918fac554fb5d82ebbd71ffd2ffc55d2a0cbc77af461cd004a876e1326783c",
+     "input": 2703,
+     "output": 223,
+     "estimate_usd": 0.000199865
+    },
+    {
+     "id_hash": "3037792e045041e087acc582cdbe03a86b9af8d241153c27dacd205b48aa924e",
+     "input": 3056,
+     "output": 65,
+     "estimate_usd": 0.000103925
+    },
+    {
+     "id_hash": "69a29bfb98093166eeebe38af4b360c2858f3b19f9aca94794416a483efb4e89",
+     "input": 3289,
+     "output": 5,
+     "estimate_usd": 6.2455e-05
+    }
+   ],
+   "ms": 9119,
+   "arm": "A",
+   "name": "split-2",
+   "turn": 0
+  },
+  {
+   "answer": "916",
+   "correct": true,
+   "calls": [
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/3774e4d9f74398d32d35977140cbe83a",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "e6b1228f5357c9b70568a1c0000946135d51540d6effaa53e1b0be2cdb46e439"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/3774e4d9f74398d32d35977140cbe83a",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImU2ZDlhM2E2YmEzODYyMjMzODM3YTU4OWNjNDJlNmUzNTc3MWZiYmMzYzkzMjFmYWI5MzgxOWVjYmVkYTQ4MTQiLCJvZmZzZXQiOjQwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODB9fQ==",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      false
+     ],
+     "output_hash": "ecf0223e81df0fec1588e76f30b2c5b6c15434d917ab28feb4c9c5ab29e11bd2"
+    },
+    {
+     "tool": "wiki_read",
+     "args": {
+      "ref": "wiki://lab/objects/3774e4d9f74398d32d35977140cbe83a",
+      "cursor": "eyJraW5kIjoicmVhZCIsInNpZ25hdHVyZSI6ImU2ZDlhM2E2YmEzODYyMjMzODM3YTU4OWNjNDJlNmUzNTc3MWZiYmMzYzkzMjFmYWI5MzgxOWVjYmVkYTQ4MTQiLCJvZmZzZXQiOjgwLCJvcHRpb25zIjp7Im1heF9jaGFycyI6NDAsImxpbmtlZF9jaGFycyI6ODB9fQ==",
+      "max_chars": 40,
+      "linked_chars": 80,
+      "structured": true
+     },
+     "error": false,
+     "delivered": [
+      true
+     ],
+     "output_hash": "df695409b2c2ab4d4512ba5916bab8c1def55ca31f8005d5d406df81c1b5f17e"
+    }
+   ],
+   "over_limit": false,
+   "delivered": [
+    true
+   ],
+   "tool_chars": 1688,
+   "receipts": [
+    {
+     "id_hash": "33f7160ac665c2a7c1da6057866af0affb2936f4ae5a7af77522b55a358f535c",
+     "input": 1808,
+     "output": 57,
+     "estimate_usd": 0.000254425
+    },
+    {
+     "id_hash": "043b422877728b8879970239865bf504bfd6dc0eaef2a01d60a4da7ba7442a1b",
+     "input": 2133,
+     "output": 191,
+     "estimate_usd": 0.000154475
+    },
+    {
+     "id_hash": "940d00649643df72d2a1b05fbf9a993c1298b1cc7350568855ce0396028fda97",
+     "input": 2603,
+     "output": 190,
+     "estimate_usd": 0.00017535
+    },
+    {
+     "id_hash": "f8632e71d15b03d28d9a478b175c5f8d3cdfcc38ecbdd13fcc6c5ea6c1187ca4",
+     "input": 2982,
+     "output": 5,
+     "estimate_usd": 7.6175e-05
+    }
+   ],
+   "ms": 9497,
+   "arm": "B",
+   "name": "split-2",
+   "turn": 0
+  }
+ ]
+}
