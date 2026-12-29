@@ -232,3 +232,7 @@ py -3 -B "D:\Tools\wiki-notes\integrations\doctor.py" --project .
 遇到「专题 → 规则 → 依据」时，可在同一次读取中传 `linked_chars=800, link_depth=2`。层数默认 1，多层时按广度优先返回，`via` 指向引出该项的引用，`depth` 标记层数。所有层共享同一笔预算，只展开已实际返回的文本，遇到循环或共享节点按完整引用去重。关联项的当前版本也计入本会话的阅读状态。
 
 链接检查和预览忽略 Markdown 围栏代码、同一行内的反引号代码和反斜杠转义的开括号。选区从代码块中间开始也沿用原文的围栏状态。这是针对常用 Markdown 语法的识别，不包含完整的 Markdown 解析器。
+
+### 评估变更影响
+
+`wiki_check(ref=原件引用, backlinks_only=true)` 只返回反向引用及其所在行。查看每项的 `title`、`snippet`，用 `wiki_read(ref=该项的match_ref, context_lines=2)` 核实上下文，再判断哪些结论受影响。此模式仍遍历项目的文本页和文本来源，跳过附件内容、重复校验、坏链校验和孤立页计算。同一行多次引用会逐次列出。

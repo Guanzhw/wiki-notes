@@ -1,0 +1,418 @@
+{
+  "round": "07",
+  "fixture": "f29393bdf04a9af1aab5bfa57b013328e9454833a5f659e847e5fcee6ad54916",
+  "commits": {
+    "A": "4ab3026734114a825ad19208c8df713be2af3f7d",
+    "B": "ac6eec3e0ef98d4dcc7b45ea0d4f190071f2aadb"
+  },
+  "pi": "1.7.0",
+  "model": "openai/gpt-6-luna",
+  "harness": "fbba53bcaf86b938293a09f422a76a205ab3cfe67896192d8b1f693572713f93",
+  "results": [
+    {
+      "answer": "0,3",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "queries": [
+              "深港复核",
+              "执行依据"
+            ],
+            "project": "lab",
+            "format": "grouped",
+            "limit": 20
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "b82bb619f5e12a19c4688e9e9a79e164dfd59fe197196f22df68bc21928f74fe"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "refs": [
+              "wiki://lab/objects/0b3ee1cf586d7d80396f4537330c28de",
+              "wiki://lab/objects/98425ad6ee1e7f6ee21e82fa323742df"
+            ],
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            false
+          ],
+          "output_hash": "df5663497cfb5ef6989dda1348dbaa609f8370804cfe98594de0927d47e5cb3e"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        false
+      ],
+      "tool_chars": 3104,
+      "receipts": [
+        {
+          "id_hash": "08de5885f8a014447561baa0a116e1b25f4aa7bb73961f34eb7a58b9b8dde012",
+          "input": 1778,
+          "output": 39,
+          "estimate_usd": 0.000241675
+        },
+        {
+          "id_hash": "723d2f4abd6b94b2da8dae140e75eb2484d10e975d30a3c3362fb6e0211de117",
+          "input": 2672,
+          "output": 73,
+          "estimate_usd": 0.0001663
+        },
+        {
+          "id_hash": "89a7e07a455ff9c87728b2530d1ad0abcc0dea5514514e94dd82e255549454ed",
+          "input": 3030,
+          "output": 7,
+          "estimate_usd": 7.524e-05
+        }
+      ],
+      "ms": 3708,
+      "arm": "A",
+      "case": "impact-0",
+      "turn": 0
+    },
+    {
+      "answer": "0,3",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "project": "lab",
+            "backlinks_only": true,
+            "ref": "wiki://lab/source-archive/originals/134099d1c5046abced9fc452dd38a0e9.md"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "4f6596e61664cbe311af8c7fa304a357e62cfee2f3265103cceba2711bbdb47c"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1958,
+      "receipts": [
+        {
+          "id_hash": "d36e057bdc62129d71fbbb2967e53c7f4aa8539ef3c6b2e49d925e3ca033774b",
+          "input": 1804,
+          "output": 57,
+          "estimate_usd": 0.000253925
+        },
+        {
+          "id_hash": "132650ceff6dbc39bbae836fca1284ad85ca72604283a69cf192540980c17566",
+          "input": 2688,
+          "output": 7,
+          "estimate_usd": 0.00013231
+        }
+      ],
+      "ms": 2497,
+      "arm": "B",
+      "case": "impact-0",
+      "turn": 0
+    },
+    {
+      "answer": "2",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/de691a491ea14159ce13d4c265ea03bc.md",
+            "backlinks_only": true
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "b511715398188d898e67b99b2a8f6dcceb5f35db050d0cae4cdc5ff3702c9357"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1958,
+      "receipts": [
+        {
+          "id_hash": "bed9f25d36321002d75c0a24c509436e34be0d3d776d98cbcaddbafe851ca215",
+          "input": 1799,
+          "output": 50,
+          "estimate_usd": 0.0002498
+        },
+        {
+          "id_hash": "8aef2d2469d7da972ed2fe1eddede65496f741ca8c364950c3ef40f77c5acde9",
+          "input": 2640,
+          "output": 5,
+          "estimate_usd": 0.000125885
+        }
+      ],
+      "ms": 2107,
+      "arm": "B",
+      "case": "impact-1",
+      "turn": 0
+    },
+    {
+      "answer": "2",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_search",
+          "args": {
+            "query": "绿洲拨款",
+            "format": "grouped",
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "cd9b0ff126fb057e0053433e6385d22bdd8a300948ccfc53b41f548b4b0ec795"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "format": "refs",
+            "project": "lab",
+            "structured": true
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "53053465d95697313e93ba4ab7a62aaffcb9c76eaacc2d05f51a933971be1e4f"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "refs": [
+              "wiki://lab/objects/5c97ff786b8bf976a69f4aae6ddc2467",
+              "wiki://lab/objects/1d05fb8a0b3f97302490f51a4299f64d",
+              "wiki://lab/objects/a1116d0bcf025ae27f97e9957bd21165",
+              "wiki://lab/objects/8655d6af55952dd113eb7e2657d1b315",
+              "wiki://lab/objects/89e6bb28e08c83006fcbe05f8361c8ce"
+            ],
+            "linked_chars": 1,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "3cf9b0b1d61d775ac327951469455d5a99947b1ee5b45804597fef8c944b3fd1"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 4515,
+      "receipts": [
+        {
+          "id_hash": "7287903e622c1e56b0c1360a34f04c1067fd9c0760195d88c706f61ed96cd478",
+          "input": 1771,
+          "output": 31,
+          "estimate_usd": 0.0002368
+        },
+        {
+          "id_hash": "793d466b5cf940db3230cfcdb4cb5514bb767bee8c3be9234551146e727fdd16",
+          "input": 2195,
+          "output": 27,
+          "estimate_usd": 8.448e-05
+        },
+        {
+          "id_hash": "f347d71d2c38362734133e87b4fb6ed11e921ce808d0920553c5c2eb1eb48727",
+          "input": 2411,
+          "output": 156,
+          "estimate_usd": 0.00012722
+        },
+        {
+          "id_hash": "a7558cd80f0bbd535b216fd86f7c4a0cc27e924811a9a8505f39228ab0deac15",
+          "input": 3628,
+          "output": 5,
+          "estimate_usd": 0.000179005
+        }
+      ],
+      "ms": 4913,
+      "arm": "A",
+      "case": "impact-1",
+      "turn": 0
+    },
+    {
+      "answer": "1,4",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_read",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/b4a46280a83ec893a966596562cf2689.md",
+            "link_depth": 1,
+            "linked_chars": 5000
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "afb77ed77e1ce67d664213cd017ccd4b3b33605158e2d080b767ab51d7afabdf"
+        },
+        {
+          "tool": "wiki_list",
+          "args": {
+            "project": "lab",
+            "format": "details",
+            "structured": true,
+            "limit": 20
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "eda97c11d5d7d2bbe434144651b341b88ac446f03e8bee23befb3c60c8d7f888"
+        },
+        {
+          "tool": "wiki_search",
+          "args": {
+            "project": "lab",
+            "query": "立秋转运",
+            "format": "grouped",
+            "limit": 20,
+            "context_lines": 2
+          },
+          "error": false,
+          "delivered": [
+            false,
+            false
+          ],
+          "output_hash": "64efaf28a3b8a21d13f0515ec5994afc91764501d5203a3d79a67ed0ef5d233a"
+        },
+        {
+          "tool": "wiki_read",
+          "args": {
+            "refs": [
+              "wiki://lab/objects/d420a281ffa8139e50c0f406ef27004f",
+              "wiki://lab/objects/438fa0f9ef9ce297d746e5bd940f158f",
+              "wiki://lab/objects/3ae8d9859297f5ada6906caa01c8b258",
+              "wiki://lab/objects/966f70cd5af7fa9bbfa9b5ea3de27f56",
+              "wiki://lab/objects/3cceaaae2b536b68abd72ce4c9777956"
+            ],
+            "project": "lab",
+            "link_depth": 1,
+            "linked_chars": 2000
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "415f46f64094472742ca1386b004eb8cd3b6e94aab57a0dadfa78e7fd275a6df"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 5510,
+      "receipts": [
+        {
+          "id_hash": "35e01933e5a1c8baa34b6c05de34f51d2489ca42e76ec12839a9d7d1321911be",
+          "input": 1774,
+          "output": 55,
+          "estimate_usd": 0.000249175
+        },
+        {
+          "id_hash": "d15e6e74f52e145f37d14cc4b06f6c4cef163e58a6f69342a8bd0a2507dcb211",
+          "input": 1991,
+          "output": 31,
+          "estimate_usd": 6.0635e-05
+        },
+        {
+          "id_hash": "0a05653c09d2165f4f5cd9682a26d2dc0c78b7cf17c932ec7f12ccd1b1fe3b7f",
+          "input": 2337,
+          "output": 40,
+          "estimate_usd": 8.343e-05
+        },
+        {
+          "id_hash": "110145f6034bcd7cc3615328c3e73a144f3fe75725fb2d252b4e7d1c24eafb62",
+          "input": 2770,
+          "output": 159,
+          "estimate_usd": 0.000157265
+        },
+        {
+          "id_hash": "a2b533449a3fb2b5cec744766ebe24bc1d7953101d4145fbd7fcaea40b6bab9e",
+          "input": 4027,
+          "output": 7,
+          "estimate_usd": 0.000188595
+        }
+      ],
+      "ms": 9427,
+      "arm": "A",
+      "case": "impact-2",
+      "turn": 0
+    },
+    {
+      "answer": "1,4",
+      "correct": true,
+      "calls": [
+        {
+          "tool": "wiki_check",
+          "args": {
+            "ref": "wiki://lab/source-archive/originals/b4a46280a83ec893a966596562cf2689.md",
+            "backlinks_only": true,
+            "project": "lab"
+          },
+          "error": false,
+          "delivered": [
+            true,
+            true
+          ],
+          "output_hash": "ec9cb889bd3934c876fd253d9e75488fec30f80ba257ea7e210a08f872685388"
+        }
+      ],
+      "over_limit": false,
+      "delivered": [
+        true,
+        true
+      ],
+      "tool_chars": 1958,
+      "receipts": [
+        {
+          "id_hash": "8e9f16222f766a82018eba58f0ca04d54d7e226a805497b771948667d79623c7",
+          "input": 1799,
+          "output": 54,
+          "estimate_usd": 0.0002518
+        },
+        {
+          "id_hash": "8c864fd284b55db29e0f9f5f516aa39935ce92e6ae51ff6287ab7b91adb84f3d",
+          "input": 2638,
+          "output": 7,
+          "estimate_usd": 0.000126635
+        }
+      ],
+      "ms": 2015,
+      "arm": "B",
+      "case": "impact-2",
+      "turn": 0
+    }
+  ]
+}
