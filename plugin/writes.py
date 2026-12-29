@@ -11,6 +11,7 @@ import re
 from uuid import uuid4
 
 from . import anchors
+from .ranges import citations
 from .check import validate_writes
 from .migration import INDEX, ORIGINALS, source_title, store_file
 from .documents import document_kind
@@ -189,6 +190,45 @@ class Writer:
             current = self.project.info(row) if row else {"ref": self.project.ref(key), "revision": 0}
             return {**current, "conflict": True, "reason": "revision", "expected_revision": expected}
 
+    def merge(self, req, key, key_for):
+        """One explicit pair. Repoint parsed local links, never archived originals."""
+        keep = key_for(req["into"]) if "into" in req else None
+        if not keep or keep == key:
+            raise ValueError("Supply distinct ref and into pages")
+        for obj, field in [(key, "expected_revision"), (keep, "into_revision")]:
+            if field in req and (conflict := self.guard(obj, req[field])):
+                return conflict
+        old = self.project.get(self.db, key)
+        dest = self.project.get(self.db, keep)
+        if (old["kind"] != "page" or dest["kind"] != "page"
+                or self.project.body(old) != self.project.body(dest)):
+            raise ValueError("Merge requires two pages with identical text")
+        kept = self.project.ref(keep)
+        changed, edits = [], []
+        rows = self.db.execute("SELECT id,kind,file,media_type FROM objects WHERE media_type='' AND id!=?", (key,))
+        for row in rows:
+            text = self.project.text(row)
+            pieces, last = [], 0
+            for start, end, target in citations(text, positions=True):
+                try:
+                    if key_for(target) != key:
+                        continue
+                except (TypeError, ValueError):
+                    continue
+                if row["kind"] == "source":
+                    raise ValueError("An original source still references this page")
+                fragment = target.partition("#")[2]
+                if anchors.drift(self.project, self.db, row["id"], target, old, fragment):
+                    raise ValueError("Review changed citations before merging")
+                pieces.extend([text[last:start], kept + ("#" + fragment if fragment else "")])
+                last = end
+            if pieces:
+                edits.append((row["id"], text, "".join(pieces) + text[last:]))
+        for owner, before, after in edits:
+            result = self.apply(dict(op="edit", before=before, after=after), owner)
+            changed.append({k: result[k] for k in ("ref", "revision", "diff") if k in result})
+        return {**self.apply(dict(op="delete"), key), "into": kept, "rewritten": changed}
+
     def apply(self, req, key=None):
         if req["op"] == "create":
             if "expected_revision" in req:
@@ -282,6 +322,7 @@ FIELDS = {
                "media_type", "search_text", "arxiv", "alias"},
     "edit": {"ref", "field", "edits", "before", "after", "expected_revision"},
     "delete": {"ref", "expected_revision"},
+    "merge": {"ref", "into", "expected_revision", "into_revision"},
 }
 
 
@@ -294,7 +335,7 @@ def apply_item(writer, index, item, key_for, guards, aliases):
     db.execute("SAVEPOINT item")
     try:
         if not isinstance(op, str) or op not in FIELDS:
-            raise ValueError("Expected a create, edit or delete operation")
+            raise ValueError("Expected a create, edit, delete or merge operation")
         if op == "create" and "attachment_error" in item:
             raise ValueError(item["attachment_error"])
         unknown = set(item) - FIELDS[op] - {"op"}
@@ -308,10 +349,13 @@ def apply_item(writer, index, item, key_for, guards, aliases):
         alias = item.get("alias")
         if "alias" in item and (not isinstance(alias, str) or not re.fullmatch(r"[\w.-]+", alias) or alias in aliases):
             raise ValueError("Expected a unique batch alias")
-        receipt = guards.get(key) or writer.apply(expand_links(item, aliases), key)
+        if op == "merge":
+            receipt = guards.get(key) or writer.merge(item, key, key_for)
+        else:
+            receipt = guards.get(key) or writer.apply(expand_links(item, aliases), key)
         # A batch response never repeats page bodies, even for conflicts.
         for field in ("ref", "revision", "created", "deleted", "conflict", "reason", "edit_index",
-                      "expected_revision", "diff", "extraction_status"):
+                      "expected_revision", "diff", "extraction_status", "into", "rewritten"):
             if field in receipt:
                 result[field] = receipt[field]
         if result["conflict"]:
@@ -373,7 +417,7 @@ def batch(project, req, key_for, directory, resolve):
         aliases = {}
         items = [apply_item(writer, i, item, key_for, guards, aliases) for i, item in enumerate(operations)]
         if guards and not {project.ref(k) for k in guards}.issubset(
-            {r["ref"] for r in items if r["op"] in ("edit", "delete") and isinstance(r["ref"], str)}
+            {r["ref"] for r in items if r["op"] in ("edit", "delete", "merge") and isinstance(r["ref"], str)}
         ):
             raise ValueError("expected_revision contains a ref without a matching operation")
         if validate and all(r["ok"] for r in items):
@@ -388,6 +432,7 @@ def batch(project, req, key_for, directory, resolve):
                         item["ref"] = None
                     item.pop("created", None)
                     item.pop("deleted", None)
+                    item.pop("rewritten", None)
         committed = not dry_run and any(r["ok"] for r in items)
         result = {"ok": ok, "committed": committed, "atomic": atomic, "dry_run": dry_run,
                   "replayed": False, "items": items}

@@ -61,7 +61,7 @@ def markdown_lines(lines):
             yield line
 
 
-def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=None):
+def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=None, positions=False):
     """Parse in the original Markdown context, even for a slice inside a fence."""
     lines = text.splitlines(keepends=True)
     pos = 0
@@ -81,7 +81,10 @@ def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=N
                 # A cursor can split even the opening brackets. Assign the
                 # citation to the window containing its final character.
                 elif pos + match.end() > start and (end is None or pos + match.end() <= end):
-                    yield n, match[1]
+                    if positions:
+                        yield pos + match.start(1), pos + match.end(1), match[1]
+                    else:
+                        yield n, match[1]
         pos += len(raw.splitlines()[0]) + 1 if normalized else len(raw)
 
 

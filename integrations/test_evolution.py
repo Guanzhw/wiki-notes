@@ -133,3 +133,35 @@ class Evolution(unittest.TestCase):
         self.assertNotIn("text", hit["linked"][0])
         with self.assertRaises(ValueError):
             self.w.search(query="量规", linked_chars=30)
+
+    def test_preview_merge_preserves_labels_locations_examples_and_identity(self):
+        for i in range(4):
+            payload = f"值 {i}\n二"
+            keep, old = [self.create(payload, title=f"副本 {i}/{k}") for k in range(2)]
+            live = f"🍎 [[{old}#L2|二]]\r\n[[{old}]]"
+            code = f"\n`[[{old}]]`\n~~~\n[[{old}]]\n~~~"
+            root = self.create(live+code)
+            operation = dict(op="merge", ref=old, into=keep, expected_revision=1, into_revision=1)
+            preview = self.w.batch([operation], dry_run=True)
+            self.assertTrue(preview["ok"])
+            self.assertIn("diff", preview["items"][0]["rewritten"][0])
+            result = self.w.batch([operation, dict(op="delete", ref="missing")])
+            self.assertFalse(result["committed"])
+            self.assertEqual(self.w.read(root)["text"], live+code)
+            self.assertFalse(self.w.batch([{**operation, "into_revision": 3}])["committed"])
+            self.assertTrue(self.w.batch([operation], idempotency_key=str(i), validate_links=True)["committed"])
+            self.assertTrue(self.w.batch([operation], idempotency_key=str(i), validate_links=True)["replayed"])
+            self.assertEqual(self.w.read(root)["text"], live.replace(old, keep)+code)
+            self.assertNotIn(old, self.w.list_files())
+            self.assertEqual(self.w.read(keep)["text"], payload)
+            self.assertEqual(self.w.read(root, linked_chars=8)["linked"][0]["text"], "二")
+
+    def test_merge_never_edits_an_original_or_collapses_different_pages(self):
+        old = self.create("same")
+        keep = self.create("same")
+        original = self.create(f"[[{old}]]", kind="source")
+        for dest in (keep, original, self.create("different"), old):
+            result = self.w.batch([dict(op="merge", ref=old, into=dest)])
+            self.assertFalse(result["committed"])
+            self.assertEqual(self.w.read(original), f"[[{old}]]")
+            self.assertEqual(self.w.read(old)["text"], "same")

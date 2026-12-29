@@ -50,8 +50,10 @@
         "items": {
           "type": "object", "required": ["op"], "additionalProperties": false,
           "properties": {
-            "op": {"type": "string", "enum": ["create", "edit", "delete"]},
-            "ref": {"type": "string", "description": "Required for edit and delete."},
+            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge"]},
+            "ref": {"type": "string", "description": "Edit, delete or duplicate page to merge."},
+            "into": {"type": "string", "description": "merge only. Keep this identical page, redirect local links and remove ref."},
+            "into_revision": {"type": "integer", "minimum": 1},
             "expected_revision": {"type": "integer", "minimum": 1},
             "kind": {"type": "string", "enum": ["page", "source"]},
             "text": {"type": "string"},
