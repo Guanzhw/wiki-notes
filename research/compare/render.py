@@ -11,6 +11,8 @@ def render(out, tables, *, check_sample=False):
     fields = (
         "summary",
         "discovery",
+        "reuse",
+        "index-cap",
         "budgets",
         "compact",
         "literal",

@@ -204,6 +204,22 @@ class Tests(unittest.TestCase):
             finally:
                 state.close()
 
+    def test_reuse_threshold_is_the_first_not_above_default(self):
+        rng = random.Random(2026)
+        for _ in range(2000):
+            w = rng.randint(0, 200)
+            a = rng.randint(1, 150)
+            ref = rng.randint(1, 150)
+            row = metrics.reuse_cost(w, a, ref, 20)
+            k = row["first_not_above_default"]
+            if k == "":
+                self.assertTrue(a > ref or (a == ref and w > 0))
+            else:
+                self.assertLessEqual(w + k * a, k * ref)
+                self.assertTrue(k == 1 or w + (k - 1) * a > (k - 1) * ref)
+            self.assertGreaterEqual(row["observed_per_question"], row["projected_per_question_10"])
+            self.assertGreaterEqual(row["projected_per_question_10"], row["projected_per_question_100"])
+
     def test_trace_rounding_is_independent_of_input_order(self):
         from itertools import permutations
 

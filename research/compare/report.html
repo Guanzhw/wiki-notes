@@ -134,7 +134,12 @@ function setView(key){
  byId("variant-box").hidden=!modes.length;
  options(byId("variant"),modes);
  byId("measure-box").hidden=!["long","hand","sql"].includes(key);
- options(byId("measure"),[["scores","质量与总成本"],...(key!=="sql"?[["evidence","证据与引用"],...(data.discovery?.length?[["discovery","检索过程"]]:[])]:[]),["usage","开销明细"],["latency","服务耗时"]]);
+ const metrics=[["scores","质量与总成本"]];
+ if(key!=="sql")metrics.push(["evidence","证据与引用"],...(data.discovery?.length?[["discovery","检索过程"]]:[]));
+ metrics.push(["usage","开销明细"],["latency","服务耗时"]);
+ if(key==="long"&&data.reuse?.length)metrics.push(["reuse","复用估算"]);
+ if(key==="long"&&data["index-cap"]?.length)metrics.push(["index-cap","目录上限诊断"]);
+ options(byId("measure"),metrics);
  refreshBudget();
 }
 function refreshBudget(){
@@ -177,7 +182,19 @@ function draw(){
   const n=r[0].n;
   const intro=sql?"30 道固定题。首五题共用冷启动，余下每五题共享上一批已结束的历史。":selected==="long"?"来自 LongMemEval-S 的 20 道新题，含 16 道可答题和 4 道缺证题。保留全部 944 个会话。":"四个同结构的合成项目，共 48 次交接。分别测量事实更新、跨来源组合、例外和缺证。";
   const caution=sql?"探索损失越低越好。答对时计实际查询次数，答错计 15。单题最多 15 次探索，单步输出最多 1,200 token。":"有据答对要求答对且所有指定原文均已送达，分母仅包含可答题。正确拒答单列。该检查不能证明模型如何推理。";
-  if(metric==="evidence"){
+  if(metric==="reuse"){
+   paint(["方法","实测答对","每库 1 题","假设每库 10 题","假设每库 100 题","追平默认开销"],data.reuse.map(x=>[x.arm,[
+    x.observed_correct+" / "+x.projects,num(x.observed_per_question),num(x.projected_per_question_10),num(x.projected_per_question_100),
+    x.arm==="notes"?"基准":x.first_not_above_default===""?"达不到":num(x.first_not_above_default)+" 题 / 库"
+   ]]),[]);
+   narrative("长记忆 · 每题均摊 token","仅每库 1 题为实测。后两档假定同一批资料只建库一次，每题答题开销保持不变。","最后一列给出每库至少问多少题，均摊 token 才能不高于默认 wiki-notes。估算含维护。","模型缓存、查询难度和持续更新都会改变实际开销。此表没有预测多次复用的正确率。");
+  } else if(metric==="index-cap"){
+   const rows=data["index-cap"];
+   paint(["维护上限","写入成功","触顶次数","总答对","有据答对","合计 token","标价 · USD"],rows.map(x=>[num(x.write_limit)+" token",[
+    x.accepted+" / "+x.n,x.cutoff,score(x.correct,x.n),x.grounded+" / "+x.eligible,costs(x,high(rows,"tokens")),usd(x.list_usd)
+   ]]),colors);
+   narrative("长记忆 · 目录维护的生成上限","两次均以 wiki-notes 额外维护 INDEX。上限包含模型的推理与输出。答题上限保持 1,200 token。","首次至少一半目录生成被截断，才对同一批全部 20 题重新建库和作答。无效写入也计入成本。","补测保留原问题和维护提示，生成结果仍可能波动。主表只采用原试验。");
+  } else if(metric==="evidence"){
    paint(["方法","可答题答对","原文到达","答对且有原文","答对且引用吻合","三项都满足","正确拒答"],r.map(x=>[x.arm,[
     ...["eligible_correct","covered","grounded","cited_correct","strict"].map(k=>score(x[k],x.eligible)),score(x.refused,x.absent)
    ]]),[]);

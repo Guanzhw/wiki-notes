@@ -66,6 +66,7 @@ def assemble(directory):
     m.check(main)
     assert_track(main, *m.TRACKS)
     tables = m.table_set(main)
+    tables["reuse"] = m.reuse_table(tables["summary"])
     replays = read("replay")
     checked = check_replay(replays)
     differences = sorted(c for r in replays if r["project"] == "sql" for c in r["solve_mismatch"])

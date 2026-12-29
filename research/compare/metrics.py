@@ -375,6 +375,38 @@ def table_set(records, tracks=TRACKS):
     return out
 
 
+def reuse_cost(writes, answers, reference, projects):
+    """One paid build, then k times the observed answer work per frozen corpus. No quality projection."""
+    assert projects > 0 and min(writes, answers, reference) >= 0
+    saving = reference - answers
+    first = ""
+    if saving > 0:
+        first = max(1, (writes + saving - 1) // saving)
+    elif saving == 0 and writes == 0:
+        first = 1
+    return {
+        "projects": projects,
+        "observed_maintenance": writes,
+        "observed_answers": answers,
+        "observed_per_question": round((writes + answers) / projects, 2),
+        "projected_per_question_10": round((writes + 10 * answers) / (10 * projects), 2),
+        "projected_per_question_100": round((writes + 100 * answers) / (100 * projects), 2),
+        "first_not_above_default": first,
+    }
+
+
+def reuse_table(summary_rows):
+    long = [s for s in summary_rows if s["track"] == "long"]
+    (default,) = [s for s in long if s["arm"] == "notes"]
+    assert default["write_tokens"] == 0
+    result = []
+    for s in long:
+        assert s["n"] == s["stores"] == default["n"]
+        calc = reuse_cost(s["write_tokens"], s["answer_tokens"], default["answer_tokens"], s["stores"])
+        result.append({"arm": s["arm"], "observed_correct": s["correct"], **calc})
+    return result
+
+
 def index_limit_count(records):
     writes = [r for r in scenario(records, "long", "index") if r["type"] == "write"]
     assert [r["project"] for r in writes] == [f"l{i:02d}" for i in range(1, 21)]
