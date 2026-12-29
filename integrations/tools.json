@@ -145,6 +145,7 @@
     "description": "Check local backlinks, broken targets and text line ranges, orphans and duplicates. External links listed separately. Media page bounds are not checked.",
     "required": [],
     "properties": {
+      "impact_depth": {"type": "integer", "minimum": 1, "description": "With ref, follow reverse links this many hops. Review impacted[] via depth, via, snippet and match_ref."},
       "backlinks_only": {"type": "boolean", "description": "Fast impact lookup. Return only backlinks with referring title, snippet and match_ref. No duplicate scan."},
       "ref": {"type": "string", "description": "Optionally focus on one target and its incoming or outgoing links."},
       "project": {"type": "string"}

@@ -5,7 +5,7 @@ import hashlib
 from .anchors import drift
 from .documents import document_kind
 from .migration import CATALOG, INDEX
-from .ranges import citations, read_options
+from .ranges import citations, positive, read_options
 from .store import locator
 
 
@@ -131,9 +131,34 @@ def validate_writes(writer, items, resolve):
             item.pop("deleted", None)
 
 
-def check(project, resolve, focus=None, *, backlinks_only=False):
+def affected(edges, root, depth):
+    """Shortest incoming paths, sharing the backlink scan and its snapshot."""
+    incoming = defaultdict(list)
+    for edge in edges:
+        incoming[edge["target"]].append(edge)
+    queue, seen = deque([(root, 0)]), {root}
+    while queue:
+        parent, level = queue.popleft()
+        if level == depth:
+            continue
+        for edge in incoming[parent]:
+            ref = edge["ref"]
+            if ref not in seen:
+                seen.add(ref)
+                item = dict(edge, depth=level+1)
+                item["via"] = item.pop("target")
+                yield item
+                queue.append((ref, level+1))
+
+
+def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=None):
     if type(backlinks_only) is not bool:
         raise ValueError("Expected a boolean for backlinks_only")
+    if impact_depth is not None:
+        positive(impact_depth, "impact_depth")
+        if focus is None:
+            raise ValueError("Supply a ref for impact_depth")
+        backlinks_only = True
     incoming = set()
     links, broken, external = [], [], []
     copies = defaultdict(list)
@@ -166,7 +191,7 @@ def check(project, resolve, focus=None, *, backlinks_only=False):
                         external.append(edge)
                     continue
                 if backlinks_only:
-                    if focus not in (None, dest) or (dest not in rows and dest != CATALOG):
+                    if (impact_depth is None and focus not in (None, dest)) or (dest not in rows and dest != CATALOG):
                         continue
                     if lines is None:
                         lines = text.splitlines()
@@ -190,6 +215,8 @@ def check(project, resolve, focus=None, *, backlinks_only=False):
                     broken.append(edge)
             for line, target in malformed or ():
                 broken.append({"ref": source, "line": line, "target": target, "reason": "malformed"})
+    if impact_depth is not None:
+        return {"impacted": list(affected(links, project.ref(focus), impact_depth))}
     if backlinks_only:
         return {"backlinks": links}
     return {

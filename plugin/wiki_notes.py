@@ -220,7 +220,8 @@ def route_request(store, current, request, *, peers=None, directory="."):
         return resolve(ref, target, target)[1]
 
     if op == "check":
-        return check(project, resolve, key, backlinks_only=request.get("backlinks_only", False))
+        return check(project, resolve, key, backlinks_only=request.get("backlinks_only", False),
+                     impact_depth=request.get("impact_depth"))
     if op == "batch":
         return batch(project, request, key_for, directory, resolve)
     if op == "ingest":

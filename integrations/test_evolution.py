@@ -89,3 +89,26 @@ class Evolution(unittest.TestCase):
                             break
                         current = self.w.read(root, cursor=current["next_cursor"], max_chars=max(2, n))
                     self.assertEqual(received, text)
+
+    def test_reverse_breadth_first_uses_current_shortest_paths_in_cycles(self):
+        root = self.create("证据", kind="source")
+        a, b = [self.create(f"[[{root}]]", title=t) for t in ("first", "second")]
+        c = self.create(f"[[{a}]] [[{b}]]")
+        d = self.create(f"[[{c}]]")
+        e = self.create(f"[[{b}]]")
+        self.edit(a, f"[[{root}]]", f"[[{root}]] [[{d}]]")
+        for n in range(1, 6):
+            before = self.w.read(refs=self.w.list_files())
+            report = self.w.request("check", ref=root, impact_depth=n)["impacted"]
+            expected = [(a, 1), (b, 1), (c, 2), (e, 2), (d, 3)]
+            self.assertEqual([(r["ref"], r["depth"]) for r in report], [x for x in expected if x[1]<=n])
+            self.assertEqual(self.w.read(refs=self.w.list_files()), before)
+            for r in report:
+                self.assertEqual(r["snippet"], self.w.read(r["match_ref"])["text"])
+                self.assertIn(r["via"], r["snippet"])
+        self.w.delete(b)
+        paths = self.w.request("check", ref=root, impact_depth=8)["impacted"]
+        self.assertEqual([r["ref"] for r in paths], [a, c, d])
+        for opts in (dict(impact_depth=1), dict(ref=a, impact_depth=0), dict(ref=b, impact_depth=2)):
+            with self.assertRaises(ValueError):
+                self.w.request("check", **opts)
