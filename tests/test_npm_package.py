@@ -116,6 +116,19 @@ class NpmPackageTest(unittest.TestCase):
             receipt = request(op="batch", operations=[proof], validate_links=True)
             self.assertTrue(receipt["committed"], receipt)
             self.assertEqual(request(**lookup)["groups"][0]["hits"][0]["linked"][0]["text"], "line one")
+            rows = request(op="read", format="report", refs=[
+                dict(ref=ref, start_line=2, end_line=2), dict(ref=ref, max_chars=2), "missing"])["items"]
+            self.assertEqual([r.get("text") for r in rows], ["line one", "fi", None])
+            self.assertEqual([r["ok"] for r in rows], [True, True, False])
+            self.assertIn("has_more", request(op="list", format="report"))
+            group, = request(op="search", query="line", line_contains="two", format="passages",
+                             ref=ref)["groups"]
+            self.assertEqual([h["line_range"] for h in group["hits"]], [[3, 3]])
+            operation = dict(op="edit", ref=ref, before="first", after="second", expected_revision=2)
+            saved = request(op="batch", operations=[operation], return_undo=True, reason="verify recovery")
+            self.assertTrue(request(op="batch", dry_run=True, **saved["undo"])["ok"])
+            self.assertTrue(request(op="batch", **saved["undo"])["committed"])
+            self.assertEqual(request(op="read", ref=ref)["text"], "first\nline one\nline two")
 
 
 if __name__ == "__main__":

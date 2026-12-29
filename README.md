@@ -11,7 +11,7 @@ agent 决定哪些知识值得保存。适合留下的是下一次工作会用�
 需要 Python 3.11+。从 npm tarball 安装时，在本机保留一份稳定的全局安装，然后从目标项目运行对应命令：
 
 ```sh
-npm install --global ./wiki-notes-0.4.5.tgz
+npm install --global ./wiki-notes-0.5.0.tgz
 wiki-notes install codex      # Codex CLI
 wiki-notes install opencode   # OpenCode
 ```
@@ -52,15 +52,16 @@ git clone https://github.com/Guanzhw/wiki-notes.git "$HOME/wiki-notes"
 - **笔记按项目共享。** 同一 Git 仓库的子目录和 worktree 默认共用笔记，独立 clone 各有自己的库。多个项目可以显式共享一份约定。[跨项目配置](docs/usage.md#子项目与共享记忆)
 - **自动整理。** 为项目启动独立 gardener 后，时钟会检查笔记变更并调用所选宿主整理；交互会话关闭后仍可运行。也可以直接请当前 agent 整理某个主题。[配置自动整理](docs/usage.md#自动整理) · [从旧名升级](docs/usage.md#从-wiki-memory-升级)
 - **一次更新多页。** `wiki_batch` 可在同一项目里归档附件、新建指南和更新 INDEX。先传 `dry_run=true, validate_links=true` 预演并检查本地链接，确认差异后带上版本条件和链接校验提交。[清单示例](docs/usage.md#一次写入多页和来源)
+- **恢复误编辑。** 给只含编辑的原子批次加上 `return_undo=true`，首次成功时可取得[带版本条件的恢复清单](docs/usage.md#撤回一次误编辑)。调用方保留回执，插件不保存历史正文。
 - **核实结论和例外。** 在 `wiki_read` 中指定 `linked_chars=600, link_depth=2`，一次从专题读到规则和依据。原文发生移动时，先核实建议位置再更新引用。行号没变但内容有变化时，读回原件后可[确认现行依据](docs/usage.md#核实后确认同一行)。[按预算读取链接](docs/usage.md#读取时带回链接原文)
 - **追踪变更影响。** 用 `wiki_check(ref=原件引用, impact_depth=3)` 查看直接或间接依赖这份材料的页面。核对引用所在行后再判断哪些结论需要修改。[追查下游页面](docs/usage.md#从变更的材料追到下游页面) · [合并重复页](docs/usage.md#合并已经确认的重复页)
-- **按问题检索和续读。** `wiki_search(format="passages", queries=[...])` 每个问题默认返回五条精简摘录，可按 `match_ref` 回读原件。需要完整元数据及列号时用 `format="grouped"`。两种格式都为每个问题分别排序、分页并定位匹配行。`snippet_chars` 限制长行摘要，`linked_chars` 按查询分别分配关联原文预算。`wiki_read` 可以按章节和字符预算续读。[查询示例](docs/usage.md#多个问题独立搜索)
+- **按问题检索和续读。** `wiki_search(format="passages", queries=[...])` 每个问题默认返回五条精简摘录。用 `line_contains` 限定同一行的额外字面条件，按 `match_ref` 回读原件。需要完整元数据及列号时用 `format="grouped"`。两种格式都为每个问题分别排序、分页并定位匹配行。`snippet_chars` 限制长行摘要，`linked_chars` 按查询分别分配关联原文预算。`wiki_read(format="report", refs=[...])` 可为每篇分别选择章节、行号或续读游标。[查询示例](docs/usage.md#多个问题独立搜索)
 - **从正文找到原页。** `wiki_search` 能搜索文本附件和 PDF 正文。将结果的 `match_ref` 交给 `wiki_read`，即可核对原行或页面图表。已有附件无需重新导入。[PDF 工具与中文恢复](docs/usage.md#阅读-pdf-和文本附件)
 
 ## 文档与验证
 
 - **安装、升级与排障** · [Codex CLI](integrations/codex/README.md) · [OpenCode](integrations/opencode/README.md) · [Pi](integrations/pi/README.md)
 - **接口与配置** · [Agent 工具、批量编辑和共享项目](docs/usage.md) · [Python 与 JSONL 接口](plugin/README.md)
-- **评测依据** · [0.4 系列十轮对照和一百次连续交接](results/v04/README.md) · [0.3 系列](results/v03/README.md) · [七轮实验结果及适用范围](https://github.com/Guanzhw/wiki-notes/blob/main/RESULTS.md)
+- **评测依据** · [0.5 系列的接口验收和外部验证](results/v05/README.md) · [0.4 系列十轮对照和一百次连续交接](results/v04/README.md) · [0.3 系列](results/v03/README.md) · [七轮实验结果及适用范围](https://github.com/Guanzhw/wiki-notes/blob/main/RESULTS.md)
 - **开发验证** · [Lean 4 证明与 Python 差分测试](verification/README.md)（仅开发者需要）
 - **问题反馈** · [GitHub Issues](https://github.com/Guanzhw/wiki-notes/issues)
