@@ -109,6 +109,21 @@ class Tests(unittest.TestCase):
         rec = metrics.paired("sql", left, right, "regret")
         self.assertEqual((5, 5, 1), (rec["pairs"], rec["notes_win"], rec["mean_gain"]))
 
+    def test_original_post_and_index_label_are_separate(self):
+        from .trajectory import Native, Observation
+        from .test_protocol import Fake
+
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Native("index", Path(tmp))
+            for i in range(1, 5):
+                d = Observation(f"S{i:02d}", f'{{"public_event":{i}}}')
+                s.archive([d])
+                writer = Fake({"index": "Decision [[" + d.key + "]]"})
+                self.assertTrue(s.organize([d], writer)["valid"])
+                self.assertIn(d.key, writer.inputs[0])
+                self.assertEqual(s.read(d.key), d.text)
+                self.assertIn(d.key, s.open("new session", f"view-{i}"))
+
     def test_four_tools_then_structured_delivery(self):
         from .trajectory import submit
         from .stores import Store

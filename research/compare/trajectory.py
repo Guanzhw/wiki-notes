@@ -48,6 +48,13 @@ class EmptyMeter:
 class Native(Store):
     inputs = None
 
+    def organize(self, docs, meter):
+        # Native public observations have no experiment ID in their original bytes.
+        # Supply the same alias the solver can open, only to the INDEX writer.
+        if self.arm == "index":
+            docs = [Observation(d.key, d.key + "\n" + d.text) for d in docs]
+        return super().organize(docs, meter)
+
     def open(self, question, session):
         if self.arm == "r07":
             self.session = session
