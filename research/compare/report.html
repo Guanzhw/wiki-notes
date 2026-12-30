@@ -29,7 +29,7 @@ section{margin:26px 0 18px}
 label{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--quiet);font-size:14px}
 select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;line-height:1.5;max-width:100%;min-height:42px}
 #scope{font-size:14px;line-height:1.8;margin-top:11px;max-width:84ch}
-#table{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#table{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:right;padding:17px 15px;vertical-align:middle;border-bottom:1px solid var(--line)}
 tr>*:first-child{text-align:left;padding-left:22px}
@@ -55,8 +55,8 @@ summary{cursor:pointer;font-weight:550}
 details p{font-size:14px;margin:10px 0;max-width:83ch}
 footer{margin:12px 0 48px;color:var(--quiet);font-size:13px}
 [hidden]{display:none!important}
-@media(max-width:945px){th,td{padding-inline:8px}tr>*:first-child{padding-left:14px}tr>*:last-child{padding-right:14px}.nav{gap:4px 16px}.meter{min-width:72px}}
-@media(max-width:810px){
+@media(max-width:1100px){th,td{padding-inline:8px}tr>*:first-child{padding-left:14px}tr>*:last-child{padding-right:14px}.nav{gap:4px 16px}.meter{min-width:72px}}
+@media(max-width:860px){
 thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 tbody{display:block}table{display:block}
 tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px;gap:14px 20px;border-bottom:1px solid var(--line)}
@@ -84,7 +84,7 @@ td:before{content:attr(data-heading);display:block;font-size:12px;color:var(--qu
 <div class="split"><h2 id="heading"></h2><div class="controls">
 <label id="variant-box">场景<select id="variant"></select></label>
 <label id="measure-box">指标<select id="measure"></select></label>
-<label id="budget-box">累计 token 上限<select id="budget"></select></label>
+<label id="budget-box"><span id="budget-label">累计 token 上限</span><select id="budget"></select></label>
 </div></div>
 <p id="scope"></p>
 </section>
@@ -134,10 +134,16 @@ function setView(key){
  if(key==="lookup")modes=[...(data.trace?.length?[["trace","实际搜索词"]]:[]),["compact","文档级索引"],["literal","位置索引"]];
  if(key==="multi")modes=[["all","各轮合计"],...Array.from(new Set(data.repetitions.map(r=>r.repeat))).map(i=>[String(i),"第 "+i+" 轮"]),...(data.sensitivity?.length?[["high","4,096 上限"]]:[])];
  if(key==="multi"&&data["sql-stability"]?.length)modes.splice(1,0,["stability","配对与波动"]);
+ if(key==="multi"){
+  if(data["go-budgets"]?.length)modes.splice(1,0,["go","同等套餐额度"]);
+  if(data["sql-totals"]?.length)modes.splice(1,0,["costs","耗时与套餐用量"]);
+  if(data["sql-robustness"]?.length)modes.push(["verified","回放差异检查"]);
+ }
  byId("variant-box").hidden=!modes.length;
  options(byId("variant"),modes);
  byId("measure-box").hidden=!["long","hand","sql"].includes(key);
  const metrics=[["scores","质量与总成本"]];
+ if(data["go-budgets"]?.length)metrics.push(["go","同等套餐额度"]);
  if(data.pairs?.length)metrics.push(["pairs","同题胜负与波动"]);
  if(key==="long"&&data.units?.length)metrics.push(["units","数字和单位判分"]);
  if(key!=="sql")metrics.push(["evidence","证据与引用"],...(data.discovery?.length?[["discovery","检索过程"]]:[]));
@@ -150,6 +156,23 @@ function setView(key){
  refreshBudget();
 }
 function refreshBudget(){
+ const pooled=selected==="multi";
+ const plan=pooled?byId("variant").value==="go":!byId("measure-box").hidden&&byId("measure").value==="go";
+ byId("budget-label").textContent=plan?(pooled?"每轮额度折算":"额度折算"):"累计 token 上限";
+ if(plan){
+  const id=pooled?"sql-pooled":selected==="hand"?byId("variant").value:selected;
+  const choices=[];
+  const rows=data["go-budgets"].filter(x=>x.track===id);
+  for(const v of new Set(rows.map(x=>x.cap_milliusd))){
+   choices.push([String(v),"$"+fixed(v/1000,3)]);
+   if(rows.filter(x=>x.cap_milliusd===v).every(x=>x.done===x.n))break;
+  }
+  byId("budget-box").hidden=false;
+  options(byId("budget"),choices);
+  byId("budget").selectedIndex=Math.max(0,choices.length-2);
+  draw();
+  return;
+ }
  if(selected==="multi"){
   const active=byId("variant").value==="all"&&data["sql-budgets"]?.length;
   byId("budget-box").hidden=!active;
@@ -190,6 +213,19 @@ function draw(){
  const metric=byId("measure").value;
  const cap=byId("budget").value;
  const colors=[["positive","答对"],["cost","答题 token"],["upkeep","维护 token"]];
+ const pooled=selected==="multi";
+ if(pooled?mode==="go":!byId("measure-box").hidden&&metric==="go"){
+  const track=pooled?"sql-pooled":selected==="hand"?mode:selected;
+  const rows=data["go-budgets"].filter(x=>x.track===track&&x.cap_milliusd===Number(cap));
+  const show=track!=="sql"&&!pooled;
+  const scope=pooled?rows[0].runs+" 轮同题，含每轮前五题。各轮额度独立，结余不跨轮。":"从空库开始，先计入各批维护，再按题序计入所有答题调用。";
+  paint(["方法","全卷答对","已测题数",...(show?["有据答对"]:[]),"合计 token","扣量折合 · USD"],rows.map(x=>[x.arm,[
+   score(x.correct,x.n),x.done+" / "+x.n,...(show?[x.grounded+" / "+data.summary.find(z=>z.track===track).eligible]:[]),
+   num(x.tokens),fixed(x.plan_usd,5)+bar(x.plan_usd,x.runs*Number(cap)/1000,"cost")
+  ]]),[colors[0],["cost","已用套餐额度占比"]]);
+  narrative(tabs[selected]+" · 同等套餐额度",scope,"采用每份 OpenCode Go 回执的 allowance。计入缓存、失败、输入和输出实际折算的套餐用量。余额实际扣款为零。","下一批维护或下一题所需额度不足即停止。按原调用重算，未让模型预先根据额度调整行为。缓存和当时的计价条件会影响结果。");
+  return;
+ }
  if(["long","hand","sql"].includes(selected)){
   const id=selected==="hand"?mode:selected;
   const r=data.summary.filter(t=>t.track===id);
@@ -277,6 +313,23 @@ function draw(){
   paint(["方法","有效交付","主评分","连续工作","反馈后","旅行","合计 token"], rows.map(x=>[x.arm,[x.delivered+" / 13",x.complete?score(x.primary,12):"未核验",valid(x.continuous,4),valid(x.feedback,3),valid(x.travel,5),costs(x,high(rows,"tokens"))]]),colors);
   narrative("R07 · 连续交付",mode==="trajectory"?"每组应交 13 份结构化答卷，初次无反馈探索不计主分。":"所有配置在独立空库上重新完成相同任务。仅放宽单步答题上限。","每组只会收到自己已交答卷产生的反馈。反馈得分须通过两份关键反馈的归属和先后顺序核验。","未核验表示该组缺少有效交付或完整封存。缺交也计入成本。两个上限分别汇报，不挑选较好的成绩。");
  }else if(selected==="multi"){
+  if(mode==="costs"){
+   const xs=data["sql-totals"].filter(x=>x.first_question===6);
+   paint(["方法","答对","查询","p50 / p95 · 秒","输入缓存占比","输出 token","扣量折合 · USD"],xs.map(x=>[x.arm,[
+    x.correct+" / "+x.n,num(x.queries),fixed(x.answer_p50_ms/1000,1)+" / "+fixed(x.answer_p95_ms/1000,1),
+    fixed(x.cached*100/x.input,1)+"%",num(x.output),fixed(x.plan_usd,5)
+   ]]),[]);
+   narrative("SQL · 耗时与套餐用量","只看每轮第 6 至 30 题。按每次答题的实际服务耗时合并后取中位数和 p95。","套餐用量、缓存与输出包含维护和答题。答题耗时含额度检查、推理和本地工具，排除宿主排队与建库。","缓存命中比例和输出量会改变扣量。这里使用实际 allowance，不能由总 token 直接推断。");
+   return;
+  }
+  if(mode==="verified"){
+   const tab=data["sql-robustness"], log=data["sql-verification"];
+   const left=tab.filter(x=>x.exclude==="unresolved"),right=tab.filter(x=>x.exclude==="any_variation");
+   const group=x=>[x.correct+" / "+x.n,num(x.queries),num(x.regret)];
+   paint(["方法","甲 · 答对","甲 · 查询","甲 · 损失","乙 · 答对","乙 · 查询","乙 · 损失"],left.map(x=>[x.arm,[...group(x),...group(right.find(y=>y.arm===x.arm))]]),[]);
+   narrative("SQL · 回放差异检查","有一组出现差异，就在所有组排除同轮同题。保留原有历史，仅对有历史阶段的分数做事后检查。","甲排除有后续请求未逐字还原的 "+left[0].dropped+" 个题次。乙排除任何查询返回有过差异的 "+right[0].dropped+" 个题次。损失越低越好。","含单步上限补测共重判 "+num(total(log,"answers"))+" 份答卷，改分 "+total(log,"changed_grades")+" 份。还原差异与随机排序和超时有关。表中未加入上限补测。");
+   return;
+  }
   if(mode==="stability"){
    const ref=data["sql-stability"].filter(r=>r.reference==="none");
    const unit=ref.filter(r=>r.measure==="correct");

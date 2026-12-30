@@ -70,6 +70,62 @@ class Tests(unittest.TestCase):
                 self.assertLessEqual(r["spent"], r["budget"])
                 before = r["correct"]
 
+    def test_plan_budget_exact_decimal_boundary_and_no_borrowing_across_runs(self):
+        for digits in range(4, 9):
+            part = round(10**-digits, digits)
+            for shift in (-1, 0, 1):
+                first = write(8)
+                first["events"][0]["receipts"][0]["allowance"] = part
+                last = answer(6)
+                last["receipts"][0]["allowance"] = round(0.001 - part + shift * 1e-8, 8)
+                cheap = answer(7)
+                cheap["receipts"][0]["allowance"] = 0
+                curve = dict(metrics.allowance_curve([first, last, cheap]))
+                self.assertEqual(curve[1][1:], (21, 2, 2, 2) if shift <= 0 else (8, 0, 0, 0))
+                self.assertEqual(curve[2][1:], (21, 2, 2, 2))
+        runs = []
+        for price in (0.0001, 0.0019):
+            row = dict(answer(1), project="sql", id="q01", block=1, arm="none", cap=12000)
+            row["receipts"][0]["allowance"] = price
+            runs.append([row])
+        for point in metrics.allowance_budgets(runs):
+            if point["track"] == "sql-pooled":
+                self.assertEqual(point["runs"], 2)
+                self.assertEqual(point["done"], 1 if point["cap_milliusd"] == 1 else 2)
+
+    def test_sql_omissions_always_remove_the_same_run_question_from_every_arm(self):
+        from .offline import sql_robustness
+
+        for a in metrics.ARMS:
+            for q in (6, 7):
+                data = [
+                    dict(
+                        project="sql",
+                        key=f"{arm}-{i}",
+                        arm=arm,
+                        id=i,
+                        type="answer",
+                        block=1 if i < 6 else 2,
+                        queries=i,
+                        regret=i,
+                        correct=True,
+                    )
+                    for arm in metrics.ARMS
+                    for i in (1, 6, 7)
+                ]
+                missing = {f"{a}-{q}"}
+                changed = [dict(key=f"{a}-{i}") for i in (1, 6, 7, 7)]
+                manifest = dict(
+                    repeat_sets=["second"], runs=dict(main=dict(variation=changed), second=dict(variation=[]))
+                )
+                rows = sql_robustness(
+                    manifest, {"main": data, "second": data[::-1]}, {"main": missing, "second": set()}
+                )
+                self.assertEqual(len(rows), 2 * len(metrics.ARMS))
+                for r in rows:
+                    expected = (1, 3, 26 - q) if r["exclude"] == "unresolved" else (2, 2, 13)
+                    self.assertEqual((r["dropped"], r["n"], r["queries"]), expected)
+
     def test_cold_and_shared_scenarios(self):
         rows = []
         for arm in metrics.ARMS:
@@ -99,6 +155,98 @@ class Tests(unittest.TestCase):
         ):
             with self.assertRaises(FileNotFoundError):
                 Playback("absent", {"solve_prompts": 0}, "solve").call([])
+
+    def test_dated_replay_accepts_only_the_original_request(self):
+        import os
+        from datetime import datetime, timezone
+        from mem0.configs.prompts import generate_additive_extraction_prompt
+        from . import postcheck, replay
+
+        def prompt(day, content):
+            body = generate_additive_extraction_prompt(current_date=day, new_messages=content)
+            return [dict(role="user", content=body)]
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(meter, "RUN", Path(tmp)),
+            patch.object(replay, "RUN", Path(tmp)),
+            patch.object(meter.CLIENT, "post", side_effect=AssertionError("network disabled")),
+        ):
+            key = "sql-mem0-b2-S01"
+            saved = Path(tmp) / "private" / (key + "-000.json")
+            packet = dict(
+                model=meter.MODEL,
+                messages=prompt("2026-12-31", "source"),
+                max_tokens=1200,
+                reasoning_effort="low",
+                temperature=0,
+                response_format={"type": "json_object"},
+            )
+            receipt = dict(request=meter.digest(meter.packet(packet)), finish="stop")
+            meter.save(saved, dict(receipt=receipt, content="original"))
+            midnight = datetime(2027, 1, 1, tzinfo=timezone.utc).timestamp()
+            for seconds in (-86400, -1, 0, 1, 86400):
+                os.utime(saved, (midnight + seconds, midnight + seconds))
+                day = postcheck.replay_day(saved)
+                for content in ("source", "source ", "different"):
+                    stats = dict(write_prompts=0, write_mismatch=[])
+                    reader = Playback(key, stats, "write")
+                    self.assertEqual(reader.call(prompt(day, content)), "original")
+                    self.assertEqual(stats["write_prompts"], 1)
+                    self.assertEqual(not stats["write_mismatch"], seconds < 0 and content == "source")
+
+    def test_sql_recheck_never_erases_or_overattributes_a_mismatch(self):
+        from . import offline, postcheck
+
+        for old in (False, True):
+            for new in (False, True):
+                event = dict(live_timeout=old, replay_timeout=new)
+                for q, kind in (
+                    ("SELECT 1 ORDER BY RANDOM()", "random_order"),
+                    ("ORDER  BY\nrandom ( ) LIMIT 2", "random_order"),
+                    ("select random()", "other"),
+                    ("select 'border by random()'", "other"),
+                ):
+                    self.assertEqual(postcheck.variation_kind(event, q), "timeout" if old != new else kind)
+        variation = [dict(key=k, query=1, live_timeout=False, replay_timeout=k == "b") for k in ("a", "b")]
+        physical = {
+            "main": [
+                dict(project="sql", type="answer", key=k, observations=[0], receipts=[0] * 3)
+                for k in ("a", "b")
+            ]
+        }
+        write_key = "sql-mem0-b2-S01-000"
+        row = dict(
+            write_mismatch=[write_key],
+            write_prompts=1,
+            solve_prompts=6,
+            solve_mismatch=["a-000", "a-001", "a-002", "b-002"],
+            changed_grade=[],
+            tool_returns=2,
+            different_tools=[],
+        )
+        manifest = dict(runs=dict(main=dict(variation=variation, observations=2, request_replay=[row])))
+        retry = dict(key="b", initial=["b-002"], solve_prompts=3, original_inputs=dict(reexecuted=1))
+        for call_index in (0, 1, 2):
+            for changed in ([], [1]):
+                for mismatches in ([], ["b-002"]):
+                    proof = dict(
+                        date_verified=[dict(day="2026-12-30", key=write_key)],
+                        differences=[
+                            dict(key="a", query=1, call_index=call_index, kind="random_order"),
+                            dict(key="b", query=1, call_index=1, kind="timeout"),
+                        ],
+                        retry=[dict(retry, still_different=changed, solve_mismatch=mismatches)],
+                    )
+                    (summary,) = offline.sql_verification(manifest, physical, {"main": proof})
+                    self.assertEqual(summary["first_solve_mismatch"], 4)
+                    self.assertEqual(summary["remaining_after_random"], 2 - call_index)
+                    self.assertEqual(summary["remaining_other"], 1 + call_index + bool(changed or mismatches))
+                    self.assertEqual(summary["later_verified"], int(not changed and not mismatches))
+                    self.assertEqual(summary["remaining_write_mismatch"], 0)
+                    proof["date_verified"][0]["key"] += "-not-a-receipt"
+                    with self.assertRaises(AssertionError):
+                        offline.sql_verification(manifest, physical, {"main": proof})
 
     def test_discovery_counts_last_needed_line_once(self):
         from .cases import Question

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -85,6 +86,123 @@ def check_sql_runs(physical, manifest):
             assert not s["changed_grade"]
 
 
+def sql_verification(manifest, physical, proof, *, affected=None):
+    """Account for the first pass, the exact follow-up matches, and all remaining gaps."""
+    rows = []
+    assert set(proof) == {k for k, v in manifest["runs"].items() if "request_replay" in v}
+    for name, detail in proof.items():
+        trial = manifest["runs"][name]
+        reports = trial["request_replay"]
+        responses = {
+            r["key"]: r for r in physical[name] if r.get("project") == "sql" and r["type"] == "answer"
+        }
+        assert trial["observations"] == sum(len(r["observations"]) for r in responses.values())
+        differences = detail["differences"]
+        assert Counter((d["key"], d["query"]) for d in differences) == Counter(
+            (d["key"], d["query"]) for d in trial["variation"]
+        )
+        changed_timeouts = {
+            (d["key"], d["query"]) for d in trial["variation"] if d["live_timeout"] != d["replay_timeout"]
+        }
+        for diff in differences:
+            r = responses[diff["key"]]
+            assert 0 < diff["query"] <= len(r["observations"])
+            assert diff["query"] - 1 <= diff["call_index"] < len(r["receipts"])
+            assert diff["kind"] in ("timeout", "random_order", "other")
+            assert (diff["kind"] == "timeout") == ((diff["key"], diff["query"]) in changed_timeouts)
+        writes = {k for s in reports for k in s["write_mismatch"]}
+        dates = {v["key"] for v in detail["date_verified"]}
+        assert dates <= writes and len(dates) == len(detail["date_verified"])
+        assert all("-mem0-" in k for k in dates)
+        assert all(date.fromisoformat(v["day"]).isoformat() == v["day"] for v in detail["date_verified"])
+        mismatches = {k for s in reports for k in s["solve_mismatch"]}
+        outstanding = set(mismatches)
+        for check in detail["retry"]:
+            r = responses[check["key"]]
+            assert {d["kind"] for d in differences if d["key"] == check["key"]} == {"timeout"}
+            assert check["initial"]
+            assert check["solve_prompts"] == len(r["receipts"])
+            assert sum(check["original_inputs"].values()) == len(r["observations"])
+            assert set(check["initial"]) == {k for k in outstanding if k.rsplit("-", 1)[0] == check["key"]}
+            if not check["still_different"] and not check["solve_mismatch"]:
+                outstanding.difference_update(check["initial"])
+        random_keys = {
+            k
+            for k in outstanding
+            if any(
+                d["kind"] == "random_order"
+                and k.rsplit("-", 1)[0] == d["key"]
+                and int(k.rsplit("-", 1)[1]) > d["call_index"]
+                for d in differences
+            )
+        }
+        kinds = Counter(d["kind"] for d in differences)
+        unresolved = {k.rsplit("-", 1)[0] for k in outstanding}
+        if affected is not None:
+            affected[name] = unresolved
+        rows.append(
+            dict(
+                experiment=name,
+                answers=len(responses),
+                original_query_returns=trial["observations"],
+                different_returns=len(differences),
+                random_order=kinds["random_order"],
+                timeout_changed=kinds["timeout"],
+                other=kinds["other"],
+                changed_grades=sum(len(s["changed_grade"]) for s in reports),
+                memory_returns=sum(s["tool_returns"] for s in reports),
+                different_memory_cases=sum(len(s["different_tools"]) for s in reports),
+                inherited_writes=name == "sensitivity",
+                write_prompts=sum(s["write_prompts"] for s in reports),
+                first_write_mismatch=len(writes),
+                date_verified=len(dates),
+                remaining_write_mismatch=len(writes - dates),
+                solve_prompts=sum(s["solve_prompts"] for s in reports),
+                first_solve_mismatch=len(mismatches),
+                later_verified=len(mismatches - outstanding),
+                remaining_after_random=len(random_keys),
+                remaining_other=len(outstanding - random_keys),
+                affected_answers=len(unresolved),
+            )
+        )
+    return rows
+
+
+def sql_robustness(manifest, physical, affected):
+    """Post hoc only. Omit a (run, question) for every method if any one method is flagged."""
+    pairs, drops = {}, {"unresolved": set(), "any_variation": set()}
+    for tag in ("main", *manifest["repeat_sets"]):
+        changed = {d["key"] for d in manifest["runs"][tag]["variation"]}
+        for r in physical[tag]:
+            if r["project"] != "sql" or r["type"] != "answer" or r["block"] == 1:
+                continue
+            pair = tag, r["id"]
+            group = pairs.setdefault(pair, {})
+            assert r["arm"] not in group
+            group[r["arm"]] = r
+            if r["key"] in changed:
+                drops["any_variation"].add(pair)
+            if r["key"] in affected[tag]:
+                drops["unresolved"].add(pair)
+    assert all(set(g) == set(m.ARMS) for g in pairs.values())
+    out = []
+    for reason, omitted in drops.items():
+        for arm in m.ARMS:
+            kept = [group[arm] for pair, group in pairs.items() if pair not in omitted]
+            out.append(
+                dict(
+                    exclude=reason,
+                    arm=arm,
+                    dropped=len(omitted),
+                    n=len(kept),
+                    correct=sum(r["correct"] for r in kept),
+                    queries=sum(r["queries"] for r in kept),
+                    regret=sum(r["regret"] for r in kept),
+                )
+            )
+    return out
+
+
 def assemble(directory):
     manifest = json.loads((directory / "audit.json").read_text())
     read = lambda key: m.read_data(directory / (key + ".jsonl.gz"))
@@ -148,6 +266,7 @@ def assemble(directory):
     tables["sql-totals"] = m.sql_totals(series)
     tables["sql-stability"] = m.sql_stability(series)
     tables["sql-budgets"] = m.sql_budgets(series)
+    tables["go-budgets"] = m.allowance_budgets(series)
     tables["sql-index"] = m.sql_index(series)
     if manifest["higher_limit"]:
         high = read("sensitivity")
@@ -190,6 +309,11 @@ def assemble(directory):
         )
         physical[tag] = [dict(type="answer", receipts=s["receipts"]) for r in extra for s in r["stages"]]
     check_sql_runs(physical, manifest)
+    affected = {}
+    tables["sql-verification"] = sql_verification(
+        manifest, physical, json.loads((directory / "sql-postcheck.json").read_text()), affected=affected
+    )
+    tables["sql-robustness"] = sql_robustness(manifest, physical, affected)
     tables["physical"] = [dict(experiment=tag, **m.usage(rows)) for tag, rows in physical.items()]
     all_rows = [row for rows in physical.values() for row in rows]
     receipts = [c for row in all_rows for c in m.calls(row)]

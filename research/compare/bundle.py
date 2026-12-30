@@ -13,6 +13,7 @@ from .environment import verify_environment
 from .deliveries import inspect
 from .meter import load, save
 from .replay import replay_sql_requests
+from .postcheck import compare
 
 HERE = Path(__file__).resolve().parent
 
@@ -134,6 +135,7 @@ def prepare(dest, repeats, trajectory, high):
         )
     )
     save(dest / "audit.json", manifest)
+    save(dest / "sql-postcheck.json", compare(manifest))
     for name in ("timing", "replay", "literal", "compact", "trace", "links"):
         rows = [load(f) for f in sorted((BASE / "main" / name).glob("*.json"))]
         if name == "timing":

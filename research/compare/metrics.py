@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 import csv
+from decimal import Decimal
 import gzip
 import json
 import math
@@ -267,6 +268,52 @@ def budgets(steps):
     for cap in BUDGETS:
         best = next((r for r in reversed(rows) if r["spent"] <= cap), None)
         yield dict(budget=cap, **(best or dict(spent=0, done=0, correct=0, grounded=0, list_usd=0)))
+
+
+def allowance_curve(steps):
+    """Use the actual decimal allowance per receipt. A partially paid step earns no credit."""
+    points = []
+    cost, used, finished, correct, grounded = Decimal(0), 0, 0, 0, 0
+    for row in steps:
+        cost += sum(Decimal(str(c["allowance"])) for c in calls(row))
+        used += tokens([row])
+        if row["type"] == "answer":
+            finished += 1
+            correct += int(row["correct"])
+            grounded += int(bool(row.get("grounded")))
+        points.append((cost, used, finished, correct, grounded))
+    for cap in (m * 10**e for e in range(4) for m in (1, 2, 5)):
+        yield cap, next((v for v in reversed(points) if v[0] * 1000 <= cap), (Decimal(0), 0, 0, 0, 0))
+
+
+def allowance_budgets(runs):
+    """A fresh plan allowance in every SQL repetition, charging the full cold block each time."""
+    out = []
+    for name in (*TRACKS, "sql-pooled"):
+        track_name, trials = ("sql", runs) if name == "sql-pooled" else (name, runs[:1])
+        for arm in ARMS:
+            streams = [scenario(t, track_name, arm) for t in trials]
+            n = sum(r["type"] == "answer" for stream in streams for r in stream)
+            for group in zip(*(allowance_curve(s) for s in streams), strict=True):
+                (limit,) = {g[0] for g in group}
+                paid, used, done, correct, grounded = [
+                    sum(x) for x in zip(*(g[1] for g in group), strict=True)
+                ]
+                out.append(
+                    dict(
+                        track=name,
+                        arm=arm,
+                        runs=len(streams),
+                        n=n,
+                        cap_milliusd=limit,
+                        plan_usd=float(paid),
+                        tokens=used,
+                        done=done,
+                        correct=correct,
+                        grounded=grounded,
+                    )
+                )
+    return out
 
 
 def targets(steps):
