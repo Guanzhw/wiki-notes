@@ -147,6 +147,15 @@ try {
 
   const bill = JSON.parse(await author.tool("wiki_create", { kind:"source", title:"Signed rule", text:"cost 41" }));
   const rule = JSON.parse(await author.tool("wiki_create", { text:"price [[" + bill.ref + "#L1]]" }));
+  const impact = await reader.rawTool("wiki_check", {refs:[bill.ref, rule.ref], impact_depth:2});
+  assert.equal(impact.details.items[0].impacted[0].ref, rule.ref);
+  assert.deepEqual(impact.details.items[1].impacted, []);
+  for (const options of [{}, {backlinks_only:true}, {impact_depth:1}]) {
+    const refs = [bill.ref, "objects/missing", bill.ref];
+    const checked = await reader.rawTool("wiki_check", {refs, ...options});
+    assert.deepEqual(checked.details.items.map(row => row.ok), [true, false, true]);
+    assert.deepEqual(JSON.parse(checked.content[0].text), checked.details);
+  }
   const price = await reader.rawTool("wiki_search", { query:"price", ref:rule.ref, format:"grouped", linked_chars:100 });
   assert.equal(price.details.groups[0].hits[0].linked[0].text, "cost 41");
   await author.tool("wiki_edit", {ref:bill.ref, before:"41", after:"45"});

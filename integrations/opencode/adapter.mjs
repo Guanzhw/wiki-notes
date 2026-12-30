@@ -46,7 +46,7 @@ function memory(python) {
         const { content } = readReport(result, item => fileSupport ? fileParts(item) : []);
         return content.length === 1 ? content[0].text : content;
       }
-      if (fileSupport && request.refs) return result.flatMap(fileParts);
+      if (fileSupport && request.op === "read" && request.refs) return result.flatMap(fileParts);
       if (fileSupport && (result?.representation === "original" || result?.page_png)) return fileParts(result);
       return displayObject(result, false)?.[0].text ?? format(result);
     },

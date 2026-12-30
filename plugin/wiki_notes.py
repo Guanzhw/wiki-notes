@@ -312,7 +312,13 @@ def route_request(store, current, request, *, peers=None, directory="."):
         return resolve(ref, target, target)[1]
 
     if op == "check":
-        return check(project, resolve, key, backlinks_only=request.get("backlinks_only", False),
+        refs = request.get("refs")
+        if "refs" in request:
+            if "ref" in request:
+                raise ValueError("Choose ref or refs for wiki_check")
+            if not isinstance(refs, list) or not refs or not all(isinstance(ref, str) for ref in refs):
+                raise ValueError("Supply refs as a nonempty array of strings")
+        return check(project, resolve, key, refs=refs, backlinks_only=request.get("backlinks_only", False),
                      impact_depth=request.get("impact_depth"))
     if op == "batch":
         return batch(project, request, key_for, directory, resolve)

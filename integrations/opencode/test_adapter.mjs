@@ -226,6 +226,15 @@ test("both OpenCode adapters expose linked evidence and the reverse citation", a
     assert.equal(note.linked[0].text, "limit = 615");
     const reverse = await tool("check", { ref:source.ref, backlinks_only:true });
     assert.equal(reverse.backlinks[0].match_ref, guide.ref + "#L1");
+    const impact = await tool("check", {refs:[source.ref, guide.ref], impact_depth:2});
+    assert.equal(impact.items[0].impacted[0].match_ref, guide.ref + "#L1");
+    assert.deepEqual(impact.items[1].impacted, []);
+    for (const options of [{}, {backlinks_only:true}, {impact_depth:1}]) {
+      const refs = [source.ref, "objects/missing", source.ref];
+      const checked = await tool("check", {refs, ...options});
+      assert.deepEqual(checked.items.map(row => row.ok), [true, false, true]);
+      assert.deepEqual(checked.items[0], checked.items[2]);
+    }
     const hits = await tool("search", { query:"615", format:"grouped", snippet_chars:3 });
     assert.equal(hits.groups[0].hits[0].snippet, "615");
     const brief = await tool("search", { query:"615", format:"passages", snippet_chars:3 });

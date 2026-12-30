@@ -158,17 +158,21 @@ def validate_writes(writer, items, resolve):
             item.pop("rewritten", None)
 
 
-def affected(edges, root, depth):
-    """Shortest incoming paths, sharing the backlink scan and its snapshot."""
-    incoming = defaultdict(list)
+def indexed(edges, field):
+    index = defaultdict(list)
     for edge in edges:
-        incoming[edge["target"]].append(edge)
+        index[edge[field]].append(edge)
+    return index
+
+
+def affected(incoming, root, depth):
+    """Shortest incoming paths, sharing the backlink scan and its snapshot."""
     queue, seen = deque([(root, 0)]), {root}
     while queue:
         parent, level = queue.popleft()
         if level == depth:
             continue
-        for edge in incoming[parent]:
+        for edge in incoming.get(parent, ()):
             ref = edge["ref"]
             if ref not in seen:
                 seen.add(ref)
@@ -178,14 +182,60 @@ def affected(edges, root, depth):
                 queue.append((ref, level+1))
 
 
-def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=None):
+def selections(project, resolve, refs):
+    for ref in refs:
+        try:
+            owner, key, _ = resolve(ref, project.project)
+            if owner != project.project or ref.removeprefix("[[").startswith("wiki-notes://") or key == CATALOG:
+                raise ValueError("Expected a stored ref in the selected project")
+            yield key, {"ref": project.ref(key)}
+        except (ValueError, TypeError) as exc:
+            yield None, {"ref": ref, "ok": False, "revision": None, "error": str(exc)}
+
+
+def grouped(items, rows, links, depth, full):
+    incoming = indexed(links, "target")
+    if full:
+        broken = indexed(full["broken_links"], "ref")
+        external = indexed(full["external_links"], "ref")
+        orphans = set(full["orphans"])
+        copies = {ref: group for group in full["duplicates"] for ref in group}
+    for key, item in items:
+        if key is None:
+            continue
+        ref = item["ref"]
+        if key in rows:
+            item.update(ok=True, revision=rows[key]["revision"])
+        else:
+            item.update(ok=False, revision=None, error="missing_target")
+        if depth is not None:
+            item["impacted"] = list(affected(incoming, ref, depth))
+        else:
+            item["backlinks"] = incoming.get(ref, [])
+        if full:
+            item.update(broken_links=broken.get(ref, []), external_links=external.get(ref, []),
+                        orphans=[ref] if ref in orphans else [],
+                        duplicates=[copies[ref]] if ref in copies else [])
+    return {"items": [item for _, item in items]}
+
+
+def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=None, refs=None):
     if type(backlinks_only) is not bool:
         raise ValueError("Expected a boolean for backlinks_only")
     if impact_depth is not None:
         positive(impact_depth, "impact_depth")
-        if focus is None:
+        if focus is None and refs is None:
             raise ValueError("Supply a ref for impact_depth")
         backlinks_only = True
+    batch = refs is not None
+    items = list(selections(project, resolve, refs)) if batch else []
+    wanted = {key for key, _ in items if key is not None} if batch else {focus}
+    if batch and not wanted:
+        return {"items": [item for _, item in items]}
+
+    def selected(key):
+        return None in wanted or key in wanted
+
     incoming = set()
     links, broken, external = [], [], []
     copies = defaultdict(list)
@@ -204,22 +254,27 @@ def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=No
                 continue
             text = project.body(row).decode()
             lines = None
-            malformed = [] if not backlinks_only and focus in (None, key) else None
+            malformed = [] if not backlinks_only and selected(key) else None
             for n, target in citations(text, malformed=malformed):
                 edge = {"ref": source, "line": n, "target": target}
                 try:
                     owner, dest, fragment = resolve(target, project.project)
                 except (ValueError, TypeError):
-                    if not backlinks_only and focus in (None, key):
+                    if not backlinks_only and selected(key):
                         broken.append(edge)
                     continue
                 if owner != project.project or target.startswith("wiki-notes://"):
-                    if not backlinks_only and focus in (None, key):
+                    if not backlinks_only and selected(key):
                         external.append(edge)
                     continue
+                exists = dest in rows or dest == CATALOG
+                # A missing root can still have live incoming links. Never follow other broken paths.
+                referenced = exists or (batch and dest in wanted)
                 if backlinks_only:
-                    if (impact_depth is None and focus not in (None, dest)) or (dest not in rows and dest != CATALOG):
+                    if (impact_depth is None and not selected(dest)) or not referenced:
                         continue
+                    if batch:
+                        edge["revision"] = row["revision"]
                     if lines is None:
                         lines = text.splitlines()
                     links.append({**edge, "target": project.ref(dest), "title": row["title"],
@@ -227,8 +282,8 @@ def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=No
                     continue
                 if key != dest:
                     incoming.add(dest)
-                if dest in rows or dest == CATALOG:
-                    if fragment and dest in rows and focus in (None, key):
+                if exists:
+                    if fragment and dest in rows and selected(key):
                         reason = fragment_error(project, db, rows[dest], fragment, counts)
                         changed = None
                         if reason in (None, "out_of_range"):
@@ -236,19 +291,24 @@ def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=No
                             changed = drift(project, db, key, target, row_at_dest, fragment)
                         if changed or reason:
                             broken.append({**edge, **(changed or {"reason": reason})})
-                    if focus in (None, dest):
-                        links.append({**edge, "target": project.ref(dest)})
-                elif focus in (None, key):
+                elif selected(key):
                     broken.append(edge)
+                if referenced and selected(dest):
+                    links.append({**edge, "target": project.ref(dest)})
+                    if batch:
+                        links[-1]["revision"] = row["revision"]
             for line, target in malformed or ():
                 broken.append({"ref": source, "line": line, "target": target, "reason": "malformed"})
-    if impact_depth is not None:
-        return {"impacted": list(affected(links, project.ref(focus), impact_depth))}
     if backlinks_only:
+        if batch:
+            return grouped(items, rows, links, impact_depth, None)
+        if impact_depth is not None:
+            return {"impacted": list(affected(indexed(links, "target"), project.ref(focus), impact_depth))}
         return {"backlinks": links}
-    return {
+    full = {
         "backlinks": links, "broken_links": broken, "external_links": external,
-        "orphans": [project.ref(k) for k in rows if k != INDEX and k not in incoming and focus in (None, k)],
+        "orphans": [project.ref(k) for k in rows if k != INDEX and k not in incoming and selected(k)],
         "duplicates": [group for group in copies.values() if len(group) > 1 and
                        (focus is None or project.ref(focus) in group)],
     }
+    return grouped(items, rows, links, None, full) if batch else full

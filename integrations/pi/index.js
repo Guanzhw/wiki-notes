@@ -40,7 +40,7 @@ export default function wikiMemory(pi) {
         if (op === "read" && args.format === "report") {
           return readReport(result, item => displayObject(item, true) ?? []);
         }
-        const items = operation.refs ? result : [result];
+        const items = op === "read" && operation.refs ? result : [result];
         const content = items.flatMap(item => displayObject(item, true) ??
           [{ type: "text", text: typeof item === "string" ? item : JSON.stringify(item) }]);
         const details = op === "read" ? { items: items.map(item => {
