@@ -46,6 +46,7 @@ class Relevance:
         self.pair_starts = {t[0] for t in self.vocabulary if len(t) == 2 and _CJK.fullmatch(t)}
         self.frequency = Counter()
         self.count = self.total = 0
+        self.prefixes = {}
 
     def frequencies(self, text):
         wanted = self.vocabulary
@@ -89,6 +90,19 @@ class Relevance:
         self.frequency.update(counts.keys())
         names = [q for q, terms in self.terms.items() if any(word in counts for word in terms)]
         return names, {"_terms": counts, "_length": size}
+
+    def retain(self, location, prefix):
+        """Keep a prefix of each run of identical scoring inputs, after observing the line."""
+        size, counts = location["_length"], location["_terms"]
+        # Index only the last pattern for each length, not every possible
+        # combination of words. Forgetting an older tie can only retain extra rows.
+        previous, kept = self.prefixes.get(size, (None, 0))
+        if previous != counts:
+            kept = 0
+        if kept >= prefix:
+            return False
+        self.prefixes[size] = counts, kept + 1
+        return True
 
     def order(self, entries, query):
         if not entries:

@@ -304,15 +304,24 @@ def search(project, req, queries, key, resolve, session=None, *, snapshot=None):
                         if doc == "pdf" and (not pages or pages[-1] != loc["physical_page"]):
                             pages.append(loc["physical_page"])
                         if grouped:
+                            if relevance and not relevance.retain(loc, offset + limit + 1):
+                                # Even an invisible body match suppresses the metadata fallback.
+                                for q in names:
+                                    meta.pop(q, None)
+                                continue
                             if edges:
                                 begin, end = loc["line_range"]
                                 loc["_links"] = [edge for n in range(begin, end + 1) for edge in edges.get(n, ())]
+                            hit = None
                             for q in names:
                                 meta.pop(q, None)
-                                # No single ref can contribute more than this to the requested prefix.
-                                counts[q] = counts.get(q, 0) + 1
-                                if relevance or counts[q] <= offset + limit + 1:
-                                    groups[q].append({**info, **loc})
+                                if not relevance:
+                                    counts[q] = counts.get(q, 0) + 1
+                                    if counts[q] > offset + limit + 1:
+                                        continue
+                                if hit is None:
+                                    hit = {**info, **loc}
+                                groups[q].append(hit)
                             # Within one ref all locations of a term rank equally.
                             # The extra hit proves has_more without scanning its tail.
                             if not relevance and len(terms) == 1 and counts[names[0]] > offset + limit:
