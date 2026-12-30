@@ -53,7 +53,9 @@ class Relevance:
             if i % 2 == 0:
                 tokens = _WORDS.findall(segment)
                 size += len(tokens)
-                counts.update(t for t in tokens if t in wanted)
+                for token in tokens:
+                    if token in wanted:
+                        counts[token] += 1
                 continue
             # One token per character and per adjacent pair. Only construct
             # a pair after a possible first character, including overlaps.

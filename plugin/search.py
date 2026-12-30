@@ -128,12 +128,14 @@ def locations(text, doc, terms, req, ref, relevance=None):
                 if end > stop:
                     continue
                 snippet = lines[i] if height == 1 else "\n".join(lines[i:end])
-                lower = snippet.casefold()
-                if qualifier and qualifier not in lower:
-                    continue
                 if relevance:
+                    if qualifier and qualifier not in snippet.casefold():
+                        continue
                     matches, offsets = relevance.observe(snippet)
                 else:
+                    lower = snippet.casefold()
+                    if qualifier and qualifier not in lower:
+                        continue
                     matches = [q for q, term in needles.items() if term in lower]
                     offsets = {}
                 if not matches:
