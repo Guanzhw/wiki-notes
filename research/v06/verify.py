@@ -10,6 +10,7 @@ from statistics import median
 from tempfile import TemporaryDirectory
 
 from . import (
+    column_cost,
     evidence,
     impact,
     incremental,
@@ -171,7 +172,9 @@ def gates(folder):
         assert all(row[group]["chars"] <= row["cap"] for row in cases)
     assert focus["matches"]["after"] == 60 > focus["matches"]["before"]
     assert all(row["after"]["neighbor"] for row in cases if row["cap"] == 400)
-    print("16 feature gates, including rejected alternatives and incremental-index costs: OK")
+    columns = get("columns-a")
+    assert column_cost.assess(columns["samples"]) == columns["summary"] and columns["summary"]["passed"]
+    print("17 feature gates, including rejected alternatives and incremental-index costs: OK")
 
 
 def digest(value):
