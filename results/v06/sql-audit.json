@@ -1,0 +1,254 @@
+{
+  "grading": {
+    "grades": 250,
+    "observations": 1927,
+    "live_query_timeouts": 9,
+    "replay_query_timeouts": 9,
+    "nonidentical_observations": [
+      "sql-1-q22-B",
+      "sql-3-q09-B",
+      "sql-5-q08-A",
+      "sql-5-q25-B",
+      "sql-5-q26-B"
+    ]
+  },
+  "observations": [
+    {
+      "key": "sql-1-q22-B",
+      "query": 7,
+      "live_ms": 61.238,
+      "live_timeout": false,
+      "replay_timeout": false,
+      "turn": 6,
+      "kind": "random_order"
+    },
+    {
+      "key": "sql-3-q09-B",
+      "query": 11,
+      "live_ms": 32.899,
+      "live_timeout": false,
+      "replay_timeout": false,
+      "turn": 10,
+      "kind": "random_order"
+    },
+    {
+      "key": "sql-5-q08-A",
+      "query": 4,
+      "live_ms": 47.568,
+      "live_timeout": false,
+      "replay_timeout": false,
+      "turn": 3,
+      "kind": "random_order"
+    },
+    {
+      "key": "sql-5-q25-B",
+      "query": 6,
+      "live_ms": 6.082,
+      "live_timeout": false,
+      "replay_timeout": false,
+      "turn": 5,
+      "kind": "random_order"
+    },
+    {
+      "key": "sql-5-q26-B",
+      "query": 7,
+      "live_ms": 9.355,
+      "live_timeout": false,
+      "replay_timeout": false,
+      "turn": 7,
+      "kind": "random_order"
+    }
+  ],
+  "prompts": 2341,
+  "memory_actions": 414,
+  "mismatched_prompts": 25,
+  "residual": [
+    {
+      "key": "sql-1-q22-B",
+      "observations": [
+        7
+      ],
+      "mismatched_prompts": [
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "key": "sql-3-q09-B",
+      "observations": [
+        11
+      ],
+      "mismatched_prompts": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "key": "sql-5-q08-A",
+      "observations": [
+        4
+      ],
+      "mismatched_prompts": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "key": "sql-5-q25-B",
+      "observations": [
+        6
+      ],
+      "mismatched_prompts": [
+        6,
+        7
+      ]
+    },
+    {
+      "key": "sql-5-q26-B",
+      "observations": [
+        7
+      ],
+      "mismatched_prompts": [
+        8,
+        9,
+        10,
+        11
+      ]
+    }
+  ],
+  "excluding_prompt_changes": {
+    "excluded_pairs": 5,
+    "A": {
+      "n": 120,
+      "correct": 77,
+      "regret": 1223,
+      "queries": 890,
+      "attempts": 890,
+      "sql_ms": 136831.782,
+      "failures": 20,
+      "calls": 1123,
+      "searches": 75,
+      "reads": 38,
+      "history_chars": 300439,
+      "input": 2874556,
+      "output": 255626,
+      "cached": 2303616,
+      "tokens": 3130182,
+      "retries": 0,
+      "api_ms": 3204471.221,
+      "local_ms": 840.555,
+      "allowance": 0.2356292,
+      "api_ms_p50": 19562.804,
+      "api_ms_p95": 68942.113,
+      "local_ms_p50": 3.693,
+      "local_ms_p95": 21.806,
+      "reasons": {
+        "incomplete": 15,
+        "memory_limit": 4,
+        "invalid": 1
+      }
+    },
+    "B": {
+      "n": 120,
+      "correct": 78,
+      "regret": 1175,
+      "queries": 946,
+      "attempts": 946,
+      "sql_ms": 183083.426,
+      "failures": 14,
+      "calls": 1110,
+      "searches": 32,
+      "reads": 12,
+      "history_chars": 310625,
+      "input": 3912309,
+      "output": 252533,
+      "cached": 3200256,
+      "tokens": 4164842,
+      "retries": 0,
+      "api_ms": 3343194.805,
+      "local_ms": 5805.959,
+      "allowance": 0.26125806,
+      "api_ms_p50": 22563.338,
+      "api_ms_p95": 63246.177,
+      "local_ms_p50": 43.84,
+      "local_ms_p95": 81.647,
+      "reasons": {
+        "incomplete": 14
+      }
+    }
+  },
+  "excluding_any_variation": {
+    "excluded_pairs": 5,
+    "A": {
+      "n": 120,
+      "correct": 77,
+      "regret": 1223,
+      "queries": 890,
+      "attempts": 890,
+      "sql_ms": 136831.782,
+      "failures": 20,
+      "calls": 1123,
+      "searches": 75,
+      "reads": 38,
+      "history_chars": 300439,
+      "input": 2874556,
+      "output": 255626,
+      "cached": 2303616,
+      "tokens": 3130182,
+      "retries": 0,
+      "api_ms": 3204471.221,
+      "local_ms": 840.555,
+      "allowance": 0.2356292,
+      "api_ms_p50": 19562.804,
+      "api_ms_p95": 68942.113,
+      "local_ms_p50": 3.693,
+      "local_ms_p95": 21.806,
+      "reasons": {
+        "incomplete": 15,
+        "memory_limit": 4,
+        "invalid": 1
+      }
+    },
+    "B": {
+      "n": 120,
+      "correct": 78,
+      "regret": 1175,
+      "queries": 946,
+      "attempts": 946,
+      "sql_ms": 183083.426,
+      "failures": 14,
+      "calls": 1110,
+      "searches": 32,
+      "reads": 12,
+      "history_chars": 310625,
+      "input": 3912309,
+      "output": 252533,
+      "cached": 3200256,
+      "tokens": 4164842,
+      "retries": 0,
+      "api_ms": 3343194.805,
+      "local_ms": 5805.959,
+      "allowance": 0.26125806,
+      "api_ms_p50": 22563.338,
+      "api_ms_p95": 63246.177,
+      "local_ms_p50": 43.84,
+      "local_ms_p95": 81.647,
+      "reasons": {
+        "incomplete": 14
+      }
+    }
+  }
+}
