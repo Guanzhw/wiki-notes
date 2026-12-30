@@ -1,0 +1,17 @@
+{
+  "processes": 8,
+  "rounds": 32,
+  "created": 64,
+  "replayed": 224,
+  "guarded_commits": 32,
+  "guarded_conflicts": 224,
+  "reads": {
+    "checked": 32,
+    "forward": 32,
+    "read": 64,
+    "reverse": 32,
+    "search": 64
+  },
+  "snapshots": 224,
+  "current_files": 80
+}
