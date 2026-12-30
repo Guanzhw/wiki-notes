@@ -1,0 +1,107 @@
+{
+  "repeated": {
+    "all": {
+      "n": 66,
+      "scan_ms": 2128.254,
+      "lookup_ms": 1019.205,
+      "build_ms": 169.454,
+      "updates_ms": 36.504,
+      "total_ms": 1225.162,
+      "change_pct": -38.73,
+      "peak_file_bytes": 765952
+    }
+  },
+  "observed": {
+    "h-index": {
+      "n": 25,
+      "scan_ms": 24.414,
+      "lookup_ms": 19.212,
+      "build_ms": 27.249,
+      "updates_ms": 14.869,
+      "total_ms": 59.11,
+      "change_pct": 142.12,
+      "peak_file_bytes": 45056
+    },
+    "h-notes": {
+      "n": 110,
+      "scan_ms": 103.112,
+      "lookup_ms": 86.385,
+      "build_ms": 28.297,
+      "updates_ms": 30.452,
+      "total_ms": 145.719,
+      "change_pct": 34.84,
+      "peak_file_bytes": 49152
+    },
+    "l-index": {
+      "n": 55,
+      "scan_ms": 191.095,
+      "lookup_ms": 78.603,
+      "build_ms": 1060.222,
+      "updates_ms": 0.0,
+      "total_ms": 1160.864,
+      "change_pct": 438.1,
+      "peak_file_bytes": 172032
+    },
+    "l-notes": {
+      "n": 55,
+      "scan_ms": 208.447,
+      "lookup_ms": 81.053,
+      "build_ms": 1045.896,
+      "updates_ms": 0.0,
+      "total_ms": 1122.211,
+      "change_pct": 492.13,
+      "peak_file_bytes": 172032
+    },
+    "s-index": {
+      "n": 5,
+      "scan_ms": 8.125,
+      "lookup_ms": 7.464,
+      "build_ms": 9.305,
+      "updates_ms": 0.0,
+      "total_ms": 17.167,
+      "change_pct": 104.87,
+      "peak_file_bytes": 49152
+    },
+    "s-notes": {
+      "n": 17,
+      "scan_ms": 36.39,
+      "lookup_ms": 22.705,
+      "build_ms": 9.697,
+      "updates_ms": 29.609,
+      "total_ms": 60.487,
+      "change_pct": 66.22,
+      "peak_file_bytes": 163840
+    },
+    "tight-index": {
+      "n": 34,
+      "scan_ms": 33.923,
+      "lookup_ms": 25.985,
+      "build_ms": 30.066,
+      "updates_ms": 32.03,
+      "total_ms": 88.08,
+      "change_pct": 159.65,
+      "peak_file_bytes": 53248
+    },
+    "tight-notes": {
+      "n": 112,
+      "scan_ms": 105.018,
+      "lookup_ms": 88.131,
+      "build_ms": 25.514,
+      "updates_ms": 29.715,
+      "total_ms": 143.359,
+      "change_pct": 36.51,
+      "peak_file_bytes": 49152
+    },
+    "all": {
+      "n": 413,
+      "scan_ms": 734.236,
+      "lookup_ms": 428.694,
+      "build_ms": 2289.983,
+      "updates_ms": 134.455,
+      "total_ms": 2900.682,
+      "change_pct": 295.06,
+      "peak_file_bytes": 172032
+    }
+  },
+  "passed": false
+}
