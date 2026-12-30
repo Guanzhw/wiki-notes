@@ -1,0 +1,188 @@
+{
+  "links_only": {
+    "unchanged": {
+      "committed": true,
+      "wrong": 0,
+      "retried": false
+    },
+    "source": {
+      "committed": true,
+      "wrong": 8,
+      "retried": false
+    },
+    "missing": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "unrelated": {
+      "committed": true,
+      "wrong": 0,
+      "retried": false
+    },
+    "page0": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page1": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page2": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page3": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page4": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page5": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page6": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page7": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    }
+  },
+  "same_title": {
+    "unchanged": {
+      "committed": true,
+      "wrong": 0,
+      "retried": false
+    },
+    "source": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "missing": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "unrelated": {
+      "committed": true,
+      "wrong": 0,
+      "retried": false
+    },
+    "page0": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page1": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page2": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page3": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page4": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page5": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page6": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "page7": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    }
+  },
+  "check_revision": {
+    "unchanged": {
+      "committed": true,
+      "wrong": 0,
+      "retried": false
+    },
+    "source": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "missing": {
+      "committed": false,
+      "wrong": 0,
+      "retried": false
+    },
+    "unrelated": {
+      "committed": true,
+      "wrong": 0,
+      "retried": false
+    },
+    "page0": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page1": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page2": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page3": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page4": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page5": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page6": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    },
+    "page7": {
+      "committed": false,
+      "wrong": 0,
+      "retried": true
+    }
+  }
+}
