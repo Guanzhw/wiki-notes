@@ -58,6 +58,8 @@
 
 预演到提交之间，依据和目标页都可能被其他人改动。假设八个专题页的「国内」章节要引用同一条规则。先用 `wiki_search(refs=[原件], query="有效期", section="国内", format="grouped")` 找到原句，核对命中行、原件版本和适用范围。然后用 `wiki_read(refs=八页引用, section="国内", total_chars=2000, format="report")` 核对每页的旧片段和版本。看不全时按各项游标续读。
 
+优先选能唯一定位旧结论的短语。例如要把「125 元每天」改为「160 元每天」，用完整短语匹配，单独的 `125` 可能也出现在引用地址中。
+
 在原子 `wiki_batch` 开头放一项 `check_revision`。下面只列两页，其余六页各追加一项 `edit`，引用和版本替换为实测值。
 
 ```json
@@ -239,6 +241,10 @@ python3 "$HOME/wiki-notes/integrations/gardener.py" --project "$PWD" --host pi -
 创建来源时 `extraction_status` 标明正文是 `ready`、等待按需提取的 `pending`，还是 `unsupported`。阅读和搜索提取异常时会标明 `partial` 或 `failed`。即使使用图片核对，也请先看文字提取状态。
 
 已经有校对过的文本、宿主缺少提取工具或归档的是 ZIP 时，可以在创建附件时传 `search_text`。例如 `wiki_create(attachment_path="paper.pdf", search_text="第一行\n原文摘录")`。搜索优先使用这份文本，`match_ref` 形如 `#search_text=L2`。用 `wiki_read(ref=ref, view="search_text")` 可以阅读全部文本或按行选择。普通 PDF 读取仍针对原始 PDF。文本与该附件共享一个 ref，随附件一起删除。
+
+两种行号各自独立。例如原始文本第二行是 `A`，校对稿第二行是 `B`，传 `ref+"#L2"` 得到 `A`，传 `ref+"#search_text=L2"` 得到 `B`。将搜索命中的完整 `match_ref` 用于回读和引用。按原件核实结论时，再检查原件对应位置，尤其是扫描件和手工整理的摘录。
+
+读取原始字节、预览原件行、核对版本和只检索附件元数据时，插件不加载整份 `search_text`。想跳过所有附件正文，可用 `wiki_search(query="退款", attachments="metadata")`。全文搜索和明确选择校对稿时仍需读取检索文本。`max_chars` 等预算限制交付的字符数，不能限制解码一份文件的峰值内存。
 
 **只有 PDF 需要外部工具。** 提取文字可以用 Xpdf 或 Poppler 的 `pdftotext`，页面图片使用 Poppler 的 `pdftoppm`。两者可以来自不同安装目录。插件直接读取已归档的文件，兼容只接受文件名输入的 Xpdf 4.00。
 

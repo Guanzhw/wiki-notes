@@ -4,7 +4,9 @@
 
 ## 已有知识库怎么升级
 
-首次用新版打开某个项目时，会自动导入这个项目的旧库。**如果你有在用的库，建议先预览，再统一切换宿主。**
+已经使用 `notes/<项目标识>/` 的 0.5.x 项目可沿用当前库。跨宿主传递短游标时，接收端也需要 0.5.3 或更新版本。
+
+首次从旧存储切换时，会自动导入这个项目的旧库。**如果你有在用的库，建议先预览，再统一切换宿主。**
 
 1. 退出使用旧代码的宿主，暂停该库的 gardener，备份原存储目录。这样复制期间不会漏掉另一个进程刚写入的修改。
 2. 保持原来的项目绑定和存储目录。在新版 wiki-notes 源码根目录运行下方命令。若你的宿主单独设置了 `WIKI_NOTES_STORE`，给两条命令都加上 `--store "原存储目录"`。这里填的是整个 store，里面可能有 `engines` 和 `projects`。
@@ -92,4 +94,4 @@ print(notes.read(page["ref"], max_chars=10))
 
 JSONL 的 `op="batch"`、`op="check"` 和各工具共用[同一套参数](../docs/usage.md#一次写入多页和来源)。外层 `ok` 表示请求处理成功，批量写还要检查 `result.ok`、`result.committed` 和每项状态。直接执行 Python 或 JSONL 时，附件路径相对于当前工作目录。通过宿主桥接时，相对于宿主的项目目录。
 
-`WikiMemory` 仍为兼容导入名。旧版的 `engine=` 和 `--engine` 只在仓库的 `research/legacy` 中使用。新版单词和多词检索都默认返回精简结果，需要片段时请传 `format="details"`。INDEX 的 `text` 可以编辑，`preview` 给出最近添加的六个标题。工具和 JSONL 的目录默认每页 25 项，传 `limit` 可稳定获得 `items` 和 `next_cursor`，用 `cursor` 续读。[分页示例](../docs/usage.md#浏览大目录)。Python 的 `list_files()` 自动遍历所有页并返回引用数组。详见[工具、共享项目与媒体](../docs/usage.md)。
+`WikiMemory` 仍为兼容导入名。旧版的 `engine=` 和 `--engine` 只在仓库的 `research/legacy` 中使用。默认字面搜索合并不同问题的命中，`format="details"` 可取首个片段。需要逐题分页时用 `format="passages"` 或 `format="grouped"`。`match="terms"` 对问题按词排序，默认返回 `passages`。INDEX 的 `text` 可以编辑，`preview` 给出最近添加的六个标题。工具和 JSONL 的目录默认每页 25 项，传 `limit` 可稳定获得 `items` 和 `next_cursor`，用 `cursor` 续读。[分页示例](../docs/usage.md#浏览大目录)。Python 的 `list_files()` 自动遍历所有页并返回引用数组。详见[工具、共享项目与媒体](../docs/usage.md)。

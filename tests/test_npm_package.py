@@ -130,6 +130,7 @@ class NpmPackageTest(unittest.TestCase):
             self.assertTrue(request(op="batch", **saved["undo"])["committed"])
             self.assertEqual(request(op="read", ref=ref)["text"], "first\nline one\nline two")
             self.assert_installed_review(request, project)
+            self.assert_installed_views(request, project)
 
     def assert_installed_review(self, request, project):
         # Exercise the composed workflow using only the installed bridge and persisted data.
@@ -180,6 +181,27 @@ class NpmPackageTest(unittest.TestCase):
         self.assertIn("stable-window 854",view["index"])
         self.assertIn("#L2]]",view["index"])
         self.assertEqual(view["editable_index"]["text"], "")
+
+
+    def assert_installed_views(self, request, project):
+        original = project / "receipt.txt"
+        original.write_bytes(b"first\noriginal wording")
+        receipt = request(op="create", attachment_path=str(original),
+                          search_text="first\nverified wording\n" + "正文" * 8192)
+        self.assertEqual(receipt["extraction_status"], "ready")
+        ref = receipt["ref"]
+        opts = dict(op="search", query="verified wording", ref=ref, format="grouped")
+        self.assertFalse(request(**opts, attachments="metadata")["groups"][0]["hits"])
+        hit, = request(**opts)["groups"][0]["hits"]
+        self.assertEqual(hit["match_ref"], ref + "#search_text=L2")
+        first, second = request(op="read", refs=[ref+"#L2", hit["match_ref"]],
+                                total_chars=100, format="report")["items"]
+        self.assertEqual([first["text"], second["text"]], ["original wording", "verified wording"])
+        self.assertEqual(first["revision"], second["revision"])
+        entry = request(op="create", text=f"Original [[{ref}#L2]] and supplied [[{hit['match_ref']}]]")
+        preview = request(op="read", ref=entry["ref"], linked_chars=80)
+        self.assertEqual([r["text"] for r in preview["linked"]], [first["text"], second["text"]])
+        self.assertEqual(request(op="check", ref=entry["ref"])["broken_links"], [])
 
 
 if __name__ == "__main__":
