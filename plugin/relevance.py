@@ -37,22 +37,50 @@ class Relevance:
         if not all(self.terms.values()):
             raise ValueError("No search words. Use literal matching for punctuation.")
         self.vocabulary = {word for terms in self.terms.values() for word in terms}
+        self.pair_starts = {t[0] for t in self.vocabulary if len(t) == 2 and _CJK.fullmatch(t)}
         self.frequency = Counter()
         self.count = self.total = 0
 
+    def frequencies(self, text):
+        wanted = self.vocabulary
+        if text.isascii():
+            tokens = text.translate(_ASCII).split()
+            return len(tokens), Counter(t for t in tokens if t in wanted)
+        size, counts = 0, Counter()
+        for i, segment in enumerate(_CJK.split(text.casefold())):
+            if not segment:
+                continue
+            if i % 2 == 0:
+                tokens = _WORDS.findall(segment)
+                size += len(tokens)
+                counts.update(t for t in tokens if t in wanted)
+                continue
+            # One token per character and per adjacent pair. Only construct
+            # a pair after a possible first character, including overlaps.
+            size += 2 * len(segment) - 1
+            for j, char in enumerate(segment):
+                if char in wanted:
+                    counts[char] += 1
+                if char in self.pair_starts and j + 1 < len(segment):
+                    pair = segment[j:j+2]
+                    if pair in wanted:
+                        counts[pair] += 1
+        return size, counts
+
     def observe(self, text):
         """Collect the same corpus statistics regardless of other queries in the batch."""
-        tokens = text.translate(_ASCII).split() if text.isascii() else list(words(text))
-        if not tokens:
+        if not text:
+            return (), {}
+        size, counts = self.frequencies(text)
+        if not size:
             return (), {}
         self.count += 1
-        self.total += len(tokens)
-        counts = Counter(word for word in tokens if word in self.vocabulary)
+        self.total += size
         if not counts:
             return (), {}
         self.frequency.update(counts.keys())
         names = [q for q, terms in self.terms.items() if any(word in counts for word in terms)]
-        return names, {"_terms": counts, "_length": len(tokens)}
+        return names, {"_terms": counts, "_length": size}
 
     def order(self, entries, query):
         if not entries:
