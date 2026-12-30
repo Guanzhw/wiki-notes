@@ -131,6 +131,7 @@ class NpmPackageTest(unittest.TestCase):
             self.assertEqual(request(op="read", ref=ref)["text"], "first\nline one\nline two")
             self.assert_installed_review(request, project)
             self.assert_installed_views(request, project)
+            self.assert_installed_manifest(request, project)
 
     def assert_installed_review(self, request, project):
         # Exercise the composed workflow using only the installed bridge and persisted data.
@@ -202,6 +203,89 @@ class NpmPackageTest(unittest.TestCase):
         preview = request(op="read", ref=entry["ref"], linked_chars=80)
         self.assertEqual([r["text"] for r in preview["linked"]], [first["text"], second["text"]])
         self.assertEqual(request(op="check", ref=entry["ref"])["broken_links"], [])
+
+    def assert_installed_manifest(self, request, project):
+        """Archive a real mixed manifest, then review eight chapters from the same evidence."""
+        from zipfile import ZipFile
+
+        docs = []
+        for ext, count in (("pdf", 12), ("html", 7), ("zip", 4)):
+            for i in range(count):
+                path = project / f"材料 {i}.{ext}"
+                if ext == "pdf":
+                    shutil.copyfile(ROOT / "integrations/fixtures/pages.pdf", path)
+                elif ext == "html":
+                    path.write_text(f"<p>项目 {i}</p>", encoding="utf8")
+                else:
+                    with ZipFile(path, "w") as z:
+                        z.writestr("port.py", f"PORT = {8000+i}\n")
+                docs.append(dict(op="create", attachment_path=path.name,
+                                 search_text=f"档案\n校对稿 {ext} {i}"))
+        docs += [dict(op="create", kind="source", title=f"摘录 {i}",
+                      text=f"# 国内\n有效期 {30+i} 天") for i in range(12)]
+        manifest = dict(op="batch", atomic=True, operations=docs, idempotency_key="import-receipts")
+        self.assertTrue(request(**manifest, dry_run=True)["ok"])
+        saved = request(**manifest)
+        self.assertTrue(saved["committed"])
+        self.assertTrue(request(**manifest)["replayed"])
+        refs = [entry["ref"] for entry in saved["items"]]
+        self.assertEqual(len(set(refs)), 35)
+
+        # Page both queries independently. Resolve every result using the hit's actual view.
+        args = dict(op="search", refs=refs, queries=["校对稿", "有效期"], limit=5, format="grouped")
+        hits = [[], []]
+        for page_number in range(5):
+            result = request(**args)
+            for found, group in zip(hits, result["groups"], strict=True):
+                found.extend(group["hits"])
+            self.assertEqual(result["has_more"], page_number < 4)
+            if not result["has_more"]:
+                break
+            self.assertNotEqual(result["next_cursor"], args.get("cursor"))
+            args["cursor"] = result["next_cursor"]
+        self.assertEqual([len(group) for group in hits], [23, 12])
+        locations = {hit["ref"]: hit for group in hits for hit in group}
+        self.assertEqual(set(locations), set(refs))
+        windows = [dict(ref=locations[ref]["match_ref"],
+                        expected_revision=locations[ref]["revision"]) for ref in refs]
+        bodies = request(op="read", refs=windows, total_chars=2000, format="report")["items"]
+        self.assertEqual([body["text"] for body in bodies],
+                         [doc.get("search_text", doc.get("text")).splitlines()[1] for doc in docs])
+
+        pages = [dict(op="create", title=f"专题 {i}", text="# 国内\n待核对\n# 其他\n待核对") for i in range(8)]
+        targets = [r["ref"] for r in request(op="batch", operations=pages)["items"]]
+        view = dict(op="read", refs=targets, format="report", total_chars=2000)
+        before = request(**view, section="国内")["items"]
+        self.assertEqual([r["text"] for r in before], ["# 国内\n待核对"] * 8)
+        origin = windows[23]
+        update = dict(op="batch", atomic=True, validate_links=True, return_undo=True,
+                      idempotency_key="apply-policy",
+                      operations=[dict(op="check_revision", **origin)] + [
+                          dict(op="edit", ref=page["ref"], expected_revision=page["revision"],
+                               section="国内", before="待核对", after=f"{bodies[23]['text']} [[{origin['ref']}]]")
+                          for page in before])
+        self.assertTrue(request(**update, dry_run=True)["ok"])
+        request(op="edit", ref=refs[23], before="30 天", after="7 天", expected_revision=1)
+        denied = request(**update)
+        self.assertFalse(denied["committed"])
+        self.assertEqual([r["error"] for r in denied["items"]], ["revision"] + ["rolled_back"] * 8)
+        self.assertEqual(request(**view, section="国内")["items"], before)
+        fresh, = request(op="read", refs=[origin["ref"]], format="report")["items"]
+        self.assertEqual(fresh["text"], "有效期 7 天")
+        update["operations"][0]["expected_revision"] = fresh["revision"]
+        for operation in update["operations"][1:]:
+            operation["after"] = f"{fresh['text']} [[{origin['ref']}]]"
+        self.assertTrue(request(**update, dry_run=True)["ok"])
+        receipt = request(**update)
+        self.assertTrue(receipt["committed"])
+        self.assertTrue(request(**update)["replayed"])
+        linked = request(**view, linked_chars=80, max_link_chars=30)["items"]
+        self.assertEqual([r["linked"][0]["text"] for r in linked], [fresh["text"]] * 8)
+        self.assertTrue(all(r["text"].endswith("# 其他\n待核对") for r in linked))
+        self.assertTrue(request(op="batch", **receipt["undo"])["committed"])
+        undone = request(**view)["items"]
+        self.assertEqual([r["text"] for r in undone], [doc["text"] for doc in pages])
+        self.assertEqual([r["revision"] for r in undone], [3] * 8)
 
 
 if __name__ == "__main__":
