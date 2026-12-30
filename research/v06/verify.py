@@ -24,6 +24,9 @@ from . import (
     retained,
     scan,
     sql_report,
+    transcript_cost,
+    transcript_search,
+    transcript_trial,
 )
 
 ROOT = Path(__file__).resolve().parents[2] / "results" / "v06"
@@ -184,15 +187,31 @@ def gates(folder):
         assert prefix["summary"] == decision and decision["passed"] == (candidate == "b")
     guarded_evidence.validate(get("guarded-evidence"))
     guard_cost.validate(get("guard-cost"))
+    for tag, module, expected in (
+        ("transcript-cost-a", transcript_cost, True),
+        ("transcript-search-b", transcript_search, False),
+        ("transcript-cost-c", transcript_cost, False),
+        ("transcript-search-c", transcript_search, True),
+        ("transcript-d", transcript_trial, False),
+        ("transcript-e", transcript_trial, True),
+    ):
+        trial = get(tag)
+        decision = module.summary(trial["samples"])
+        assert trial["summary"] == decision and decision["passed"] == expected
+    print("20 feature gates, including rejected alternatives and incremental-index costs: OK")
+    timing(folder)
+    timing(folder / "v0.5.18")
+
+
+def timing(folder):
     timings = compressed(folder, "local")
     costs = local.summarize(timings)
-    assert costs == get("local")
+    assert costs == load(folder, "local")
     assert local.table(costs) == (folder / "local.csv").read_text()
     batch = [r for p in timings.values() for r in p["rows"]]
     assert sum(row["pool"]["text"] > row["each"]["text"] for row in batch) == 1
     assert sum(row["pool"]["text"] - row["each"]["text"] for row in batch) == 12
-    print("20 local libraries, 480 same-source tasks, 120 paired batch reads: OK")
-    print("19 feature gates, including rejected alternatives and incremental-index costs: OK")
+    print(folder.name, "20 local libraries, 480 same-source tasks, 120 paired batch reads: OK")
 
 
 def digest(value):
@@ -244,6 +263,21 @@ def audit_sql(folder, rows):
     assert data["memory_actions"] == sum(len(r["memory"]) for r in rows)
     changed = {r["key"] for r in data["observations"]}
     assert changed == set(grades["nonidentical_observations"])
+    by_key = {r["key"]: r for r in rows}
+    for event in data["observations"]:
+        row = by_key[event["key"]]
+        assert 1 <= event["query"] <= len(row["observations"])
+        assert event["turn"] < len(row["receipts"])
+        assert event["live_ms"] == row["sql_ms"][event["query"] - 1]
+    assert changed == {r["key"] for r in data["residual"]}
+    for record in data["residual"]:
+        key = record["key"]
+        events = [v for v in data["observations"] if v["key"] == key]
+        assert record["observations"] == [v["query"] for v in events]
+        first = min(v["turn"] for v in events)
+        turns = record["mismatched_prompts"]
+        assert turns == sorted(set(turns))
+        assert all(first < n < len(by_key[key]["receipts"]) for n in turns)
     assert data["mismatched_prompts"] == sum(len(r["mismatched_prompts"]) for r in data["residual"])
     prompts = {r["key"] for r in data["residual"] if r["mismatched_prompts"]}
     assert prompts <= changed <= {r["key"] for r in rows}
