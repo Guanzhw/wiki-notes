@@ -137,6 +137,12 @@ PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_ch
 
 Pi 和 OpenCode 将匹配原句放在自动目录预览的位置，未匹配或放不下时保留原预览。Codex 启动时还没有提问，原导航保留，提交问题时补充匹配摘录。手写 INDEX、共享项目导航与变更提醒单独保留，均不计入这个上限。遇到相互矛盾的内容、截断处或过期版本，沿链接核实完整依据。
 
+### 限制长标题的显示
+
+没有手工标题的文字来源会用首行作标题。首行很长时，正文只读 80 字仍可能看到几万字的标题。可以在 `wiki_read`、`wiki_list`、`wiki_search` 和 `wiki_check` 请求顶层传 `max_title_chars=48`。按 Unicode 字符计算每个标题，超出时末尾显示省略号，计入上限，结构化条目还会带 `title_truncated=true`。该上限同样适用于手工标题及关联结果。要取完整标题，可省略这个参数或传 0。按完整标题查找、排序和分页不受影响。续页时可重新指定显示上限。
+
+自动入口和变更提示另在 `.wiki-notes.json` 或用户库 `config.json` 中配置 `"max_title_chars": 48`，项目设置优先。用 `wiki-notes doctor` 查看 `project.max_title_chars`。和 `focus_chars` 可独立开启或关闭。此设置对自动视图生效，工具请求按次传入。手写 INDEX、链接标签、正文、说明和文件名保持原样。返回总量还取决于其他字段。
+
 ### 浏览和查证
 
 - `wiki_list()` 默认按创建顺序列出最多 25 项，首页第一项为 INDEX。默认的 `details` 提供标题、说明、类型、版本和引用，`format="refs"` 只列引用。大型库优先用 INDEX 和 `wiki_search` 定位内容。

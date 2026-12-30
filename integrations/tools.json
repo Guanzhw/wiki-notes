@@ -86,6 +86,7 @@
     "description": "INDEX then creation order. Use report for items, next_cursor and has_more. Resume with cursor.",
     "required": [],
     "properties": {
+      "max_title_chars": {"type": "integer", "minimum": 0, "description": "Display at most this many characters per title, with ellipsis. Zero keeps full titles. Match against the full title."},
       "format": {"type": "string", "enum": ["details", "refs", "report"]},
       "structured": {"type": "boolean"},
       "limit": {"type": "integer", "minimum": 1, "description": "Page size, default 25."},
@@ -98,6 +99,7 @@
     "description": "Read ref or ordered refs (strings or per-ref selections). Use report for items[], total_chars for a shared text budget. Follow evidence with linked_chars and link_depth.",
     "required": [],
     "properties": {
+      "max_title_chars": {"type": "integer", "minimum": 0, "description": "Display at most this many characters per title, with ellipsis. Zero keeps full titles. Match against the full title."},
       "part": {
         "description": "Legacy fragment or media locator.",
         "oneOf": [
@@ -154,6 +156,7 @@
     "description": "Search literal substrings or use match=terms for questions. Use format=passages for independent query groups. Verify via hit.match_ref.",
     "required": [],
     "properties": {
+      "max_title_chars": {"type": "integer", "minimum": 0, "description": "Display at most this many characters per title, with ellipsis. Zero keeps full titles. Match against the full title."},
       "match": {"type": "string", "enum": ["literal", "terms"], "description": "Literal by default. Terms ranks lines by query word overlap and rarity, in passages (default for terms) or grouped."},
       "query": {"type": "string"},
       "queries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
@@ -185,6 +188,7 @@
     "description": "Check local backlinks, broken links, text ranges, orphans and duplicates. Media bounds unchecked.",
     "required": [],
     "properties": {
+      "max_title_chars": {"type": "integer", "minimum": 0, "description": "Display at most this many characters per title, with ellipsis. Zero keeps full titles. Match against the full title."},
       "impact_depth": {"type": "integer", "minimum": 1, "description": "Follow incoming links N hops from each starting ref. See impacted[]."},
       "backlinks_only": {"type": "boolean", "description": "Only incoming lines with title, snippet and match_ref."},
       "ref": {"type": "string", "description": "Focus on one object."},

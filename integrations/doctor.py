@@ -28,11 +28,11 @@ def checkout_commit():
 def modes(path):
     # Report routing information only. Do not dump config values or note contents.
     try:
-        entries, focus = settings(path)
+        entries, budgets = settings(path)
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
     return {name: entry.get("mode", "link") if isinstance(entry, dict) else "link"
-            for name, entry in entries.items()}, focus
+            for name, entry in entries.items()}, budgets
 
 
 def status(directory):
@@ -44,7 +44,8 @@ def status(directory):
     legacy = {name: str((parent / digest).resolve()) for name, parent in legacy_dirs(store)
               if (parent / digest / "sessions.sqlite3").is_file()}
     user_file, local_file = store / "config.json", project_config(directory)
-    (user, default), (local, focus) = modes(user_file), modes(local_file)
+    (user, defaults), (local, overrides) = modes(user_file), modes(local_file)
+    budgets = {"focus_chars": 0, "max_title_chars": 0} | defaults | overrides
     return {
         "runtime": {
             "scope": "doctor", "root": str(ROOT),
@@ -55,7 +56,7 @@ def status(directory):
         "project": {
             "key": key, "source": setting_source("PROJECT") or "auto",
             "directory": str(current.resolve()),
-            "focus_chars": focus if focus is not None else (default or 0),
+            **budgets,
             "state": "current" if active else "legacy_only" if legacy else "empty",
             "legacy": legacy,
         },

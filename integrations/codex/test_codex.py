@@ -430,7 +430,7 @@ class CodexIntegration(unittest.TestCase):
 
             # Inspect the actual provider input. The auto-preview has only the title.
             proof = app.tool(writer, 'wiki_create', title='Transport', text='Quartz dispatch ID is QZ47.')
-            (project / '.wiki-notes.json').write_text(json.dumps({'focus_chars': 600}))
+            (project / '.wiki-notes.json').write_text(json.dumps({'focus_chars': 600, 'max_title_chars': 5}))
             question_thread = app.request('thread/start', {'cwd': str(project)})['thread']['id']
             http.turn_requests.clear()
             http.trace_turn = True
@@ -440,6 +440,8 @@ class CodexIntegration(unittest.TestCase):
                          for p in m['content'] if 'QZ47' in p.get('text','')]
             self.assertEqual(len(delivered), 1)
             self.assertIn(proof['ref'].split('/')[-1]+'#L1', delivered[0])
+            self.assertIn('Tran…', delivered[0])
+            self.assertNotIn('Transport', delivered[0])
 
 
 if __name__ == '__main__':

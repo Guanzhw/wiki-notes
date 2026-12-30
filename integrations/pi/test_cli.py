@@ -265,11 +265,12 @@ def run(binary):
             input=json.dumps(dict(op="create", title="Transport", text="Search fixture ID is QZ47.")),
             text=True, env=env, capture_output=True, check=True)
         ref = json.loads(proc.stdout)["result"]["ref"].split("/")[-1]
-        (project / ".wiki-notes.json").write_text(json.dumps(dict(focus_chars=600)))
+        (project / ".wiki-notes.json").write_text(json.dumps(dict(focus_chars=600, max_title_chars=5)))
         _, first, _ = one_session("fixture-search", "wiki_search")
         entry = next(message_text(m) for m in first["messages"] if m["role"]=="user"
                      and "# Project INDEX" in message_text(m))
         assert "QZ47" in entry and ref+"#L1" in entry
+        assert "Tran…" in entry and "Transport" not in entry
         print("PASS Pi provider received bounded task evidence and line reference")
 
 

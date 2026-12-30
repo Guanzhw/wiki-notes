@@ -42,6 +42,20 @@ class RetrievalProperties(unittest.TestCase):
             row = self.read(ref, cursor=row["next_cursor"])
         self.assertEqual("".join(parts), expected)
 
+    def test_short_titles_do_not_reappear_in_mcp_content_or_receipts(self):
+        for n in (64, 901, 20000):
+            text = "needle " + "🍎" * n
+            ref = self.tool("create", kind="source", text=text)["ref"]
+            for op, opts in (("read", dict(ref=ref, format="report", max_chars=10)),
+                             ("search", dict(ref=ref, query="needle", format="passages", snippet_chars=10)),
+                             ("list", dict(format="report"))):
+                reply = call_tool(self.root, "wiki_" + op, dict(max_title_chars=8, **opts))
+                self.assertFalse(reply["isError"])
+                encoded = json.dumps(reply, ensure_ascii=False)
+                self.assertIn("needle …", encoded)
+                self.assertNotIn("🍎" * 12, encoded)
+            self.assertEqual(self.read(ref, max_chars=1)["title"], text)
+
     def test_character_windows_reassemble_exact_unicode_crlf_and_long_lines(self):
         rng = random.Random(101)
         for seed in range(10):

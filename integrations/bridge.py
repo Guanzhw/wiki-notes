@@ -80,7 +80,7 @@ def project_config(directory):
 
 def settings(config):
     if config is None or not config.is_file():
-        return {}, None
+        return {}, {}
     data = json.loads(config.read_text(encoding="utf-8"))
     links = data.get("shared_projects", {}) if isinstance(data, dict) else None
     if not isinstance(links, dict):
@@ -90,8 +90,8 @@ def settings(config):
                             isinstance(entry, dict) and isinstance(entry.get("description"), str)
                             and entry.get("mode", "link") in ("link", "index")):
             raise ValueError("Expected a project description or {description, mode: link|index}")
-    focus = positive(data["focus_chars"], "focus_chars", 0) if "focus_chars" in data else None
-    return links, focus
+    budgets = {k: positive(data[k], k, 0) for k in ("focus_chars", "max_title_chars") if k in data}
+    return links, budgets
 
 
 def shared_entries(config):
@@ -115,13 +115,12 @@ def run_request(project_dir, request):
     current = bound_project(project_dir)
     store = store_path()
     peers = {}
-    if op == "prepare" or (op == "context" and request.get("prompt")):
-        global_links, default = settings(store / "config.json")
-        local, focus = settings(project_config(project_dir))
+    if op in ("prepare", "context"):
+        global_links, defaults = settings(store / "config.json")
+        local, overrides = settings(project_config(project_dir))
         if op == "prepare":
             peers = global_links | local
-        budget = focus if focus is not None else (default or 0)
-        request = {"focus_chars": budget, **request}
+        request = defaults | overrides | request
     return route_request(store, current, request, peers=peers, directory=project_dir)
 
 

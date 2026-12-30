@@ -94,6 +94,9 @@ try {
   assert.deepEqual(pooled.details.items.map(r => r.text), ["bet", "be"]);
   const jumped = await author.rawTool("wiki_read", { ref:page.ref, char_offset:5, expected_revision:2 });
   assert.equal(jumped.details.items[0].text, "alpha");
+  const short = await author.rawTool("wiki_read", { ref:page.ref, max_title_chars:3 });
+  assert.equal(short.details.items[0].title, "Un…");
+  assert.equal(short.details.items[0].text, "beta alpha");
   const window = await author.rawTool("wiki_read", { ref:page.ref, max_chars:4 });
   assert.equal(window.details.items[0].text, "beta");
   assert.ok(window.details.items[0].next_cursor);

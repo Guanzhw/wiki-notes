@@ -86,6 +86,25 @@ def values(req, single, plural):
     return items
 
 
+def display_title(title, cap):
+    return title[:cap-1] + "…" if cap and len(title) > cap else title
+
+
+def shorten_titles(value, cap):
+    """Apply to read-only responses after selection, ordering and cursor generation."""
+    if isinstance(value, list):
+        for child in value:
+            shorten_titles(child, cap)
+    elif isinstance(value, dict):
+        if isinstance(value.get("title"), str) and len(value["title"]) > cap:
+            value.update(title=display_title(value["title"], cap), title_truncated=True)
+        if "preview" in value:  # INDEX has a legacy list of title strings.
+            value["preview"] = [display_title(title, cap) for title in value["preview"]]
+        for child in value.values():
+            if isinstance(child, (dict, list)):
+                shorten_titles(child, cap)
+
+
 def task_matches(project, db, request):
     """A plain-text view of current local evidence, never part of the editable INDEX."""
     budget = positive(request.get("focus_chars", 0), "focus_chars", 0)
@@ -108,7 +127,8 @@ def task_matches(project, db, request):
         ref = unquote(hit["match_ref"].split("/", 3)[3])
         title = " ".join(hit["title"].split())
         text = hit["snippet"]
-        label = "" if not title or text.startswith(title) else title[:60] + ("…" if len(title) > 60 else "") + " · "
+        short = display_title(title[:60] + ("…" if len(title) > 60 else ""), request.get("max_title_chars"))
+        label = "" if not title or text.startswith(title) else short + " · "
         lead = f"\n- [[{ref}]] r{hit['revision']} · {label}"
         excerpt = ("…" if hit.get("snippet_offset") else "") + text + ("…" if hit["truncated"] else "")
         if len(lead) + len(excerpt) > remaining:
@@ -139,12 +159,13 @@ def navigation(project, session, shared=False, request=None):
     lines = [f"{heading} · {state['index_ref']}", text, focus or "Directory preview (wiki_list to browse):"]
     for item in preview:
         ref = item["ref"]
+        title = display_title(item["title"], (request or {}).get("max_title_chars"))
         if "/source-archive/" not in ref:
-            lines.append(f"- {item['title']}")
+            lines.append(f"- {title}")
             continue
         if not shared:
             ref = unquote(ref.split("/", 3)[3])
-        lines.append(f"- [[{ref}|{item['title']}]]")
+        lines.append(f"- [[{ref}|{title}]]")
     return state, "\n".join(lines)
 
 
@@ -159,7 +180,8 @@ def prepare(store, target, req, peers):
         mode = entry.get("mode", "link") if isinstance(entry, dict) else "link"
         links.append(f"- {name} — {purpose} (project={json.dumps(name, ensure_ascii=False)}, mode={mode})")
         if mode == "index":
-            _, shared = navigation(Project(store, name), None, shared=True)
+            _, shared = navigation(Project(store, name), None, shared=True,
+                                   request={"max_title_chars": req.get("max_title_chars")})
             indexes.append(shared)
     sections = [index]
     if state["text"].strip():
@@ -295,6 +317,19 @@ def read(store, current, req):
 
 def route_request(store, current, request, *, peers=None, directory="."):
     op = request["op"]
+    cap = 0
+    if "max_title_chars" in request and op in ("read", "list", "search", "check", "prepare", "context"):
+        cap = positive(request["max_title_chars"], "max_title_chars", 0)
+        if op not in ("prepare", "context"):
+            request = {k: v for k, v in request.items() if k != "max_title_chars"}
+    result = execute(store, current, request, peers, directory)
+    if cap:
+        shorten_titles(result, cap)
+    return result
+
+
+def execute(store, current, request, peers, directory):
+    op = request["op"]
     selected = request.get("project")
     if selected is not None and (not isinstance(selected, str) or not selected):
         raise ValueError("Expected a project name")
@@ -386,8 +421,9 @@ class WikiNotes:
     def ingest(self, source):
         return self.request("ingest", source=source.decode() if isinstance(source, bytes) else source)
 
-    def prepare(self, session, prompt="", *, focus_chars=0):
-        return self.request("prepare", session=session, prompt=prompt, focus_chars=focus_chars)
+    def prepare(self, session, prompt="", *, focus_chars=0, max_title_chars=0):
+        return self.request("prepare", session=session, prompt=prompt, focus_chars=focus_chars,
+                            max_title_chars=max_title_chars)
 
     def read(self, ref=None, session=None, **options):
         if ref is not None:
