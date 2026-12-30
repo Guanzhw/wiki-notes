@@ -23,12 +23,18 @@ def words(text):
             yield from _WORDS.findall(segment)
 
 
-def anchor_starts(lower, term):
+def anchor_starts(lower, term, whole):
     """A substring inside another word is not an anchor. CJK grams may overlap."""
-    if _CJK.fullmatch(term):
-        return None
-    spaced = _CJK.sub(lambda match: " " * len(match[0]), lower)
-    return {m.start() for m in _WORDS.finditer(spaced) if m[0] == term}
+    if whole and not _CJK.fullmatch(term):
+        spaced = _CJK.sub(lambda match: " " * len(match[0]), lower)
+        for match in _WORDS.finditer(spaced):
+            if match[0] == term:
+                yield match.start()
+    else:
+        start = lower.find(term)
+        while start >= 0:
+            yield start
+            start = lower.find(term, start + 1)
 
 
 class Relevance:

@@ -82,20 +82,34 @@ def content(project, db, row, stamps, scan):
     return "", None, "unsupported", []
 
 
-def columns(line, term, *, whole=False):
-    """One-based original character positions, including overlapping case-folded matches."""
+def columns(line, term, *, whole=False, budget=None):
+    """One-based original positions up to the furthest possible snippet end."""
     lower = line.casefold()
-    starts = anchor_starts(lower, term) if whole else None
-    positions = None
-    if len(lower) != len(line):
-        positions = [i for i, ch in enumerate(line, 1) for _ in ch.casefold()]
+    expanded = len(lower) != len(line)
+    folded = original = 0
+    stop = len(line)
     result = []
-    start = lower.find(term)
-    while start >= 0:
-        pos = positions[start] if positions else start + 1
-        if (starts is None or start in starts) and (not result or result[-1] != pos):
+    for start in anchor_starts(lower, term, whole):
+        if expanded:
+            # Project sorted starts back to source characters without a per-character map.
+            while folded <= start and original < stop:
+                folded += len(line[original].casefold())
+                original += 1
+            if folded <= start:
+                break
+            pos = original
+        else:
+            pos = start + 1
+        if pos > stop:
+            break
+        if not result and budget:
+            # The crop can start at or before its first match. The exact
+            # left padding, and hence the final cut, is chosen by excerpt.
+            stop = min(stop, pos - 1 + budget)
+        if not result or result[-1] != pos:
             result.append(pos)
-        start = lower.find(term, start + 1)
+        if pos == stop:
+            break
     return result
 
 
@@ -159,7 +173,7 @@ def excerpt(entry, term, budget):
     """Crop after sorting. Never mutate hits reused by a repeated query."""
     hit = entry.copy()
     prefix = hit.pop("_prefix", 0)
-    positions = columns(hit["snippet"], term, whole="anchor" in hit)
+    positions = columns(hit["snippet"], term, whole="anchor" in hit, budget=budget)
     hit["columns"] = positions
     if budget is None:
         return hit
