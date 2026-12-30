@@ -5,6 +5,9 @@ from math import log
 import re
 
 
+# In ASCII the exact word rule is letters and digits. Map every other
+# code point to a boundary in the same pass that folds upper case.
+_ASCII = "".join(c.lower() if c.isalnum() else " " for c in map(chr, range(128)))
 _WORDS = re.compile(r"[^\W_]+")
 _CJK = re.compile(r"([\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\U00020000-\U000323af]+)")
 
@@ -39,7 +42,7 @@ class Relevance:
 
     def observe(self, text):
         """Collect the same corpus statistics regardless of other queries in the batch."""
-        tokens = list(words(text))
+        tokens = text.translate(_ASCII).split() if text.isascii() else list(words(text))
         if not tokens:
             return (), {}
         self.count += 1

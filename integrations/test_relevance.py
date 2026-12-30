@@ -1,6 +1,8 @@
 """Questions may rank evidence. Literal retrieval remains a separate contract."""
 
 import base64
+from collections import Counter
+import random
 from itertools import product
 import os
 from pathlib import Path
@@ -10,7 +12,7 @@ from unittest.mock import patch
 
 from integrations.mcp_server import call_tool
 from plugin import WikiNotes
-from plugin.relevance import words
+from plugin.relevance import Relevance, words
 
 
 class Terms(unittest.TestCase):
@@ -21,6 +23,31 @@ class Terms(unittest.TestCase):
 
     def create(self, text, **opts):
         return self.w.request("create", text=text, **opts)["ref"]
+
+    def test_counts_and_lengths_agree_with_unicode_tokenization(self):
+        rng = random.Random(10512)
+        alphabet = "".join(map(chr, range(128)))
+        examples = [f"Z9{c}ab_1{c}4" for c in alphabet]
+        extras = "𠀋学门门门かなカタナßŋéKﬀİ가1２🕯️"
+        for letters in (alphabet, extras, alphabet + extras):
+            examples.extend("".join(rng.choices(letters, k=rng.randrange(512))) for _ in range(80))
+        examples.extend(["中", "中中", "中中中中", "一𠀋ABC言", "言A言", "ß_İ9", "🍀", "", "  "])
+        queries = ["ab 1 z9", "中中中 言", "𠀋学门", "ff İ 4", "Ab4 一"]
+        engine = Relevance(queries)
+        lengths, frequency = [], Counter()
+        for text in examples:
+            terms = list(words(text))
+            if terms:
+                lengths.append(len(terms))
+            expected = Counter(t for t in terms if t in engine.vocabulary)
+            frequency.update(expected.keys())
+            names, extra = engine.observe(text)
+            self.assertEqual(list(names), [q for q in queries if set(words(q)).intersection(expected)])
+            self.assertEqual(extra.get("_terms", {}), expected)
+            if expected:
+                self.assertEqual(extra["_length"], len(terms))
+            self.assertEqual((engine.total, engine.count), (sum(lengths), len(lengths)))
+            self.assertEqual(engine.frequency, frequency)
 
     def test_literal_default_and_known_rare_evidence(self):
         for i in range(20):
@@ -60,7 +87,9 @@ class Terms(unittest.TestCase):
                         break
                     group = self.w.search(q, cursor=group["next_cursor"], **args)["groups"][0]
                 self.assertEqual(full, partial)
-            self.assertEqual(repeated["groups"][::-1], self.w.search(queries=queries[::-1], **args)["groups"])
+            self.assertEqual(
+                repeated["groups"][::-1], self.w.search(queries=queries[::-1], **args)["groups"]
+            )
 
     def test_unicode_original_positions_not_substrings_inside_another_word(self):
         for token, spelling, prefix in [
