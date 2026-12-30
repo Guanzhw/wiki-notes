@@ -161,6 +161,9 @@ try {
   assert.doesNotMatch(await isolated.view(), /refund-key-551/);
   assert.match(await isolated.tool("wiki_search", { project: "payments", query: "refund-key-551" }), /wiki:\/\/payments/);
   assert.equal(await isolated.tool("wiki_read", { ref: shared.source_ref }), "refund-key-551");
+  const repeated = JSON.parse(await author.tool("wiki_create", {text:"# One\nx\n# Two\nx"}));
+  await author.tool("wiki_edit", {ref:repeated.ref, edits:[{section:"Two", before:"x", after:"y"}]});
+  assert.equal(JSON.parse(await author.tool("wiki_read", {ref:repeated.ref})).text, "# One\nx\n# Two\ny");
   const localConfig = path.join(temp, "pi local install");
   install(projects[1], localConfig, ["--local"]);
   const localSettings = JSON.parse(await readFile(path.join(projects[1], ".pi", "settings.json"), "utf8"));

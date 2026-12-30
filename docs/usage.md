@@ -39,6 +39,17 @@
 - `ok` 表示是否全部通过，`committed` 表示有成功项且已提交。按输入顺序读取 `items[]`，每项都有从 0 开始的 `index`、`op`、`ok`、`ref`、`revision`、`error` 和 `conflict`。删除返回被删除的版本，清空 INDEX 返回新版本。提交后按需读回关键引用。
 - 网络或宿主中断时可用相同的幂等键、清单、原子模式和版本条件重试。项目内已提交的批次返回原回执和 `replayed=true`，包括部分成功的批次。插件仅保存请求摘要和简短回执。路径由清单指定，重放不会重读文件。修改文件后重新导入或只补交失败项要换新键。
 
+同一模板在多章里重复时，可在 `wiki_edit` 或批内的 `edit` 指定 `section`，也可分别给每个替换选择章节。例如先用 `wiki_read(refs=[{"ref":"INDEX.md","section":"生产"},{"ref":"INDEX.md","section":"预演"}])` 读取目标并核对两项版本一致，再提交一次修改。
+
+```json
+{"ref":"INDEX.md","expected_revision":7,"edits":[
+  {"section":"生产","before":"入口 待确认","after":"入口 已确认"},
+  {"section":"预演","before":"入口 待确认","after":"入口 已停用"}
+]}
+```
+
+范围涵盖标题本身和下级章节，直到下一个同级或上级标题之前。按标题读取取首次匹配，写入要求全页只有一个同名标题。范围内的 `before` 仍须唯一，换行按读取格式匹配，`after` 按提供的原样写入。未命中的字符保留原始换行。若范围嵌套且替换区间相交，整项拒绝。章节只用于正文字段。各项的 `section` 优先于顶层默认值。
+
 建页后请读回 INDEX，核对链接确实能到达新页。可以调用 `wiki_read(ref="INDEX.md", linked_chars=800, link_depth=2)`，对照 `linked[].ref` 和批次返回的实际引用。标题单独写成 `[[青禾验证]]` 无法定位新对象，清单中应写成 `[[{{ref:guide}}|青禾验证]]`，其中 `guide` 是同批次较早创建的别名。启用 `validate_links=true` 可以捕获缺少右括号等错误。另需核实目标内容是否符合预期。
 
 批量归档时，每份文件占一项 `{"op":"create","attachment_path":"docs/report.pdf"}`，纯文本用 `{"op":"create","kind":"source","text":"原始资料"}`。相同字节的文本原件复用 ref。MCP 也可用 `attachment` 传 `filename`、`base64` 和可选的 `media_type`。OpenCode 和 Pi 还可按宿主消息中的 `attachment_number` 选择附件。

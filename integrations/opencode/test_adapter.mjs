@@ -140,6 +140,9 @@ test("OpenCode installers and current project reads", async t => {
     const batch = await api.execute("wiki_read", { refs: ["INDEX.md", "objects/missing", page.ref, media.ref] });
     const items = version === 2 ? batch.filter(part => part.type === "text").map(part => JSON.parse(part.text)) : JSON.parse(batch);
     assert.deepEqual(items[0].preview, listing.slice(1).reverse().map(row => row.title));
+    const repeated = JSON.parse(await api.execute("wiki_create", {text:"# One\nx\n# Two\nx"}));
+    await api.execute("wiki_edit", {ref:repeated.ref, edits:[{section:"Two", before:"x", after:"y"}]});
+    assert.equal(JSON.parse(await api.execute("wiki_read", {ref:repeated.ref})).text, "# One\nx\n# Two\ny");
     assert.ok(items[1].error);
     assert.equal(items[2].text, "port=2; url=:2");
     if (version === 2) assert.equal(batch.at(-1).uri, "data:image/png;base64," + png);

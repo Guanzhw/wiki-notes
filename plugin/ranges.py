@@ -1,10 +1,13 @@
 """Shared one-based text selections and stateless, snapshot-bound continuations."""
 import base64
+from bisect import bisect_right
+from itertools import accumulate
 import hashlib
 import json
 import re
 
 
+LINE_END = re.compile(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]")
 LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|[^\[\]]*)?\]\]")
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
                 "max_chars", "cursor", "view", "linked_chars", "max_link_chars", "link_depth")
@@ -116,6 +119,34 @@ def headings(lines):
         heading = re.match(r" {0,3}(#{1,6})\s+(.+)", line)
         if heading:
             yield i, len(heading[1]), re.sub(r"\s+#+\s*$", "", heading[2]).strip()
+
+
+class Sections:
+    """Index unique heading ranges in the same normalized text returned by read."""
+
+    def __init__(self, text):
+        lines = text.splitlines()
+        self.text = "\n".join(lines)
+        self.starts = list(accumulate((len(line) + 1 for line in lines), initial=0))
+        self.raw = list(accumulate(map(len, text.splitlines(keepends=True)), initial=0))
+        self.spans = {}
+        pending = []
+
+        def close(stop, depth):
+            while pending and pending[-1][0] >= depth:
+                _, first, title = pending.pop()
+                # Exclude the terminator before the next heading, just as read does.
+                span = self.starts[first], self.starts[stop] - 1
+                self.spans[title] = None if title in self.spans else span
+
+        for first, depth, title in headings(lines):
+            close(first, depth)
+            pending.append((depth, first, title.casefold()))
+        close(len(lines), 0)
+
+    def original(self, pos):
+        line = bisect_right(self.starts, pos) - 1
+        return self.raw[line] + pos - self.starts[line]
 
 
 def bounds(lines, options):
@@ -258,7 +289,7 @@ def window(result, options, cursor, *, pdf=False, links=None, plan=None):
                     # A CRLF split by a one-character budget is still one line ending.
                     if 0 < index < len(text) and text[index-1:index+1] == "\r\n":
                         index -= 1
-                    return start_line + len(re.findall(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]", text[:index]))
+                    return start_line + len(LINE_END.findall(text[:index]))
 
                 last = line_at(max(offset, end-1))
                 if selected_lines and end == len(text):

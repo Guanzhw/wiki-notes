@@ -14,16 +14,17 @@
     }
   },
   "edit": {
-    "description": "One field, atomic. Use before/after or unique nonoverlapping edits. Guard with expected_revision. For preview or multiple refs use wiki_batch.",
+    "description": "Atomic before/after or nonoverlapping edits. Scope to a unique Markdown section. Guard with expected_revision. For preview or multiple refs use wiki_batch.",
     "required": ["ref"],
     "properties": {
       "ref": {"type": "string", "description": "Object or editable INDEX ref"},
+      "section": {"type": "string", "description": "Unique heading including children. Each edit may override it. Text only."},
       "before": {"type": "string", "description": "Old passage"},
       "after": {"type": "string", "description": "Replacement"},
       "field": {"type": "string", "enum": ["text", "title", "description", "arxiv"]},
       "expected_revision": {"type": "integer", "minimum": 1},
       "project": {"type": "string"},
-      "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}}, "additionalProperties": false}}
+      "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}, "section": {"type": "string"}}, "additionalProperties": false}}
     }
   },
   "delete": {
@@ -72,9 +73,10 @@
             "search_text": {"type": "string", "description": "Search this supplied transcript instead of extracting the attachment."},
             "alias": {"type": "string", "description": "Name a create. Use {{ref:name}} in later page text or replacement strings."},
             "field": {"type": "string", "enum": ["text", "title", "description", "arxiv"]},
+            "section": {"type": "string", "description": "Scope text edits to this unique heading and children."},
             "before": {"type": "string"},
             "after": {"type": "string"},
-            "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}}, "additionalProperties": false}}
+            "edits": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "string"}, "after": {"type": "string"}, "section": {"type": "string"}}, "additionalProperties": false}}
           }
         }
       }

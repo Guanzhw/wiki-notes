@@ -11,7 +11,7 @@ import re
 from uuid import uuid4
 
 from . import anchors
-from .ranges import citations
+from .ranges import LINE_END, Sections, citations, validate_bounds
 from .check import validate_writes
 from .migration import INDEX, ORIGINALS, source_title, store_file
 from .documents import document_kind
@@ -59,26 +59,53 @@ def replace(current, req):
     if not isinstance(edits, list) or not edits:
         raise ValueError("Expected a nonempty edits array")
     spans = []
+    sections = None
+    if "section" in req:
+        validate_bounds({"section": req["section"]})
     for index, edit in enumerate(edits):
         if (
             not isinstance(edit, dict)
-            or set(edit) != {"before", "after"}
+            or set(edit) - {"section"} != {"before", "after"}
             or not all(isinstance(v, str) for v in edit.values())
         ):
             raise ValueError(f"Expected before and after strings at edit {index}")
-        before = edit["before"]
-        start = current.find(before)
+        text, before = current, edit["before"]
+        first, stop = 0, len(text)
+        error = {"edit_index": index}
+        section = edit.get("section", req.get("section"))
+        if section is not None:
+            if req.get("field", "text") != "text":
+                raise ValueError("Section edits require the text field")
+            validate_bounds({"section": section})
+            if sections is None:
+                sections = Sections(current)
+            error["section"] = section
+            name = section.strip().casefold()
+            if name not in sections.spans:
+                return None, {**error, "reason": "missing_section"}
+            if sections.spans[name] is None:
+                return None, {**error, "reason": "ambiguous_section"}
+            first, stop = sections.spans[name]
+            text, before = sections.text, LINE_END.sub("\n", before)
+        start = text.find(before, first, stop)
         if start < 0:
-            return None, {"edit_index": index, "reason": "missing"}
-        if current.rfind(before) != start:
-            return None, {"edit_index": index, "reason": "ambiguous"}
-        spans.append((start, start + len(before), index, edit["after"]))
+            return None, {**error, "reason": "missing"}
+        if text.rfind(before, first, stop) != start:
+            return None, {**error, "reason": "ambiguous"}
+        end = start + len(before)
+        if section is not None:
+            start, end = sections.original(start), sections.original(end)
+        spans.append((start, end, index, edit["after"]))
 
     pieces = []
     cursor = 0
     for start, end, index, after in sorted(spans):
         if start < cursor or (not current and len(spans) > 1):
-            return None, {"edit_index": index, "reason": "overlap"}
+            conflict = {"edit_index": index, "reason": "overlap"}
+            scope = edits[index].get("section", req.get("section"))
+            if scope is not None:
+                conflict["section"] = scope
+            return None, conflict
         pieces.extend((current[cursor:start], after))
         cursor = end
     pieces.append(current[cursor:])
@@ -378,7 +405,9 @@ class Writer:
         current = self.project.body(row).decode() if field == "text" else row[field] or ""
         updated, conflict = replace(current, req)
         if conflict:
-            return {**self.project.info(row), "conflict": True, "field": field, "current": current, **conflict}
+            if "section" not in conflict:
+                conflict["current"] = current
+            return {**self.project.info(row), "conflict": True, "field": field, **conflict}
         if updated != current:
             if self.originals is not None:
                 self.remember(row, field, current)
@@ -448,7 +477,7 @@ def expand_links(operation, aliases):
 FIELDS = {
     "create": {"text", "kind", "title", "description", "attachment", "attachment_path", "attachment_filename",
                "media_type", "search_text", "arxiv", "alias"},
-    "edit": {"ref", "field", "edits", "before", "after", "expected_revision"},
+    "edit": {"ref", "field", "edits", "before", "after", "expected_revision", "section"},
     "delete": {"ref", "expected_revision"},
     "restore": {"ref", "expected_revision", "snapshot"},
     "merge": {"ref", "into", "expected_revision", "into_revision"},
@@ -490,7 +519,7 @@ def apply_item(writer, index, item, key_for, guard, aliases):
         else:
             receipt = guard(key) or writer.apply(expand_links(item, aliases), key)
         # A batch response never repeats page bodies, even for conflicts.
-        for field in ("ref", "revision", "created", "deleted", "conflict", "reason", "edit_index",
+        for field in ("ref", "revision", "created", "deleted", "conflict", "reason", "edit_index", "section",
                       "expected_revision", "diff", "extraction_status", "into", "rewritten", "target", "target_revision"):
             if field in receipt:
                 result[field] = receipt[field]
