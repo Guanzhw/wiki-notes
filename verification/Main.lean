@@ -15,7 +15,23 @@ structure Request where
   dry : Bool
   deriving FromJson
 
+structure Selection where
+  revision : Nat
+  expected : Nat
+  limit : Nat
+  origin : Nat
+  left : Nat
+  right : Nat
+  shares : List Nat
+  deriving FromJson
+
+def windowsJson (s : Selection) : Json :=
+  match Window.guarded s.revision s.expected s.limit s.origin s.left s.right s.shares with
+  | none => Json.null
+  | some frames => toJson (frames.map fun f => [f.start, f.size, f.visible.toNat])
+
 structure Suite where
+  windows : List Selection
   citations : List (List Edge)
   batches : List (List Request)
   budgets : List (List Nat × Nat)
@@ -65,6 +81,7 @@ def main : IO Unit := do
   | .ok suite =>
     let start : Store := ⟨fun i => ⟨1, i⟩, fun _ => none⟩
     let output := Json.mkObj [
+      ("windows", toJson (suite.windows.map windowsJson)),
       ("reviews", toJson (suite.reviews.map (fun rows => rows.map reviewJson))),
       ("budgets", toJson (suite.budgets.map (fun (xs, b) => Budget.allocate xs b))),
       ("citations", toJson (suite.citations.map (fun es => (report es).map eventJson))),

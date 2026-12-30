@@ -136,6 +136,45 @@ def batches(wiki, trace, *, recovery=False):
         yield dict(status=status, items=items, pages=pages)
 
 
+LINK = "[[INDEX.md|索引🌿]]"
+BODY = "start\r\n海🍂\r\n" + LINK + "🌳\nend"
+
+
+def window_inputs():
+    for part, text in [("", BODY), ("#L2-L3", "\n".join(BODY.splitlines()[1:3]))]:
+        left = text.index(LINK)
+        for start in range(len(text)):
+            for expected in (1, 2):
+                for shares in [[0], [1] * len(text), [0, 1, 2, 0, 3, 8, 0, 100], [len(text)]]:
+                    yield part, text, dict(revision=1, expected=expected, limit=len(text),
+                                           origin=start, left=left, right=left + len(LINK), shares=shares)
+
+
+def windows(wiki, ref, part, text, case):
+    start = case["origin"]
+    req = dict(ref=ref + part, expected_revision=case["expected"], char_offset=start, linked_chars=10)
+    actual = []
+    for share in case["shares"]:
+        # Give the only character to a competing row to force a zero share.
+        refs = [req] if share else [ref, req]
+        row = wiki.read(refs=refs, total_chars=share or 1)[-1]
+        if row.get("conflict"):
+            assert not actual and "text" not in row and "linked" not in row and row["revision"] == 1
+            return None
+        length = len(row["text"])
+        links = row["linked"]
+        assert all(item["ref"] == "wiki://lab/INDEX.md" and item["text"] == "" for item in links)
+        assert row["text"] == text[start:start + share]
+        assert row.get("deferred", False) == (share == 0)
+        actual.append([row["char_offset"], length, len(links)])
+        start += length
+        assert row["has_more"] == bool(row["next_cursor"]) == (start < len(text))
+        if not row["has_more"]:
+            break
+        req = dict(ref=ref + part, cursor=row["next_cursor"])
+    return actual
+
+
 def budget_inputs():
     for sizes in product(range(4), repeat=3):
         for total in range(1, 11):
@@ -213,6 +252,16 @@ def compare(engine, suite):
                     if not mismatches["budgets"]:
                         print(sizes, total, "expected", expected, "got", actual, file=sys.stderr)
                     mismatches["budgets"] += 1
+        mismatches["windows"] = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            wiki = WikiNotes(Path(tmp), "lab")
+            ref = wiki.request("create", text=BODY)["ref"]
+            for args, expected in zip(window_inputs(), suite["windows"], strict=True):
+                actual = windows(wiki, ref, *args)
+                if actual != expected:
+                    if not mismatches["windows"]:
+                        print(args, "expected", expected, "got", actual, file=sys.stderr)
+                    mismatches["windows"] += 1
         mismatches["reviews"] = 0
         for pairs, expected in zip(review_inputs(), suite["reviews"], strict=True):
             with tempfile.TemporaryDirectory() as tmp:
@@ -235,17 +284,19 @@ def compare(engine, suite):
 def main(history):
     subprocess.run(["lake", "build"], cwd=HERE, check=True)
     inputs = dict(citations=[v[2] for v in citation_inputs()], batches=list(batch_inputs()),
-                  budgets=list(budget_inputs()), reviews=list(review_inputs()), pageCount=PAGES)
+                  budgets=list(budget_inputs()), reviews=list(review_inputs()),
+                  windows=[v[2] for v in window_inputs()], pageCount=PAGES)
     binary = HERE / ".lake/build/bin" / ("oracle.exe" if os.name == "nt" else "oracle")
     reference = subprocess.check_output([binary], text=True, input=json.dumps(inputs)+"\n")
     print("Citations", len(inputs["citations"]), "traces",len(inputs["batches"]),
           "batch calls",sum(map(len,inputs["batches"])), flush=True)
-    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], reviews=[], pageCount=PAGES)
+    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], reviews=[], windows=[], pageCount=PAGES)
     recovery = subprocess.check_output([binary], text=True, input=json.dumps(extra)+"\n")
     current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"]})
     print("Recovery traces", len(extra["batches"]), "batch calls", sum(map(len, extra["batches"])), flush=True)
-    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0)}
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0,windows=0)}
     print("Review cases", len(inputs["reviews"]), flush=True)
+    print("Read window cases", len(inputs["windows"]), flush=True)
     print("Budget cases", len(inputs["budgets"]), flush=True)
     if history:
         expected["v0.3.9"] = dict(plain=24,aliases=24,respelled=24,batches=0)
