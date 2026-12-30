@@ -114,6 +114,8 @@
         {"type": "string"},
         {"type": "object", "required": ["ref"], "additionalProperties": false, "properties": {
           "ref": {"type": "string"},
+          "char_offset": {"type": "integer", "minimum": 0},
+          "expected_revision": {"type": "integer", "minimum": 1},
           "start_line": {"type": "integer", "minimum": 1},
           "end_line": {"type": "integer", "minimum": 1},
           "section": {"type": "string"},
@@ -128,6 +130,8 @@
           "link_depth": {"type": "integer", "minimum": 1}
         }}
       ]}},
+      "char_offset": {"type": "integer", "minimum": 0, "description": "Zero-based Unicode offset in selected text. For a long text hit, use its match_ref and snippet_offset."},
+      "expected_revision": {"type": "integer", "minimum": 1, "description": "Require the stored revision from the hit. No body on conflict."},
       "start_line": {"type": "integer", "minimum": 1, "description": "First line, inclusive."},
       "end_line": {"type": "integer", "minimum": 1, "description": "Last line, inclusive."},
       "section": {"type": "string", "description": "First matching Markdown heading and children."},

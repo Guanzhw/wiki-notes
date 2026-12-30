@@ -84,6 +84,18 @@
 {"format":"report","refs":[{"ref":"INDEX.md","max_chars":200},{"ref":"objects/guide","section":"例外","paragraph":1},{"ref":"objects/paper","physical_page":3},"objects/notes#L2-L5"]}
 ```
 
+长行中命中的规则可能只展示了一半。对正文或附件文字副本的命中，可从摘要开头接着核实。
+
+```python
+hit = notes.search("例外", format="passages", snippet_chars=80)["groups"][0]["hits"][0]
+part = notes.read(hit["match_ref"], char_offset=hit.get("snippet_offset", 0),
+                  expected_revision=hit["revision"], max_chars=400, format="report")
+```
+
+`char_offset` 从 0 开始按所选正文的 Unicode 字符计数。指定行号或章节时先选择、统一换行并扩展上下文，再计算偏移。要精确复现摘要起点，请直接用 `match_ref`，不要另外增加上下文。返回的 `char_offset` 给出本片段起点，`next_cursor` 可续读。标题等元数据命中没有相应的正文偏移。PDF 请使用 `physical_page` 或 `#page=N`。
+
+`expected_revision` 可单独用于读取存储对象。版本不符时返回 `conflict=true`、当前和预期版本及错误信息，不交付正文。重新搜索并核实变更。两项参数均可在 `refs` 内分别设置。
+
 多份原文共用一个正文预算时，调用 `wiki_read(refs=[a, b, c], total_chars=2000, format="report")`。先应用各项的选区和 `max_chars` 上限，短件用不完的份额由其他长件均分，零头按请求顺序给出。错误项不占份额。若预算比非空项还少，`deferred=true` 的项尚未交付，按 `next_cursor` 续读即可。续读时可另定整批预算。元数据、媒体和各自的 `linked_chars` 另计，因此最终 JSON 可能更长。
 
 使用 `format="report"` 时，`wiki_read` 无论单篇或多篇都返回有序的 `items[]`，逐项给出 `index`、`ok`、`ref`、`revision` 和 `error`。按 `ok` 判断成功，某一项失效时仍可读取其他项。宿主原生交付的附件通过 `attachment_number` 指向本次响应中从 1 开始计数的媒体块。MCP、Pi 和 OpenCode 的文本结果只有一份完整的 JSON。目录使用 `wiki_list(format="report")` 也可始终取得 `items`、`next_cursor` 和 `has_more`。旧调用的结果形状保持不变。

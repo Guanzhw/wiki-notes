@@ -65,6 +65,12 @@ def project_digest(project):
     return hashlib.sha256(project.encode()).hexdigest()
 
 
+class ReadConflict(ValueError):
+    def __init__(self, expected, actual):
+        super().__init__("Revision changed. Repeat the search or read the current ref.")
+        self.expected, self.actual = expected, actual
+
+
 class Project:
     def __init__(self, store, project):
         self.project = project
@@ -139,6 +145,8 @@ class Project:
 
     def read_row(self, db, key, session, options, cursor, delivery, *, links=None, plan=None):
         row = self.get(db, key)
+        if "expected_revision" in options and row["revision"] != options["expected_revision"]:
+            raise ReadConflict(options["expected_revision"], row["revision"])
         result = self.info(row)
         part = locator(options.get("part"))
         if "physical_page" in options:
@@ -147,7 +155,7 @@ class Project:
             part = {"page": options["physical_page"]}
         result["part"] = part
         mime = row["media_type"]
-        local = bool(options.keys() - {"part"}) or cursor is not None
+        local = bool(options.keys() - {"part", "expected_revision"}) or cursor is not None
         # Unqualified bridge reads still deliver the exact original bytes.
         decode = local or plan is not None or delivery in ("images", "text", "host-files", "mcp")
         doc = document_kind(mime, row["filename"]) if mime and decode else None
@@ -156,6 +164,8 @@ class Project:
         if part and "page" in part and doc != "pdf" and (decode or not mime):
             raise ValueError("physical_page requires a PDF")
         if doc == "pdf":
+            if "char_offset" in options:
+                raise ValueError("Use physical_page for a PDF. char_offset is for text selections.")
             if part and "page" not in part:
                 raise ValueError("Use physical_page for a PDF")
             page = (part or {}).get("page")

@@ -10,7 +10,7 @@ import re
 LINE_END = re.compile(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]")
 LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|[^\[\]]*)?\]\]")
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
-                "max_chars", "cursor", "view", "linked_chars", "max_link_chars", "link_depth")
+                "char_offset", "expected_revision", "max_chars", "cursor", "view", "linked_chars", "max_link_chars", "link_depth")
 
 
 def fingerprint(value):
@@ -85,7 +85,8 @@ def markdown_lines(lines):
             yield line
 
 
-def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=None, positions=False):
+def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=None, positions=False,
+              visible_from=0):
     """Parse in the original Markdown context, even for a slice inside a fence."""
     lines = text.splitlines(keepends=True)
     pos = 0
@@ -104,7 +105,8 @@ def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=N
                         malformed.append((n, line[opening.start():].strip()))
                 # A cursor can split even the opening brackets. Assign the
                 # citation to the window containing its final character.
-                elif pos + match.end() > start and (end is None or pos + match.end() <= end):
+                elif (pos + match.start() >= visible_from and pos + match.end() > start
+                      and (end is None or pos + match.end() <= end)):
                     if positions:
                         yield pos + match.start(1), pos + match.end(1), match[1]
                     else:
@@ -197,6 +199,10 @@ def read_options(req, part):
             raise ValueError("Read cursor does not match the selection")
         options = {**old, **options}
     validate_bounds(options)
+    if "char_offset" in options:
+        positive(options["char_offset"], "char_offset", 0)
+    if "expected_revision" in options:
+        positive(options["expected_revision"], "expected_revision")
     if "link_depth" in options:
         positive(options["link_depth"], "link_depth")
         if "linked_chars" not in options:
@@ -233,6 +239,8 @@ class TextPlan:
 
 
 def window(result, options, cursor, *, pdf=False, links=None, plan=None):
+    if "expected_revision" in options and "revision" not in result:
+        raise ValueError("expected_revision requires a stored ref")
     text = result["text"]
     start_line = 1
     selected_lines = None
@@ -259,7 +267,10 @@ def window(result, options, cursor, *, pdf=False, links=None, plan=None):
         selected_lines = lines[first:stop]
         text = "\n".join(selected_lines)
         start_line = first + 1
-    offset, budget = 0, options.get("max_chars", len(text))
+    initial = options.get("char_offset", 0)
+    if initial and initial >= len(text):
+        raise ValueError("char_offset exceeds selected text")
+    offset, budget = initial, options.get("max_chars", len(text))
 
     def signature():
         return fingerprint([result["ref"], result.get("revision"),
@@ -268,16 +279,18 @@ def window(result, options, cursor, *, pdf=False, links=None, plan=None):
     signed = signature() if cursor else None
     if cursor:
         offset = positive(cursor.get("offset"), "cursor offset", 0)
-        if cursor.get("signature") != signed or offset >= len(text):
+        if cursor.get("signature") != signed or offset < initial or offset >= len(text):
             raise ValueError("Stale or mismatched read cursor. Read the ref again.")
 
     def render(size):
         end = offset + size
         if not size and offset < len(text):
             result["deferred"] = True
+        if "char_offset" in options:
+            result["char_offset"] = offset
         if links is not None:
             links.extend(citations(result["text"], first=start_line, normalized=bool(selection),
-                                   start=offset, end=end))
+                                   start=offset, end=end, visible_from=initial))
         result.update(text=text[offset:end], has_more=end < len(text), next_cursor=None)
         if result["has_more"]:
             result["next_cursor"] = encode_cursor(kind="read", signature=signed or signature(),

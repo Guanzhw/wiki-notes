@@ -14,7 +14,7 @@ if not __package__:
 from plugin.migration import CATALOG, INDEX
 from plugin.documents import ExtractionError
 from plugin.ranges import READ_OPTIONS, TextPlan, positive, read_options, shares, window
-from plugin.store import Project, qualified
+from plugin.store import Project, ReadConflict, qualified
 from plugin.writes import batch, writing
 from plugin.search import search
 from plugin.relevance import words
@@ -193,6 +193,10 @@ def read(store, current, req):
     groups = {}
 
     def fail(i, exc):
+        if isinstance(exc, ReadConflict):
+            result[i] = {"ref": refs[i], "error": str(exc), "reason": "revision", "conflict": True,
+                         "revision": exc.actual, "expected_revision": exc.expected}
+            return
         if isinstance(exc, ExtractionError):
             result[i] = {"ref": refs[i], "error": str(exc), "extraction_status": "failed"}
             return
