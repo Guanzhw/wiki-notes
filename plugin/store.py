@@ -121,9 +121,17 @@ class Project:
     @classmethod
     def search_rows(cls, db, key, *, media=False):
         query = cls.select_objects(db)
-        if key is not None:
-            return db.execute(query + " WHERE o.id=?" + (" AND o.media_type!=''" if media else ""), (key,))
-        return db.execute(query + (" WHERE o.media_type!=''" if media else "") + " ORDER BY o.rowid")
+        if key is None:
+            return db.execute(query + (" WHERE o.media_type!=''" if media else "") + " ORDER BY o.rowid")
+        extra = " AND o.media_type!=''" if media else ""
+        if isinstance(key, str):
+            return db.execute(query + " WHERE o.id=?" + extra, (key,))
+        if len(key) > db.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER):
+            # Retain row order on SQLite builds with small parameter limits.
+            wanted = set(key)
+            return (r for r in cls.search_rows(db, None, media=media) if r["id"] in wanted)
+        params = ",".join("?" for _ in key)
+        return db.execute(query + f" WHERE o.id IN ({params})" + extra + " ORDER BY o.rowid", key)
 
     @classmethod
     def get(cls, db, key):

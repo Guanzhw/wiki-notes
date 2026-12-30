@@ -47,6 +47,8 @@ class FixtureHandler(BaseHTTPRequestHandler):
             'fixture-batch': ('wiki_batch', {'dry_run': True, 'expected_revision': {'INDEX.md': 1},
                 'operations': [{'op': 'create', 'text': 'guide', 'alias': 'g'},
                                {'op': 'edit', 'ref': 'INDEX.md', 'before': '', 'after': '[[{{ref:g}}]]'}]}),
+            'fixture-scoped': ('wiki_search', {'query': 'TITANIUM-783', 'format':'grouped',
+                                               'refs': ['INDEX.md', 'objects/missing']}),
             'fixture-grouped': ('wiki_search', {'format': 'grouped', 'queries': ['TITANIUM', '783'], 'limit': 1}),
             'fixture-compact': ('wiki_list', {}),
             'fixture-changes': ('wiki_list', {'format':'changes'}),
@@ -168,7 +170,11 @@ def verify(binary):
             session(invoke(*run, name))
             outputs = [m['content'] for q in stub.requests[offset:] for m in q['messages'] if m['role'] == 'tool']
             assert all(key in str(outputs) for key in keys), outputs
-        print('PASS batch preview and grouped search in Code Mode')
+        offset = len(stub.requests)
+        session(invoke(*run, 'fixture-scoped'))
+        outputs = [m['content'] for q in stub.requests[offset:] for m in q['messages'] if m['role'] == 'tool']
+        assert 'groups' in str(outputs) and 'match_ref' not in str(outputs), outputs
+        print('PASS batch preview, grouped and scoped search in Code Mode')
 
         # Use the installed project's ordinary Code Mode, including a script that hides its editor result.
         worker = [sys.executable, '-B', str(HERE.parent/'gardener.py'), '--project', str(project),

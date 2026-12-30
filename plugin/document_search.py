@@ -41,7 +41,7 @@ def prepare_pdfs(project, include, refresh, key=None):
             CREATE TRIGGER IF NOT EXISTS forget_pdf AFTER DELETE ON objects
                 BEGIN DELETE FROM pdf_text WHERE file=old.file; END;
         """)
-        if key is None:
+        if key is None or len(files) > 1:
             cached = dict(db.execute("SELECT file,stamp FROM pdf_text"))
         else:
             cached = dict(db.execute("SELECT file,stamp FROM pdf_text WHERE file=?", (files[0],)))

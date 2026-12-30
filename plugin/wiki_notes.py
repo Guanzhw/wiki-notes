@@ -339,8 +339,18 @@ def execute(store, current, request, peers, directory):
         return read(store, current, request)
     if op == "prepare":
         return prepare(store, target, request, (peers or {}) if target == current else {})
-    key = None
-    if op in ("edit", "delete") or (op in ("search", "check") and "ref" in request):
+    key, refs = None, request.get("refs")
+    if op in ("search", "check") and "refs" in request:
+        if "ref" in request:
+            raise ValueError(f"Choose ref or refs for wiki_{op}")
+        if not isinstance(refs, list) or not refs or not all(isinstance(ref, str) for ref in refs):
+            raise ValueError("Supply refs as a nonempty array of strings")
+        if op == "search":
+            # A search scope is a set of objects in one project. Normalize it
+            # before building cursors so aliases and order never affect paging.
+            key = tuple(sorted({resolve(ref, target, target)[1] for ref in refs}))
+            request = {**request, "refs": key}
+    elif op in ("edit", "delete") or (op in ("search", "check") and "ref" in request):
         target, key, _ = resolve(request["ref"], current, selected)
     project = Project(store, target)
 
@@ -348,12 +358,6 @@ def execute(store, current, request, peers, directory):
         return resolve(ref, target, target)[1]
 
     if op == "check":
-        refs = request.get("refs")
-        if "refs" in request:
-            if "ref" in request:
-                raise ValueError("Choose ref or refs for wiki_check")
-            if not isinstance(refs, list) or not refs or not all(isinstance(ref, str) for ref in refs):
-                raise ValueError("Supply refs as a nonempty array of strings")
         return check(project, resolve, key, refs=refs, backlinks_only=request.get("backlinks_only", False),
                      impact_depth=request.get("impact_depth"))
     if op == "batch":

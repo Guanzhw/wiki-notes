@@ -112,6 +112,8 @@ PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_ch
 
 - 每个 `groups[i].hits[]` 含 `ref`、`title`、`kind`、`revision`、`field`、`match_ref`、`line_range`、`columns`、`snippet` 和 `context`。同页每个命中行占一条，同一行多个起点列在 `columns`，列号从 1 开始。只命中元数据时 `line_range` 为 `null`。PDF 的行号仅指提取文本在该页内的位置，回读请用带物理页码的 `match_ref`。
 - 单独翻页时传 `query=组.query`、`cursor=组.next_cursor`。整组翻页时保留 `queries` 和顶层 `next_cursor`。保留原格式及过滤条件，直到对应的 `has_more=false`。项目版本或 PDF 提取结果改变后要重新查询。联合搜索使用 `format="report"` 也可按引用翻页。
+- 只查几份材料时，用 `wiki_search(refs=[a, b], queries=["端口", "时限"], format="passages")`。可把 `wiki_list(format="changes")` 中新增和修改的 ref 作为候选。每组问题在同一范围内排名和分页。按词检索时，范围外的材料不影响词频。若另给 `linked_chars`，命中行可以带回本项目内范围外的依据。
+- `ref` 和 `refs` 二选一，按对象筛选。引用里的行号或页码不限制搜索范围，另传 `start_line`、`end_line`、`physical_page` 或 `section`。传 `refs` 时给出同一项目的非空数组，查其他项目须同时指定 `project`。失效对象不贡献匹配项，别名、重复和顺序不影响排名或续页。没有候选时无需发请求。
 - 手头只有问题时，用 `wiki_search(query="退款审批期限是多少", match="terms", limit=5)`。它返回 `passages`，也可指定 `grouped`。默认字面模式 `match="literal"` 仍适合术语、编号和精确短语。
 - 按词检索对大小写折叠后的单词、中文与日文连续文本中的单字和相邻两字做匹配。任一词命中即可入选。插件在本次选定的库和范围中，按词的稀有程度、行内出现次数与长度计算 BM25 分数。相同分数按文件创建和行号排序。无外部请求或持久索引。正文命中优先于同一条目的元数据。此模式需要扫描符合条件的内容，通常比字面模式慢。
 - `matched_terms` 列出该行命中的词。分组详单中 `anchor` 是用于截取摘要的最稀有命中词，`columns` 只标它在原行的位置。长行截取后可能只看到部分词。用 `hit.match_ref` 回读原文并判断时间、建议与事实的差别。按词匹配没有同义词扩展，不能把排名当成事实判断。

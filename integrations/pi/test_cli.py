@@ -50,6 +50,8 @@ class Fixture(BaseHTTPRequestHandler):
                 call = ("wiki_create", {"kind":"source","text": self.server.source})
             elif latest == "fixture-directory":
                 call = ("wiki_list", self.server.page_args)
+            elif latest == "fixture-scoped":
+                call = ("wiki_search", {"query":"台架", "format":"refs", "refs":["INDEX.md", "objects/missing"]})
             elif latest == "fixture-search":
                 call = ("wiki_search", {"queries":["台架", "随机标记"], "kind":"source",
                                         "limit":1, "format":"refs"})
@@ -219,7 +221,9 @@ def run(binary):
               f"wiki_create receipt {receipt['source_path']}, fresh dispatch index and wiki_read original verified.")
         _, _, refs = one_session("fixture-search", "wiki_search")
         assert json.loads(refs) == [receipt["ref"]]
-        print("Pi CLI: ranked search returned the original source ref.")
+        _, _, scoped = one_session("fixture-scoped", "wiki_search")
+        assert json.loads(scoped) == []
+        print("Pi CLI: ranked search returned the original source ref and scoped search excluded it.")
         fixture.page_args = {"limit": 1, "format": "refs"}
         _, _, page = one_session("fixture-directory", "wiki_list")
         assert json.loads(page)["items"] == ["INDEX.md"]
