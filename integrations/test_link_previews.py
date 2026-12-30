@@ -80,6 +80,21 @@ class Preview(unittest.TestCase):
         self.assertEqual(warning["reason"], "changed_citation")
         self.assertFalse({"text", "next_cursor"} & warning.keys())
 
+    def test_only_the_automatic_display_title_is_abbreviated(self):
+        body = "长🍏" * 50
+        src = self.wiki.request("create", kind="source", text=body)["ref"]
+        page = self.note(f"[[{src}]]")
+        for n in (1, 5, 99, 100, 150):
+            row = self.wiki.read(page, linked_chars=150, max_link_chars=n)["linked"][0]
+            self.assertEqual(row["title"], body[:n])
+            self.assertEqual(row.get("title_truncated", False), n < len(body))
+            self.assertEqual(self.wiki.read(page, linked_chars=5)["linked"][0]["title"], body)
+            self.assertEqual(self.wiki.read(src, structured=True)["title"], body)
+        self.wiki.request("edit", ref=src, field="title", before=body, after="手写标题")
+        row = self.wiki.read(page, linked_chars=50, max_link_chars=1)["linked"][0]
+        self.assertEqual(row["title"], "手写标题")
+        self.assertNotIn("title_truncated", row)
+
     def test_invalid_caps(self):
         for opts in [
             dict(max_link_chars=1),

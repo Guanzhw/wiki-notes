@@ -62,8 +62,12 @@ def linked_text(project, db, resolve, row, options, session, links):
             if session:
                 project.delivered(db, session, key, child["revision"], child["title"])
             item = {k: child[k] for k in ("title", "revision", "text", "has_more")}
-            if "max_link_chars" in options and child["has_more"]:
-                item["next_cursor"] = child["next_cursor"]
+            if "max_link_chars" in options:
+                if child["has_more"]:
+                    item["next_cursor"] = child["next_cursor"]
+                # An automatic title can be the entire first line of a source.
+                if dest["auto_title"] and len(item["title"]) > cap:
+                    item.update(title=item["title"][:cap], title_truncated=True)
             row["linked"].append({**origin, "ref": ref, **item})
             if more:
                 pending.append((ref, more, level + 1))
