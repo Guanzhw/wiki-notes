@@ -63,3 +63,18 @@ python3 -m research.v06.scan results/v06/scan-a.json --offline
 python3 -m research.v06.scan results/v06/scan-b.json --offline
 python3 -m research.v06.scan /tmp/wiki-scan.json
 ```
+
+## 0.5.6 按问题中的词查证
+
+入选 27c6422，显式 `match="terms"`。运行 `python3 -m research.v06.evidence` 需原对照环境及固定 LongMemEval-S cleaned 文件，无模型调用。每格为全部原句完整显示的题数，以及总共显示的原句数。[第一稿](evidence-a.json)和[修正单词边界后](evidence-b.json)逐题完整率一致。
+
+| 整句提交 | 工程交接 40 题、72 句 | LongMemEval 16 题、33 句 |
+| --- | ---: | ---: |
+| 原字面查询 | 0 / 0 | 0 / 0 |
+| 不同词重合数 | 32 / 64 | 6 / 14 |
+| 原对照 SQLite FTS5 | 32 / 60 | 0 / 3 |
+| 按词相关性 | 36 / 68 | 10 / 20 |
+
+原字面查询只接受原句里确实出现的连续字符串。这里输入整个问题，不能用来评判 Agent 自选关键词的能力。FTS5 对照给出 60 词摘录，长原句即使命中也常常不完整。词数对照在内存中直接读行，插件含实际临时库取数，FTS5 已预先建好索引。后两组检索条件各有差别，时延不能单独归因于排序。
+
+工程题按词查询中位数 1.57 ms，字面查询 0.96 ms。长材料分别为 38.50 和 4.95 ms。候选以更多读取计算换取问题检索能力。仍默认使用字面检索。

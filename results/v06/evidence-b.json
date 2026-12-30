@@ -1,0 +1,2027 @@
+{
+  "summary": {
+    "engineering": {
+      "questions": 40,
+      "originals": 72,
+      "literal": {
+        "complete": 0,
+        "shown": 0,
+        "median_ms": 0.9625
+      },
+      "overlap": {
+        "complete": 32,
+        "shown": 64,
+        "median_ms": 0.1375
+      },
+      "fts5": {
+        "complete": 32,
+        "shown": 60,
+        "median_ms": 0.2585
+      },
+      "terms": {
+        "complete": 36,
+        "shown": 68,
+        "median_ms": 1.565
+      }
+    },
+    "long": {
+      "questions": 16,
+      "originals": 33,
+      "literal": {
+        "complete": 0,
+        "shown": 0,
+        "median_ms": 4.95
+      },
+      "overlap": {
+        "complete": 6,
+        "shown": 14,
+        "median_ms": 24.9705
+      },
+      "fts5": {
+        "complete": 0,
+        "shown": 3,
+        "median_ms": 6.37
+      },
+      "terms": {
+        "complete": 10,
+        "shown": 20,
+        "median_ms": 38.5005
+      }
+    },
+    "passed": true
+  },
+  "rows": [
+    {
+      "track": "engineering",
+      "id": "fjord-01",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 880
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 700,
+        "us": 99
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 772,
+        "us": 703
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 700,
+        "us": 1169
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-02",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1228
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 700,
+        "us": 133
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 772,
+        "us": 295
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 700,
+        "us": 1177
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-03",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 873
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 700,
+        "us": 75
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 772,
+        "us": 254
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 700,
+        "us": 1040
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-04",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 851
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 700,
+        "us": 96
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 772,
+        "us": 445
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 700,
+        "us": 1035
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-05",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 849
+      },
+      "overlap": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 156
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 229
+      },
+      "terms": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 1394
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-06",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4729
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 127
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 461
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1752
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-07",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 972
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 122
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 254
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 2014
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-08",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1391
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 118
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 229
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 1251
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-09",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 945
+      },
+      "overlap": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 239
+      },
+      "fts5": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 377
+      },
+      "terms": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 2069
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-10",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 953
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 156
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 280
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 1553
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-11",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1908
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 185
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 253
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1688
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "fjord-12",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 1432
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 162
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 919
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 2270
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-01",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 722
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 709,
+        "us": 71
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 781,
+        "us": 191
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 709,
+        "us": 921
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-02",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 837
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 709,
+        "us": 74
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 781,
+        "us": 240
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 709,
+        "us": 1022
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-03",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 860
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 709,
+        "us": 72
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 781,
+        "us": 281
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 709,
+        "us": 1053
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-04",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 1173
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 709,
+        "us": 72
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 781,
+        "us": 249
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 709,
+        "us": 1149
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-05",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1077
+      },
+      "overlap": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 186
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 238
+      },
+      "terms": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 1317
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-06",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1670
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 349
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 592
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1902
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-07",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 820
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 162
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 276
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 2162
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-08",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 2159
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 245
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 440
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 1767
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-09",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1012
+      },
+      "overlap": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 334
+      },
+      "fts5": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 289
+      },
+      "terms": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 2210
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-10",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1692
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 166
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 346
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 1577
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-11",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1102
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 159
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 527
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 2325
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "orchid-12",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 2304
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 165
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 411
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 1989
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-01",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 702
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 704,
+        "us": 69
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 776,
+        "us": 194
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 704,
+        "us": 1217
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-02",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 900
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 704,
+        "us": 74
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 776,
+        "us": 211
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 704,
+        "us": 1099
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-03",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1060
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 704,
+        "us": 72
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 776,
+        "us": 198
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 704,
+        "us": 1233
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-04",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 702
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 704,
+        "us": 70
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 776,
+        "us": 227
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 704,
+        "us": 841
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-05",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 795
+      },
+      "overlap": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 113
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 487
+      },
+      "terms": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 1709
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-06",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1073
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 116
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 232
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1905
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-07",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1098
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 116
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 285
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 2051
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-08",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1005
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 147
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 219
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 1744
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-09",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1365
+      },
+      "overlap": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 159
+      },
+      "fts5": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 346
+      },
+      "terms": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 2416
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-10",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 851
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 171
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 246
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 2567
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-11",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1669
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 158
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 591
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1717
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "atlas-12",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 1585
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 381
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 387
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 2295
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-01",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 655
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 699,
+        "us": 66
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 771,
+        "us": 230
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 699,
+        "us": 883
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-02",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 862
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 699,
+        "us": 69
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 771,
+        "us": 188
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 699,
+        "us": 920
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-03",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 629
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 699,
+        "us": 73
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 771,
+        "us": 203
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 699,
+        "us": 1003
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-04",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 881
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 699,
+        "us": 74
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 771,
+        "us": 203
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 699,
+        "us": 962
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-05",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 932
+      },
+      "overlap": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 113
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 291
+      },
+      "terms": {
+        "count": 3,
+        "complete": true,
+        "chars": 1000,
+        "us": 1354
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-06",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1180
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 147
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 241
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1376
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-07",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 755
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 142
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 328
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 2932
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-08",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 854
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 115
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 254
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 3282
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-09",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 885
+      },
+      "overlap": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 156
+      },
+      "fts5": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 263
+      },
+      "terms": {
+        "count": 2,
+        "complete": false,
+        "chars": 1000,
+        "us": 1606
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-10",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 883
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 1000,
+        "us": 155
+      },
+      "fts5": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 242
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1000,
+        "us": 1587
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-11",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 1312
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 189
+      },
+      "fts5": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 250
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1000,
+        "us": 1440
+      }
+    },
+    {
+      "track": "engineering",
+      "id": "opal-12",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 987
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 259
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 320
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 1000,
+        "us": 1440
+      }
+    },
+    {
+      "track": "long",
+      "id": "3eef78eac6d8",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4921
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 3000,
+        "us": 23750
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2547,
+        "us": 3871
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1554,
+        "us": 41992
+      }
+    },
+    {
+      "track": "long",
+      "id": "ffb17d2854a2",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4208
+      },
+      "overlap": {
+        "count": 0,
+        "complete": false,
+        "chars": 3000,
+        "us": 22518
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2506,
+        "us": 8159
+      },
+      "terms": {
+        "count": 0,
+        "complete": false,
+        "chars": 287,
+        "us": 41796
+      }
+    },
+    {
+      "track": "long",
+      "id": "7c15730c279f",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4059
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 3000,
+        "us": 24943
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2528,
+        "us": 5848
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 2436,
+        "us": 39653
+      }
+    },
+    {
+      "track": "long",
+      "id": "55d698607e04",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 6665
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 3000,
+        "us": 25619
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2633,
+        "us": 8598
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 3000,
+        "us": 43996
+      }
+    },
+    {
+      "track": "long",
+      "id": "be1b606e1ea2",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 6243
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 3000,
+        "us": 28965
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 2764,
+        "us": 8006
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 651,
+        "us": 43390
+      }
+    },
+    {
+      "track": "long",
+      "id": "4e94552c7d3f",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4517
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 3000,
+        "us": 23174
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2660,
+        "us": 5101
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 3000,
+        "us": 36034
+      }
+    },
+    {
+      "track": "long",
+      "id": "4fd41acb6fa3",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4326
+      },
+      "overlap": {
+        "count": 0,
+        "complete": false,
+        "chars": 2009,
+        "us": 24308
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 2634,
+        "us": 2742
+      },
+      "terms": {
+        "count": 0,
+        "complete": false,
+        "chars": 643,
+        "us": 35140
+      }
+    },
+    {
+      "track": "long",
+      "id": "071a37eb2148",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4979
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 3000,
+        "us": 23542
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2543,
+        "us": 10413
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 2459,
+        "us": 48155
+      }
+    },
+    {
+      "track": "long",
+      "id": "d2f6cbdf4e47",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 5077
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 3000,
+        "us": 26293
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2608,
+        "us": 6498
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 2797,
+        "us": 38019
+      }
+    },
+    {
+      "track": "long",
+      "id": "5ab6e87353c0",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 53774
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 3000,
+        "us": 31218
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 2632,
+        "us": 7352
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 1399,
+        "us": 51130
+      }
+    },
+    {
+      "track": "long",
+      "id": "8c1a1ee81a9c",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 8898
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 2638,
+        "us": 36634
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2679,
+        "us": 2609
+      },
+      "terms": {
+        "count": 1,
+        "complete": false,
+        "chars": 717,
+        "us": 37229
+      }
+    },
+    {
+      "track": "long",
+      "id": "4b1c0a6df1d9",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 5431
+      },
+      "overlap": {
+        "count": 0,
+        "complete": false,
+        "chars": 3000,
+        "us": 30529
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2599,
+        "us": 3765
+      },
+      "terms": {
+        "count": 0,
+        "complete": false,
+        "chars": 3000,
+        "us": 43036
+      }
+    },
+    {
+      "track": "long",
+      "id": "b2731b7a767c",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 5096
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 3000,
+        "us": 25232
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2523,
+        "us": 6466
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 1928,
+        "us": 37442
+      }
+    },
+    {
+      "track": "long",
+      "id": "30279b857f6b",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4084
+      },
+      "overlap": {
+        "count": 1,
+        "complete": true,
+        "chars": 3000,
+        "us": 24129
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2382,
+        "us": 4818
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 1190,
+        "us": 38982
+      }
+    },
+    {
+      "track": "long",
+      "id": "78bf9e706e53",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 4681
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 3000,
+        "us": 24998
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 2610,
+        "us": 3342
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 556,
+        "us": 35053
+      }
+    },
+    {
+      "track": "long",
+      "id": "a7a1e50c9089",
+      "required": 2,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4712
+      },
+      "overlap": {
+        "count": 2,
+        "complete": true,
+        "chars": 3000,
+        "us": 26197
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 2549,
+        "us": 13451
+      },
+      "terms": {
+        "count": 2,
+        "complete": true,
+        "chars": 2506,
+        "us": 36792
+      }
+    },
+    {
+      "track": "long",
+      "id": "3485807b7bf5",
+      "required": 3,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4749
+      },
+      "overlap": {
+        "count": 1,
+        "complete": false,
+        "chars": 3000,
+        "us": 23672
+      },
+      "fts5": {
+        "count": 1,
+        "complete": false,
+        "chars": 2451,
+        "us": 15697
+      },
+      "terms": {
+        "count": 2,
+        "complete": false,
+        "chars": 3000,
+        "us": 37488
+      }
+    },
+    {
+      "track": "long",
+      "id": "78ca37277f7b",
+      "required": 5,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 4232
+      },
+      "overlap": {
+        "count": 0,
+        "complete": false,
+        "chars": 3000,
+        "us": 23441
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2664,
+        "us": 6274
+      },
+      "terms": {
+        "count": 1,
+        "complete": false,
+        "chars": 2326,
+        "us": 39562
+      }
+    },
+    {
+      "track": "long",
+      "id": "87facd2eddb6",
+      "required": 1,
+      "literal": {
+        "count": 0,
+        "complete": false,
+        "chars": 0,
+        "us": 5333
+      },
+      "overlap": {
+        "count": 0,
+        "complete": false,
+        "chars": 3000,
+        "us": 25414
+      },
+      "fts5": {
+        "count": 0,
+        "complete": false,
+        "chars": 2503,
+        "us": 2271
+      },
+      "terms": {
+        "count": 1,
+        "complete": true,
+        "chars": 650,
+        "us": 34924
+      }
+    },
+    {
+      "track": "long",
+      "id": "378b9904ff84",
+      "required": 0,
+      "literal": {
+        "count": 0,
+        "complete": null,
+        "chars": 0,
+        "us": 5033
+      },
+      "overlap": {
+        "count": 0,
+        "complete": null,
+        "chars": 3000,
+        "us": 24827
+      },
+      "fts5": {
+        "count": 0,
+        "complete": null,
+        "chars": 2584,
+        "us": 15042
+      },
+      "terms": {
+        "count": 0,
+        "complete": null,
+        "chars": 3000,
+        "us": 36890
+      }
+    }
+  ]
+}
