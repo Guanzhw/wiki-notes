@@ -7,6 +7,7 @@ from .document_search import pdf_body, prepare_pdfs
 from .documents import decode_text, document_kind
 from .migration import ORIGINALS
 from .check import linked_text
+from .relevance import Relevance
 from .ranges import citations, bounds, decode_cursor, encode_cursor, fingerprint, positive, validate_bounds
 
 
@@ -96,16 +97,16 @@ def columns(line, term):
     return result
 
 
-def locations(text, doc, terms, req, ref):
+def locations(text, doc, terms, req, ref, relevance=None):
     """Report one position per matching line or multiline passage within a page."""
     radius = req.get("context_lines", 0)
     qualifier = req.get("line_contains", "").casefold().replace("\r\n", "\n").replace("\r", "\n")
     by_height = {}
     for q, term in terms.items():
-        by_height.setdefault(1 + term.count("\n"), {})[q] = term
+        by_height.setdefault(1 if relevance else 1 + term.count("\n"), {})[q] = term
     # One literal on one line is the common path. Avoid a height loop and
     # a temporary list on every nonmatching line. Keep full Unicode folding.
-    simple = len(terms) == 1 and 1 in by_height
+    simple = not relevance and len(terms) == 1 and 1 in by_height
     needle = next(iter(terms.values())) if simple else None
     for page, part in enumerate(text.split("\f") if doc == "pdf" else [text], 1):
         if page != req.get("physical_page", page):
@@ -128,7 +129,11 @@ def locations(text, doc, terms, req, ref):
                 lower = snippet.casefold()
                 if qualifier and qualifier not in lower:
                     continue
-                matches = [q for q, term in needles.items() if term in lower]
+                if relevance:
+                    matches, offsets = relevance.observe(snippet)
+                else:
+                    matches = [q for q, term in needles.items() if term in lower]
+                    offsets = {}
                 if not matches:
                     continue
                 fragment = f"L{i+1}" if height == 1 else f"L{i+1}-L{end}"
@@ -136,7 +141,6 @@ def locations(text, doc, terms, req, ref):
                     fragment = f"page={page}"
                 elif doc == "search_text":
                     fragment = "search_text=" + fragment
-                offsets = {}
                 if radius and "snippet_chars" in req:
                     offsets["_prefix"] = sum(len(line) + 1 for line in lines[max(0, i-radius):i])
                 yield matches, {
@@ -173,7 +177,7 @@ def passage(hit):
     """Keep the evidence locator and excerpt. Full object metadata stays in grouped."""
     out = {k: hit[k] for k in ("match_ref", "title", "kind", "revision", "field", "line_range",
                                 "snippet", "truncated", "extraction_status", "warnings",
-                                "linked", "links_truncated") if k in hit}
+                                "linked", "links_truncated", "matched_terms") if k in hit}
     if hit.get("physical_page") is not None:
         out["physical_page"] = hit["physical_page"]
     if hit.get("snippet_offset"):
@@ -183,25 +187,35 @@ def passage(hit):
     return out
 
 
-def metadata(row, info, terms):
+def metadata(row, info, terms, relevance=None):
     fields = {k: info[k] or "" for k in ("title", "filename", "arxiv", "description")}
     if row["id"].startswith(ORIGINALS + "/"):
         fields["source_path"] = row["id"]
     matches = {}
     for field, value in fields.items():
-        lower = value.casefold()
-        for query, term in terms.items():
-            if term in lower or (field == "arxiv" and value and arxiv_id(term) == arxiv_id(value)):
-                matches.setdefault(query, {"field": field, "snippet": value, "context": value,
-                                           "match_ref": info["ref"], "line_range": None, "physical_page": None})
+        if relevance:
+            names, details = relevance.observe(value)
+        else:
+            lower = value.casefold()
+            names = [q for q, term in terms.items()
+                     if term in lower or (field == "arxiv" and value and arxiv_id(term) == arxiv_id(value))]
+            details = {}
+        for query in names:
+            matches.setdefault(query, {**details, "field": field, "snippet": value, "context": value,
+                                       "match_ref": info["ref"], "line_range": None, "physical_page": None})
     return matches
 
 
 def search(project, req, queries, key, resolve, session=None):
     validate_bounds(req)
-    output = req.get("format", "compact")
+    mode = req.get("match", "literal")
+    if mode not in ("literal", "terms"):
+        raise ValueError("Expected literal or terms for match")
+    output = req.get("format", "passages" if mode == "terms" else "compact")
     brief = output == "passages"
     grouped = output == "grouped" or brief
+    if mode == "terms" and not grouped:
+        raise ValueError("Use format=passages or grouped for match=terms")
     if brief:
         req = {"limit": 5, "snippet_chars": 400, **req}
     if output not in ("compact", "details", "refs", "report", "grouped", "passages"):
@@ -221,6 +235,7 @@ def search(project, req, queries, key, resolve, session=None):
         raise ValueError("Supply nonempty queries for grouped or scoped search")
     if "physical_page" in req and any(k in req for k in ("section", "start_line", "end_line")):
         raise ValueError("Use physical_page separately from line or section filters")
+    relevance = Relevance(terms) if mode == "terms" else None
     attachments = req.get("attachments", "include")
     if attachments not in ("include", "metadata", "refresh"):
         raise ValueError("Expected include, metadata or refresh for attachments")
@@ -246,7 +261,7 @@ def search(project, req, queries, key, resolve, session=None):
                 if bool(pdf) != ("physical_page" in req):
                     continue
             info = project.info(row)
-            meta = {} if scoped or qualified else metadata(row, info, terms)
+            meta = {} if scoped or qualified else metadata(row, info, terms, relevance)
             matched = set(meta)
             first, pages = None, []
             if terms:
@@ -264,7 +279,7 @@ def search(project, req, queries, key, resolve, session=None):
                     if linked and not row["media_type"] and "[[" in text:
                         for n, target in citations(text):
                             edges.setdefault(n, []).append((n, target))
-                    for names, loc in locations(text, doc, terms, req, info["ref"]):
+                    for names, loc in locations(text, doc, terms, req, info["ref"], relevance):
                         matched.update(names)
                         first = first or loc
                         if doc == "pdf" and (not pages or pages[-1] != loc["physical_page"]):
@@ -277,11 +292,11 @@ def search(project, req, queries, key, resolve, session=None):
                                 meta.pop(q, None)
                                 # No single ref can contribute more than this to the requested prefix.
                                 counts[q] = counts.get(q, 0) + 1
-                                if counts[q] <= offset + limit + 1:
+                                if relevance or counts[q] <= offset + limit + 1:
                                     groups[q].append({**info, **loc})
                             # Within one ref all locations of a term rank equally.
                             # The extra hit proves has_more without scanning its tail.
-                            if len(terms) == 1 and counts[names[0]] > offset + limit:
+                            if not relevance and len(terms) == 1 and counts[names[0]] > offset + limit:
                                 break
                         elif doc != "pdf" and len(matched) == len(terms):
                             break
@@ -313,8 +328,13 @@ def search(project, req, queries, key, resolve, session=None):
             results = []
             for q in queries:
                 entries = groups[q]
-                entries.sort(key=lambda hit: rank(hit, {terms[q]}), reverse=True)
-                page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
+                if relevance:
+                    relevance.order(entries, q)
+                    selected = (relevance.select(hit, q) for hit in entries[offset:stop])
+                    page = [excerpt(hit, hit["anchor"], budget) for hit in selected]
+                else:
+                    entries.sort(key=lambda hit: rank(hit, {terms[q]}), reverse=True)
+                    page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
                 if linked:
                     remaining = linked
                     preview = {k: req[k] for k in ("max_link_chars",) if k in req}
