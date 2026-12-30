@@ -172,7 +172,7 @@ def write_rows(path, rows):
             brief = {k: row[k] for k in ("track", "sequence", "id", "arm", "kind", "failure")}
             brief.update(counters(row))
             if writer is None:
-                writer = csv.DictWriter(f, fieldnames=list(brief))
+                writer = csv.DictWriter(f, fieldnames=list(brief), lineterminator="\n")
                 writer.writeheader()
             writer.writerow(brief)
 
