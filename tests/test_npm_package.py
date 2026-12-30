@@ -129,6 +129,48 @@ class NpmPackageTest(unittest.TestCase):
             self.assertTrue(request(op="batch", dry_run=True, **saved["undo"])["ok"])
             self.assertTrue(request(op="batch", **saved["undo"])["committed"])
             self.assertEqual(request(op="read", ref=ref)["text"], "first\nline one\nline two")
+            self.assert_installed_review(request, project)
+
+    def assert_installed_review(self, request, project):
+        # Exercise the composed workflow using only the installed bridge and persisted data.
+        long_text = "preamble\n" + "🍃"*70000 + " stable-window 738"
+        evidence = request(op="create", kind="source", title="Original evidence for production", text=long_text)
+        source = evidence["ref"]
+        rule = request(op="create", text=f"Rule [[{source}#L2]]")["ref"]
+        guide = request(op="create", text=f"# Topic\nDeployment [[{rule}]]\n# Other\nDeployment")["ref"]
+        req = dict(op="search", refs=[guide, "INDEX.md"], query="Deployment", match="terms",
+                   limit=1, format="grouped", section="Topic", linked_chars=240, max_link_chars=120, link_depth=2)
+        (hit,) = request(**req)["groups"][0]["hits"]
+        direct, original = hit["linked"]
+        self.assertEqual((direct["ref"], original["ref"]), (rule, source + "#L2"))
+        self.assertTrue(original["has_more"])
+        self.assertTrue(request(op="read", ref=source, cursor=original["next_cursor"], max_chars=5)["text"].startswith("🍃"))
+        args = dict(op="search", query="stable-window", refs=[source, rule], max_title_chars=10,
+                    format="passages", snippet_chars=20)
+        (excerpt,) = request(**args)["groups"][0]["hits"]
+        self.assertEqual((len(excerpt["title"]), excerpt["title_truncated"]), (10, True))
+        read = dict(ref=excerpt["match_ref"], expected_revision=excerpt["revision"],
+                    char_offset=excerpt["snippet_offset"])
+        pair = dict(op="read", refs=[read, {"ref": guide, "section": "Other"}], total_chars=40, format="report")
+        first, second = request(**pair)["items"]
+        self.assertIn("stable-window", first["text"])
+        self.assertTrue(second["text"].startswith("# Other"))
+        self.assertLessEqual(len(first["text"]) + len(second["text"]), 40)
+        self.assertEqual(request(op="edit", ref=guide, section="Topic", before="Deployment",
+                                 after="Approved", expected_revision=1)["revision"], 2)
+        self.assertFalse(request(**req)["groups"][0]["hits"])
+        impact = request(op="check", refs=[rule, source], impact_depth=2)["items"]
+        self.assertTrue(all(r["ok"] for r in impact))
+        self.assertEqual(impact[1]["impacted"][-1]["ref"], guide)
+        self.assertIsNone(request(op="list", format="changes")["review_version"])
+        request(op="edit", ref=source, before="738", after="854")
+        self.assertTrue(request(**pair)["items"][0]["conflict"])
+        self.assertEqual(request(op="prepare", session="closed", prompt="stable-window")["editable_index"]["text"], "")
+        (project / ".wiki-notes.json").write_text('{"focus_chars":400,"max_title_chars":48}',encoding="utf8")
+        view=request(op="prepare", session="open", prompt="stable-window")
+        self.assertIn("stable-window 854",view["index"])
+        self.assertIn("#L2]]",view["index"])
+        self.assertEqual(view["editable_index"]["text"], "")
 
 
 if __name__ == "__main__":
