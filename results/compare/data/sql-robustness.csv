@@ -1,0 +1,15 @@
+exclude,arm,dropped,n,correct,queries,regret
+unresolved,none,6,119,86,969,1161.0
+unresolved,raw,6,119,78,877,1147.0
+unresolved,cookbook,6,119,86,503,830.0
+unresolved,mem0,6,119,76,634,1040.0
+unresolved,r07,6,119,71,611,1030.0
+unresolved,notes,6,119,77,909,1194.0
+unresolved,index,6,119,78,615,987.0
+any_variation,none,11,114,84,918,1100.0
+any_variation,raw,11,114,76,829,1082.0
+any_variation,cookbook,11,114,84,460,769.0
+any_variation,mem0,11,114,74,602,987.0
+any_variation,r07,11,114,70,589,966.0
+any_variation,notes,11,114,76,876,1124.0
+any_variation,index,11,114,76,574,928.0

@@ -1,0 +1,7 @@
+experiment,answers,original_query_returns,different_returns,random_order,timeout_changed,other,changed_grades,memory_returns,different_memory_cases,inherited_writes,write_prompts,first_write_mismatch,date_verified,remaining_write_mismatch,solve_prompts,first_solve_mismatch,later_verified,remaining_after_random,remaining_other,affected_answers
+main,180,1118,3,0,3,0,0,261,0,False,60,25,25,0,1409,0,0,0,0,0
+sql-2,180,1177,3,3,0,0,0,277,0,False,60,25,25,0,1484,13,0,13,0,2
+sql-3,180,1214,5,3,2,0,0,272,0,False,60,25,25,0,1516,11,8,3,0,2
+sql-4,180,1040,3,3,0,0,0,256,0,False,60,25,25,0,1326,14,0,14,0,2
+sql-5,180,1094,1,1,0,0,0,252,0,False,60,25,25,0,1376,4,0,4,0,1
+sensitivity,180,1147,3,1,2,0,0,272,0,True,60,25,25,0,1449,3,0,3,0,1

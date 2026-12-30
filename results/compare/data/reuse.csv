@@ -1,0 +1,8 @@
+arm,observed_correct,projects,observed_maintenance,observed_answers,observed_per_question,projected_per_question_10,projected_per_question_100,first_not_above_default
+none,4,20,0,6152,307.6,307.6,307.6,1
+raw,10,20,0,124364,6218.2,6218.2,6218.2,1
+cookbook,6,20,22963430,144032,1155373.1,122018.75,18683.31,
+mem0,12,20,12207107,50360,612873.35,63553.54,8621.55,147
+r07,8,20,0,132651,6632.55,6632.55,6632.55,1
+notes,12,20,0,133944,6697.2,6697.2,6697.2,1
+index,10,20,2218648,128660,117365.4,17526.24,7542.32,420
