@@ -159,6 +159,10 @@ try {
     assert.deepEqual(checked.details.items.map(row => row.ok), [true, false, true]);
     assert.deepEqual(JSON.parse(checked.content[0].text), checked.details);
   }
+  const nav = JSON.parse(await author.tool("wiki_create", {text:"routing [[" + rule.ref + "]]"}));
+  const chain = await reader.rawTool("wiki_search", {ref:nav.ref, query:"routing", format:"passages", linked_chars:300, link_depth:2});
+  assert.deepEqual(chain.details.groups[0].hits[0].linked.map(e=>e.depth), [1, 2]);
+  assert.equal(chain.details.groups[0].hits[0].linked[1].text, "cost 41");
   const price = await reader.rawTool("wiki_search", { query:"price", ref:rule.ref, format:"grouped", linked_chars:100 });
   assert.equal(price.details.groups[0].hits[0].linked[0].text, "cost 41");
   await author.tool("wiki_edit", {ref:bill.ref, before:"41", after:"45"});
