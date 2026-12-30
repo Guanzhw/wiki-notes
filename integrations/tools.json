@@ -37,23 +37,23 @@
     }
   },
   "batch": {
-    "description": "Atomic project writes. Preview with dry_run. Check committed and items. For confirm_citation supply the citing ref, expected_revision, target INCLUDING its #Lx or #Lx-Ly suffix, and target_revision. Retry with idempotency_key.",
+    "description": "Atomic project writes. Preview with dry_run. Check committed and items. Use check_revision with ref and expected_revision to guard evidence without editing it. For confirm_citation supply the citing ref, expected_revision, target INCLUDING its #Lx or #Lx-Ly suffix, and target_revision. Retry with idempotency_key.",
     "required": ["operations"],
     "properties": {
       "project": {"type": "string", "description": "One target project for the whole batch."},
-      "return_undo": {"type": "boolean", "description": "Atomic edits only. First commit returns undo, a guarded batch for the caller to keep. Not stored or replayed."},
+      "return_undo": {"type": "boolean", "description": "Atomic edits with optional check_revision. First commit returns undo, a guarded batch for the caller to keep. Not stored or replayed."},
       "reason": {"type": "string", "description": "Explanation echoed to this caller only."},
       "validate_links": {"type": "boolean", "description": "Check local links before commit or preview. Atomic only."},
       "atomic": {"type": "boolean", "default": true, "description": "False commits successful operations even if others fail."},
       "dry_run": {"type": "boolean", "default": false, "description": "Preview without consuming the key."},
       "idempotency_key": {"type": "string", "minLength": 1},
-      "expected_revision": {"type": "object", "description": "Initial revisions keyed by ref.", "additionalProperties": {"type": "integer", "minimum": 1}},
+      "expected_revision": {"type": "object", "description": "Initial revisions keyed by refs in operations. For read-only evidence use a check_revision operation.", "additionalProperties": {"type": "integer", "minimum": 1}},
       "operations": {
         "type": "array", "minItems": 1,
         "items": {
           "type": "object", "required": ["op"], "additionalProperties": false,
           "properties": {
-            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge", "confirm_citation", "restore"]},
+            "op": {"type": "string", "enum": ["create", "edit", "delete", "merge", "confirm_citation", "restore", "check_revision"], "description": "check_revision requires an atomic batch. Checks the object at this step and leaves it unchanged."},
             "ref": {"type": "string", "description": "Affected page. For confirm_citation, the citing page, with expected_revision."},
             "target": {"type": "string", "description": "confirm_citation only. Copy the exact cited ref including the line fragment (e.g. source.md#L7). A bare ref fails. Verify the passage first."},
             "snapshot": {"type": "object", "description": "For restore, copy from undo with its expected_revision. Literal values.", "required": [], "additionalProperties": false, "properties": {
@@ -63,7 +63,7 @@
             "target_revision": {"type": "integer", "minimum": 1},
             "into": {"type": "string", "description": "merge only. Keep this identical page, redirect local links and remove ref."},
             "into_revision": {"type": "integer", "minimum": 1},
-            "expected_revision": {"type": "integer", "minimum": 1},
+            "expected_revision": {"type": "integer", "minimum": 1, "description": "Revision at this step. Required for check_revision, confirm_citation and restore."},
             "kind": {"type": "string", "enum": ["page", "source"]},
             "text": {"type": "string"},
             "title": {"type": "string"},

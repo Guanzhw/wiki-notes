@@ -163,7 +163,16 @@ class NpmPackageTest(unittest.TestCase):
         self.assertTrue(all(r["ok"] for r in impact))
         self.assertEqual(impact[1]["impacted"][-1]["ref"], guide)
         self.assertIsNone(request(op="list", format="changes")["review_version"])
+        update = dict(op="batch", operations=[
+            dict(op="check_revision", ref=excerpt["match_ref"], expected_revision=excerpt["revision"]),
+            dict(op="edit", ref=guide, section="Topic", expected_revision=2,
+                 before="Approved", after="Approved 738")], return_undo=True)
+        self.assertTrue(request(**update, dry_run=True)["ok"])
         request(op="edit", ref=source, before="738", after="854")
+        blocked = request(**update)
+        self.assertEqual([r["error"] for r in blocked["items"]], ["revision", "rolled_back"])
+        self.assertFalse(blocked["committed"])
+        self.assertEqual(request(op="read", ref=guide)["revision"], 2)
         self.assertTrue(request(**pair)["items"][0]["conflict"])
         self.assertEqual(request(op="prepare", session="closed", prompt="stable-window")["editable_index"]["text"], "")
         (project / ".wiki-notes.json").write_text('{"focus_chars":400,"max_title_chars":48}',encoding="utf8")

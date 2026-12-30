@@ -74,7 +74,7 @@ def citations(wiki, mode, order):
 
 
 def edit(ref, before, after, expected=None):
-    return dict(ref=ref, before=before, after=after, expected=expected)
+    return dict(ref=ref, before=before, after=after, expected=expected, checking=False)
 
 
 def request(*edits, guards=(), key=None, dry=False):
@@ -104,6 +104,18 @@ def batch_inputs():
             yield [request(*ops), request(a), request(a)]
 
 
+def evidence_inputs():
+    # Check the source before, between or after edits. It may itself be edited.
+    for ref, slot, expected, snapshot in product(range(PAGES), range(3), (1,2), (1,2,None)):
+        check = dict(ref=ref, before=99, after=100, expected=expected, checking=True)
+        writes = [edit(0, 0, 10, 1), edit(1, 1, 11, 1)]
+        writes.insert(slot, check)
+        guards = () if snapshot is None else [(ref, snapshot)]
+        plan = request(*writes, guards=guards, key=1)
+        yield [request(check, key=1), {**plan, "dry": True}, plan, plan,
+               request(check, key=1), request(check), {**plan, "dry": True}]
+
+
 def recovery_inputs():
     # The oracle sees ordinary forward and inverse edits, independently of
     # the snapshot that Python emits. Intervene on every subset of pages.
@@ -127,6 +139,8 @@ def batches(wiki, trace, *, recovery=False):
         ops = []
         for e in m["edits"]:
             op = dict(op="edit", ref=refs[e["ref"]], before=token(e["before"]), after=token(e["after"]))
+            if e["checking"]:
+                op = dict(op="check_revision", ref=refs[e["ref"]])
             if e["expected"] is not None:
                 op["expected_revision"] = e["expected"]
             ops.append(op)
@@ -300,6 +314,14 @@ def compare(engine, suite):
                     if not mismatches["reviews"]:
                         print(pairs, "expected", expected, "got", actual, file=sys.stderr)
                     mismatches["reviews"] += 1
+        mismatches["evidence"] = 0
+        for trace, expected in zip(evidence_inputs(), suite["evidence"], strict=True):
+            with tempfile.TemporaryDirectory() as tmp:
+                actual = list(batches(WikiNotes(Path(tmp), "lab"), trace))
+                if actual != expected:
+                    if not mismatches["evidence"]:
+                        print(trace, "expected", expected, "got", actual, file=sys.stderr)
+                    mismatches["evidence"] += 1
         mismatches["recovery"] = 0
         for trace, expected in zip(recovery_inputs(), suite["recovery"], strict=True):
             with tempfile.TemporaryDirectory() as tmp:
@@ -322,9 +344,13 @@ def main(history):
           "batch calls",sum(map(len,inputs["batches"])), flush=True)
     extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], reviews=[], windows=[], searches=[], pageCount=PAGES)
     recovery = subprocess.check_output([binary], text=True, input=json.dumps(extra)+"\n")
-    current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"]})
+    checks = {**extra, "batches": list(evidence_inputs())}
+    evidence = subprocess.check_output([binary], text=True, input=json.dumps(checks)+"\n")
+    current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"],
+                          "evidence": json.loads(evidence)["batches"]})
+    print("Evidence traces", len(checks["batches"]), "batch calls", sum(map(len, checks["batches"])), flush=True)
     print("Recovery traces", len(extra["batches"]), "batch calls", sum(map(len, extra["batches"])), flush=True)
-    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0,windows=0,searches=0)}
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0,windows=0,searches=0,evidence=0)}
     print("Ranked search cases", len(inputs["searches"]), flush=True)
     print("Review cases", len(inputs["reviews"]), flush=True)
     print("Read window cases", len(inputs["windows"]), flush=True)

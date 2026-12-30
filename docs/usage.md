@@ -14,7 +14,7 @@
 
 ### 一次写入多页和来源
 
-`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit`、`delete`、`merge`、`confirm_citation` 和 `restore`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
+`wiki_batch` 在一个项目内按 `operations` 的顺序执行 `create`、`edit`、`delete`、`merge`、`confirm_citation`、`check_revision` 和 `restore`。例如，项目已有一页指南，要归档一份论文、给指南补链接并更新 INDEX。先用 `wiki_read(refs=[...])` 拿到最新版本和唯一的旧片段，再把下面示例里的项目、引用、文件路径和版本改成实值，调用 `wiki_batch`。
 
 ```json
 {
@@ -34,7 +34,7 @@
 
 - 先看 `ok` 和各项的 `diff`。预演不提交，不占用幂等键，新建引用只是临时值。确认后用相同清单和版本条件传 `dry_run=false`。预演不会锁住两次调用之间的版本。
 - `alias` 是本次创建的局部名字。后续页面的 `text` 和替换用的 `after` 可以写 `{{ref:名字}}`。原始 source 的 `text` 和用于匹配的 `before` 保持原样。名字可以包含字母、数字、下划线、点和短横线。
-- 顶层 `expected_revision` 按 ref 检查批次开始时的版本，操作内的同名整数检查执行到该步时的版本。单独调用 `wiki_edit`、`wiki_delete` 也可传这个整数。版本冲突会返回 `conflict=true`、`reason="revision"` 和当前版本，已删除时版本为 0。重新读取并核对内容后再决定是否重试。
+- 顶层 `expected_revision` 中的 ref 必须在操作里出现，检查批次开始时的版本。操作内的同名整数检查执行到该步时的版本。单独调用 `wiki_edit`、`wiki_delete` 也可传这个整数。版本冲突会返回 `conflict=true`、`reason="revision"` 和当前版本，已删除时版本为 0。重新读取并核对内容后再决定是否重试。
 - 默认 `atomic=true`。任一项失败，整批不发布，原本能成功的项标作 `error="rolled_back"`。只有明确允许部分成功时才用 `atomic=false`。批次只能写一个项目，共享库由顶层 `project` 指定。
 - `ok` 表示是否全部通过，`committed` 表示有成功项且已提交。按输入顺序读取 `items[]`，每项都有从 0 开始的 `index`、`op`、`ok`、`ref`、`revision`、`error` 和 `conflict`。删除返回被删除的版本，清空 INDEX 返回新版本。提交后按需读回关键引用。
 - 网络或宿主中断时可用相同的幂等键、清单、原子模式和版本条件重试。项目内已提交的批次返回原回执和 `replayed=true`，包括部分成功的批次。插件仅保存请求摘要和简短回执。路径由清单指定，重放不会重读文件。修改文件后重新导入或只补交失败项要换新键。
@@ -54,9 +54,38 @@
 
 批量归档时，每份文件占一项 `{"op":"create","attachment_path":"docs/report.pdf"}`，纯文本用 `{"op":"create","kind":"source","text":"原始资料"}`。相同字节的文本原件复用 ref。MCP 也可用 `attachment` 传 `filename`、`base64` 和可选的 `media_type`。OpenCode 和 Pi 还可按宿主消息中的 `attachment_number` 选择附件。
 
+### 回填多个专题页时保护原件
+
+预演到提交之间，依据和目标页都可能被其他人改动。假设八个专题页的「国内」章节要引用同一条规则。先用 `wiki_search(refs=[原件], query="有效期", section="国内", format="grouped")` 找到原句，核对命中行、原件版本和适用范围。然后用 `wiki_read(refs=八页引用, section="国内", total_chars=2000, format="report")` 核对每页的旧片段和版本。看不全时按各项游标续读。
+
+在原子 `wiki_batch` 开头放一项 `check_revision`。下面只列两页，其余六页各追加一项 `edit`，引用和版本替换为实测值。
+
+```json
+{
+  "atomic": true,
+  "dry_run": true,
+  "validate_links": true,
+  "return_undo": true,
+  "idempotency_key": "domestic-policy-r4",
+  "operations": [
+    {"op":"check_revision","ref":"objects/rules","expected_revision":4},
+    {"op":"edit","ref":"objects/topic-a","expected_revision":7,
+     "section":"国内","before":"来源待补","after":"有效期 30 天 [[objects/rules#L2]]"},
+    {"op":"edit","ref":"objects/topic-b","expected_revision":2,
+     "section":"国内","before":"来源待补","after":"有效期 30 天 [[objects/rules#L2]]"}
+  ]
+}
+```
+
+查看预演回执，确认后用同一清单传 `dry_run=false`。如果原件已经变为第 5 版，检查项返回 `conflict=true`、`reason="revision"`、`revision=5`，其余本可成功的操作返回 `rolled_back`。此时要回读新依据，重新判断结论和引用位置。`validate_links` 仍用于核对链接目标和已绑定的原文，无法判断新写的「30 天」是否与现行原句相符。
+
+- `check_revision` 在清单中轮到它时才检查。放在其他编辑前可保护所用资料。若同一对象在本批内已经被改动，传入的版本也要反映该改动。要同时限制批次起始版本，可另给顶层 `expected_revision`。
+- `ref` 可用原件本身或带片段的 `match_ref`。版本号属于整个对象。对象已删除时当前版本为 0。只核对同项目内的存储版本，不会读出或替换原件正文，也不会阻止提交后发生的修改。
+- 检查要求原子模式。全部操作都为检查时，成功返回 `ok=true, committed=false`，不占用幂等键。编辑已提交后按原键重放会返回原回执，不能用来查询当前版本。
+
 ### 撤回一次误编辑
 
-只含 `edit` 的原子批次可传 `return_undo=true`。建议先检查预演的差异，再提交。成功且实际有修改时，首次提交回执的 `undo` 是一份可直接交给 `wiki_batch` 的恢复清单。调用方自行持有它，插件不会把旧值保存成历史记录。回执含有被修改字段的原值，正文可能很长。可选的 `reason` 原样回传给本次调用者，不写入笔记。
+原子编辑批次（可含 `check_revision`）可传 `return_undo=true`。建议先检查预演的差异，再提交。成功且实际有修改时，首次提交回执的 `undo` 是一份可直接交给 `wiki_batch` 的恢复清单。调用方自行持有它，插件不会把旧值保存成历史记录。回执含有被修改字段的原值，正文可能很长。可选的 `reason` 原样回传给本次调用者，不写入笔记。
 
 ```json
 {"return_undo":true,"reason":"纠正报价单位","operations":[

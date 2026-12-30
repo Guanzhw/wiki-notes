@@ -50,6 +50,84 @@ class BatchProperties(unittest.TestCase):
         self.assertTrue(response["ok"], response)
         return response["result"]
 
+    def test_read_only_guards_do_not_change_or_cache_a_revision(self):
+        item = self.call("create", text="body")
+        ref = item["ref"]
+        check = dict(op="check_revision", ref=ref+"#L1", expected_revision=1)
+        original = self.snapshot()
+        for dry in (True, False, False):
+            result = self.batch([check], dry_run=dry, idempotency_key="probe")
+            self.assertTrue(result["ok"])
+            self.assertFalse(result["committed"] or result["replayed"])
+            self.assertEqual(result["items"][0]["revision"], 1)
+            self.assertEqual(result["items"][0]["ref"], ref)
+            self.assertEqual(self.snapshot(), original)
+        edit = dict(op="edit", ref=ref, before="body", after="next")
+        good = self.batch([check, edit, {**check, "expected_revision": 2}],
+                          expected_revision={ref: 1}, idempotency_key="probe", return_undo=True)
+        self.assertEqual([i["revision"] for i in good["items"]], [1, 2, 2])
+        self.assertEqual(len(good["undo"]["operations"]), 1)
+        self.assertTrue(self.batch(**good["undo"])["committed"])
+        self.assertEqual(self.call("read", ref=ref)["revision"], 3)
+        replayed = self.batch([check, edit, {**check, "expected_revision": 2}],
+                              expected_revision={ref: 1}, idempotency_key="probe")
+        self.assertTrue(replayed["replayed"])
+        self.assertNotIn("undo", replayed)
+        self.assertEqual(self.call("read", ref=ref)["text"], "body")
+
+    def test_bad_evidence_cannot_partially_publish_even_after_other_edits(self):
+        ref = self.call("create", text="body")["ref"]
+        change = dict(op="edit", ref=ref, before="body", after="next")
+        first = self.snapshot()
+        for slot in range(3):
+            for fields in ({}, {"expected_revision": 0}, {"expected_revision": True},
+                           {"expected_revision": "1"}, {"expected_revision": 9},
+                           {"expected_revision": 1, "ref": "wiki://else/INDEX.md"},
+                           {"expected_revision": 1, "ref": "missing.md"},
+                           {"expected_revision": 1, "before": "body"}):
+                ops = [dict(op="create", text="fresh"), change]
+                ops.insert(slot, {"op": "check_revision", "ref": ref, **fields})
+                result = self.call("batch", operations=ops)
+                self.assertFalse(result["committed"])
+                self.assertTrue(all(not x["ok"] for x in result["items"]))
+                self.assertEqual(self.snapshot(), first)
+        check = dict(op="check_revision", ref=ref, expected_revision=2)
+        with self.assertRaisesRegex(ValueError, "atomic"):
+            self.call("batch", operations=[change, check], atomic=False)
+        bad = self.batch([{**change, "after": "[[missing]]"}, check], validate_links=True)
+        self.assertEqual([i["error"] for i in bad["items"]], ["invalid_link", "rolled_back"])
+        self.assertEqual(self.snapshot(), first)
+
+    def test_concurrent_evidence_changes_block_the_write_or_invalidate_its_binding(self):
+        with ThreadPoolExecutor(2) as pool:
+            for order in ("change_first", "link_first", *range(6)):
+                source = self.call("create", kind="source", text=f"old value {order}")["ref"]
+                page = self.call("create", text="pending")["ref"]
+                check = dict(op="check_revision", ref=source, expected_revision=1)
+                patch_text = f"old [[{source}#L1]]"
+                edit = dict(op="edit", ref=page, expected_revision=1, before="pending", after=patch_text)
+                publish = dict(op="batch", validate_links=True, operations=[check, edit])
+                change = dict(op="edit", ref=source, before="old", after="new", expected_revision=1)
+                self.assertTrue(self.batch([check, edit], validate_links=True, dry_run=True)["ok"])
+                if order == "change_first":
+                    updated, commit = self.worker(change), self.worker(publish)
+                    self.assertFalse(commit["committed"])
+                elif order == "link_first":
+                    commit, updated = self.worker(publish), self.worker(change)
+                    self.assertTrue(commit["committed"])
+                else:
+                    updated, commit = pool.map(self.worker, [change, publish])
+                self.assertEqual(updated["revision"], 2)
+                actual = self.call("read", ref=page, linked_chars=100)
+                if commit["committed"]:
+                    self.assertEqual(actual["text"], patch_text)
+                    self.assertEqual(actual["linked"][0]["reason"], "changed_citation")
+                else:
+                    self.assertTrue(commit["items"][0]["conflict"])
+                    self.assertEqual(commit["items"][0]["revision"], 2)
+                    self.assertEqual(actual["text"], "pending")
+                    self.assertEqual(actual["revision"], 1)
+
     def test_preview_atomic_backfill_replay_and_alias_links(self):
         for count in (1, 3, 8):
             project = f"共享 {count}"

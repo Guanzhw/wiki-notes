@@ -167,6 +167,12 @@ try {
   assert.equal(price.details.groups[0].hits[0].linked[0].text, "cost 41");
   await author.tool("wiki_edit", {ref:bill.ref, before:"41", after:"45"});
   assert.match(await reader.view(), /updated: Signed rule/);
+  const stale = await reader.rawTool("wiki_batch", {operations:[
+    {op:"check_revision", ref:bill.ref, expected_revision:1},
+    {op:"create", text:"outdated price"}]});
+  assert.equal(stale.details.committed, false);
+  assert.equal(stale.details.items[0].revision, 2);
+  assert.equal(stale.details.items[1].error, "rolled_back");
   const confirmed = await reader.rawTool("wiki_batch", {operations:[{op:"confirm_citation", ref:rule.ref,
     target:bill.ref+"#L1", expected_revision:1, target_revision:2}]});
   assert.equal(confirmed.details.committed, true);

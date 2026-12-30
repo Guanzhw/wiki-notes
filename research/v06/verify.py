@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from . import (
     column_cost,
     evidence,
+    guarded_evidence,
     impact,
     incremental,
     navigation_report,
@@ -179,7 +180,8 @@ def gates(folder):
         prefix = get("prefix-" + candidate)
         decision = prefix_cost.metrics(prefix["samples"])
         assert prefix["summary"] == decision and decision["passed"] == (candidate == "b")
-    print("18 feature gates, including rejected alternatives and incremental-index costs: OK")
+    guarded_evidence.validate(get("guarded-evidence"))
+    print("19 feature gates, including rejected alternatives and incremental-index costs: OK")
 
 
 def digest(value):

@@ -6,12 +6,12 @@ import Wiki.Batch
 namespace Wiki.Batch
 
 def inverse (ref before after revision : Nat) : Edit :=
-  ⟨ref, after, before, some (revision + 1)⟩
+  ⟨ref, after, before, some (revision + 1), false⟩
 
 theorem recover_changed (p : Pages) (ref next : Nat)
     (different : (p ref).body ≠ next) :
     let old := p ref
-    let forward : Edit := ⟨ref, old.body, next, some old.revision⟩
+    let forward : Edit := ⟨ref, old.body, next, some old.revision, false⟩
     let changed := (step p [] p forward).1
     step changed [] changed (inverse ref old.body next old.revision) =
       (replace p ref ⟨old.revision + 2, old.body⟩, .ok (old.revision + 2)) := by
@@ -22,7 +22,7 @@ theorem recover_changed (p : Pages) (ref next : Nat)
 theorem recover_preserves_other (p : Pages) (ref next other : Nat)
     (different : (p ref).body ≠ next) (distinct : other ≠ ref) :
     let old := p ref
-    let forward : Edit := ⟨ref, old.body, next, some old.revision⟩
+    let forward : Edit := ⟨ref, old.body, next, some old.revision, false⟩
     let changed := (step p [] p forward).1
     (step changed [] changed (inverse ref old.body next old.revision)).1 other = p other := by
   have h := recover_changed p ref next different

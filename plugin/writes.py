@@ -479,6 +479,7 @@ FIELDS = {
                "media_type", "search_text", "arxiv", "alias"},
     "edit": {"ref", "field", "edits", "before", "after", "expected_revision", "section"},
     "delete": {"ref", "expected_revision"},
+    "check_revision": {"ref", "expected_revision"},
     "restore": {"ref", "expected_revision", "snapshot"},
     "merge": {"ref", "into", "expected_revision", "into_revision"},
     "confirm_citation": {"ref", "target", "expected_revision", "target_revision"},
@@ -508,7 +509,10 @@ def apply_item(writer, index, item, key_for, guard, aliases):
         alias = item.get("alias")
         if "alias" in item and (not isinstance(alias, str) or not re.fullmatch(r"[\w.-]+", alias) or alias in aliases):
             raise ValueError("Expected a unique batch alias")
-        if op == "merge":
+        if op == "check_revision":
+            version = item.get("expected_revision")
+            receipt = guard(key) or writer.guard(key, version) or {"revision": version}
+        elif op == "merge":
             keep = key_for(item["into"]) if "into" in item else None
             source, destination = guard(key), guard(keep)
             receipt = source or destination or writer.merge(item, key, keep, key_for)
@@ -550,9 +554,12 @@ def batch(project, req, key_for, directory, resolve):
     validate = req.get("validate_links", False)
     if type(validate) is not bool or (validate and not atomic):
         raise ValueError("validate_links requires an atomic batch and a boolean")
+    if not atomic and any(isinstance(op, dict) and op.get("op") == "check_revision" for op in operations):
+        raise ValueError("check_revision requires an atomic batch")
     recoverable = req.get("return_undo", False)
     if type(recoverable) is not bool or (recoverable and
-            (not atomic or any(not isinstance(op, dict) or op.get("op") != "edit" for op in operations))):
+            (not atomic or any(not isinstance(op, dict) or op.get("op") not in ("edit", "check_revision")
+                               for op in operations))):
         raise ValueError("return_undo requires an atomic batch of edits")
     if "reason" in req and not isinstance(req["reason"], str):
         raise ValueError("Expected text for reason")
@@ -617,7 +624,7 @@ def batch(project, req, key_for, directory, resolve):
                     item.pop("created", None)
                     item.pop("deleted", None)
                     item.pop("rewritten", None)
-        committed = not dry_run and any(r["ok"] for r in items)
+        committed = not dry_run and any(r["ok"] and r["op"] != "check_revision" for r in items)
         result = {"ok": ok, "committed": committed, "atomic": atomic, "dry_run": dry_run,
                   "replayed": False, "items": items}
         if token and committed:

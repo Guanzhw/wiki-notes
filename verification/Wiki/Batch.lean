@@ -17,6 +17,7 @@ structure Edit where
   before : Nat
   after : Nat
   expected : Option Nat
+  checking : Bool
   deriving DecidableEq
 
 structure Manifest where
@@ -49,6 +50,7 @@ def step (start : Pages) (guards : Guards) (pages : Pages) (e : Edit) : Pages ×
     (pages, .revision initial.revision)
   else if !permits e.expected old.revision then
     (pages, .revision old.revision)
+  else if e.checking then (pages, .ok old.revision)
   else if old.body != e.before then (pages, .missing old.revision)
   else if old.body == e.after then (pages, .ok old.revision)
   else (replace pages e.ref ⟨old.revision + 1, e.after⟩, .ok (old.revision + 1))
@@ -84,7 +86,7 @@ structure Result where
 
 def finish (s : Store) (m : Manifest) (key : Option Nat) (dry : Bool) (st : Stage) : Result :=
   if st.items.all Item.success then
-    if dry then ⟨s, .preview, st.items⟩
+    if dry || m.edits.all (·.checking) then ⟨s, .preview, st.items⟩
     else
       let cache := fun k => if key = some k then some (m, st.items) else s.cache k
       ⟨⟨st.pages, cache⟩, .committed, st.items⟩
@@ -133,10 +135,34 @@ theorem stale_snapshot {start pages : Pages} {guards : Guards} {e : Edit} {v : N
 theorem guarded_change (start pages : Pages) (guards : Guards) (e : Edit)
     (initial : permits (guards.lookup e.ref) (start e.ref).revision = true)
     (current : permits e.expected (pages e.ref).revision = true)
-    (found : (pages e.ref).body = e.before) (changed : e.before ≠ e.after) :
+    (write : e.checking = false) (found : (pages e.ref).body = e.before) (changed : e.before ≠ e.after) :
     step start guards pages e =
       (replace pages e.ref ⟨(pages e.ref).revision + 1, e.after⟩, .ok ((pages e.ref).revision + 1)) := by
-  simp [step, initial, current, found, changed]
+  simp [step, initial, current, write, found, changed]
+
+/-- A source guard cannot update any body or revision, even when the content is unknown. -/
+theorem check_keeps_pages (start pages : Pages) (guards : Guards) (e : Edit)
+    (check : e.checking = true) : (step start guards pages e).1 = pages := by
+  simp only [step, check, ↓reduceIte]
+  split
+  · rfl
+  · split <;> rfl
+
+theorem check_current (start pages : Pages) (guards : Guards) (e : Edit)
+    (check : e.checking = true)
+    (initial : permits (guards.lookup e.ref) (start e.ref).revision = true)
+    (current : e.expected = some (pages e.ref).revision) :
+    step start guards pages e = (pages, .ok (pages e.ref).revision) := by
+  have ready : permits e.expected (pages e.ref).revision = true := by simp [current, permits]
+  simp [step, check, initial, ready]
+
+theorem checks_do_not_cache (s : Store) (m : Manifest) (key : Option Nat) (dry : Bool)
+    (checks : m.edits.all (·.checking) = true) : (submit s m key dry).store = s := by
+  simp only [submit]
+  split
+  · split <;> rfl
+  · simp [finish, checks]
+    split <;> rfl
 
 theorem run_append (start : Pages) (guards : Guards) (pages : Pages) (xs ys : List Edit) :
     (run start guards pages (xs ++ ys)).items =
@@ -181,6 +207,9 @@ theorem commit_caches (h : (submit s m (some k) false).status = .committed) :
   cases ok : st.items.all Item.success <;>
     simp only [finish, ok, Bool.false_eq_true, ↓reduceIte] at h ⊢
   · contradiction
+  · cases checks : m.edits.all (·.checking) <;>
+      simp only [checks, Bool.false_or, Bool.false_eq_true, ↓reduceIte] at h ⊢
+    · contradiction
 
 /-- A cache hit never rewrites pages, even if another writer has since edited them. -/
 theorem replay {items : List Item} (hit : s.cache k = some (m, items)) :

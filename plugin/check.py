@@ -107,6 +107,8 @@ def validate_writes(writer, items, resolve):
     checked = set(writer.dirty)
     changed = {}
     for item in items:
+        if item["op"] == "check_revision":
+            continue  # Attribute errors to the write, even when it is followed by a check.
         if item["op"] == "confirm_citation":
             checked.add(resolve(item["ref"], project.project)[1])
         if not item.get("deleted"):
