@@ -1,0 +1,65 @@
+{
+  "absolute160": {
+    "direct": {
+      "requests": 1,
+      "facts": 0,
+      "chars": 5784
+    },
+    "read_after_search": {
+      "requests": 2,
+      "facts": 8,
+      "chars": 11390
+    },
+    "multihop": {
+      "requests": 1,
+      "facts": 8,
+      "chars": 7911
+    },
+    "after_edit": {
+      "warnings": 1,
+      "facts": 7
+    }
+  },
+  "relative160": {
+    "direct": {
+      "requests": 1,
+      "facts": 0,
+      "chars": 4736
+    },
+    "read_after_search": {
+      "requests": 2,
+      "facts": 16,
+      "chars": 12174
+    },
+    "multihop": {
+      "requests": 1,
+      "facts": 16,
+      "chars": 8695
+    },
+    "after_edit": {
+      "warnings": 1,
+      "facts": 15
+    }
+  },
+  "absolute165": {
+    "direct": {
+      "requests": 1,
+      "facts": 0,
+      "chars": 4912
+    },
+    "read_after_search": {
+      "requests": 2,
+      "facts": 16,
+      "chars": 12350
+    },
+    "multihop": {
+      "requests": 1,
+      "facts": 16,
+      "chars": 8871
+    },
+    "after_edit": {
+      "warnings": 1,
+      "facts": 15
+    }
+  }
+}
