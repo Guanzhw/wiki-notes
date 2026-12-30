@@ -342,7 +342,7 @@ def search(project, req, queries, key, resolve, session=None, *, snapshot=None):
                     page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
                 if linked:
                     remaining = linked
-                    preview = {k: req[k] for k in ("max_link_chars",) if k in req}
+                    preview = {k: req[k] for k in ("max_link_chars", "link_depth") if k in req}
                     for hit in page:
                         preview["linked_chars"] = remaining
                         linked_text(project, db, resolve, hit, preview, session, hit.pop("_links", []))

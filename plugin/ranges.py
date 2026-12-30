@@ -59,10 +59,11 @@ def validate_bounds(options):
     for key in ("start_line", "end_line", "paragraph", "physical_page", "max_chars", "linked_chars"):
         if key in options:
             positive(options[key], key)
-    if "max_link_chars" in options:
-        positive(options["max_link_chars"], "max_link_chars")
-        if "linked_chars" not in options:
-            raise ValueError("Supply linked_chars with max_link_chars")
+    for key in ("max_link_chars", "link_depth"):
+        if key in options:
+            positive(options[key], key)
+            if "linked_chars" not in options:
+                raise ValueError(f"Supply linked_chars with {key}")
     positive(options.get("context_lines", 0), "context_lines", 0)
     if "end_line" in options and options["end_line"] < options.get("start_line", 1):
         raise ValueError("end_line precedes start_line")
@@ -203,10 +204,6 @@ def read_options(req, part):
         positive(options["char_offset"], "char_offset", 0)
     if "expected_revision" in options:
         positive(options["expected_revision"], "expected_revision")
-    if "link_depth" in options:
-        positive(options["link_depth"], "link_depth")
-        if "linked_chars" not in options:
-            raise ValueError("Supply linked_chars with link_depth")
     if "view" in options and options["view"] != "search_text":
         raise ValueError("Expected view=search_text")
     return options, cursor

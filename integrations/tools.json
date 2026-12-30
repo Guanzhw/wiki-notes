@@ -162,6 +162,7 @@
       "queries": {"type": "array", "minItems": 1, "items": {"type": "string"}},
       "format": {"type": "string", "enum": ["compact", "details", "refs", "report", "grouped", "passages"], "description": "passages and grouped return groups[].hits, report returns items. All three support paging."},
       "max_link_chars": {"type": "integer", "minimum": 1, "description": "Cap each preview within linked_chars. Resume truncated linked[] via wiki_read with its ref and next_cursor."},
+      "link_depth": {"type": "integer", "minimum": 1, "description": "With linked_chars, follow local citations from matching lines up to N hops (default 1). All depths share the group budget."},
       "linked_chars": {"type": "integer", "minimum": 1, "description": "Citation budget per query for passages or grouped. See hits[].linked."},
       "snippet_chars": {"type": "integer", "minimum": 1, "description": "For passages or grouped only. Excerpt length around first match. Passages defaults to 400."},
       "limit": {"type": "integer", "minimum": 1, "description": "Per term for passages (default 5) or grouped (25), otherwise shared (all)."},
