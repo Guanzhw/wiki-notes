@@ -20,6 +20,14 @@ def words(text):
             yield from _WORDS.findall(segment)
 
 
+def anchor_starts(lower, term):
+    """A substring inside another word is not an anchor. CJK grams may overlap."""
+    if _CJK.fullmatch(term):
+        return None
+    spaced = _CJK.sub(lambda match: " " * len(match[0]), lower)
+    return {m.start() for m in _WORDS.finditer(spaced) if m[0] == term}
+
+
 class Relevance:
     def __init__(self, queries):
         self.terms = {q: tuple(dict.fromkeys(words(q))) for q in queries}

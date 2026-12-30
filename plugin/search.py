@@ -7,7 +7,7 @@ from .document_search import pdf_body, prepare_pdfs
 from .documents import decode_text, document_kind
 from .migration import ORIGINALS
 from .check import linked_text
-from .relevance import Relevance
+from .relevance import Relevance, anchor_starts
 from .ranges import citations, bounds, decode_cursor, encode_cursor, fingerprint, positive, validate_bounds
 
 
@@ -81,9 +81,10 @@ def content(project, db, row, stamps, scan):
     return "", None, "unsupported", []
 
 
-def columns(line, term):
+def columns(line, term, *, whole=False):
     """One-based original character positions, including overlapping case-folded matches."""
     lower = line.casefold()
+    starts = anchor_starts(lower, term) if whole else None
     positions = None
     if len(lower) != len(line):
         positions = [i for i, ch in enumerate(line, 1) for _ in ch.casefold()]
@@ -91,7 +92,7 @@ def columns(line, term):
     start = lower.find(term)
     while start >= 0:
         pos = positions[start] if positions else start + 1
-        if not result or result[-1] != pos:
+        if (starts is None or start in starts) and (not result or result[-1] != pos):
             result.append(pos)
         start = lower.find(term, start + 1)
     return result
@@ -155,7 +156,7 @@ def excerpt(entry, term, budget):
     """Crop after sorting. Never mutate hits reused by a repeated query."""
     hit = entry.copy()
     prefix = hit.pop("_prefix", 0)
-    positions = columns(hit["snippet"], term)
+    positions = columns(hit["snippet"], term, whole="anchor" in hit)
     hit["columns"] = positions
     if budget is None:
         return hit

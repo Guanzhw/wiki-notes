@@ -100,6 +100,9 @@ PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_ch
 
 - 每个 `groups[i].hits[]` 含 `ref`、`title`、`kind`、`revision`、`field`、`match_ref`、`line_range`、`columns`、`snippet` 和 `context`。同页每个命中行占一条，同一行多个起点列在 `columns`，列号从 1 开始。只命中元数据时 `line_range` 为 `null`。PDF 的行号仅指提取文本在该页内的位置，回读请用带物理页码的 `match_ref`。
 - 单独翻页时传 `query=组.query`、`cursor=组.next_cursor`。整组翻页时保留 `queries` 和顶层 `next_cursor`。保留原格式及过滤条件，直到对应的 `has_more=false`。项目版本或 PDF 提取结果改变后要重新查询。联合搜索使用 `format="report"` 也可按引用翻页。
+- 手头只有问题时，用 `wiki_search(query="退款审批期限是多少", match="terms", limit=5)`。它返回 `passages`，也可指定 `grouped`。默认字面模式 `match="literal"` 仍适合术语、编号和精确短语。
+- 按词检索对大小写折叠后的单词、中文与日文连续文本中的单字和相邻两字做匹配。任一词命中即可入选。插件在本次选定的库和范围中，按词的稀有程度、行内出现次数与长度计算 BM25 分数。相同分数按文件创建和行号排序。无外部请求或持久索引。正文命中优先于同一条目的元数据。此模式需要扫描符合条件的内容，通常比字面模式慢。
+- `matched_terms` 列出该行命中的词。分组详单中 `anchor` 是用于截取摘要的最稀有命中词，`columns` 只标它在原行的位置。长行截取后可能只看到部分词。用 `hit.match_ref` 回读原文并判断时间、建议与事实的差别。按词匹配没有同义词扩展，不能把排名当成事实判断。
 - 用 `ref` 限定一篇，`kind` 限定类型，`section`、`start_line`、`end_line` 搜索正文范围。PDF 页码用 `physical_page`。用 `title` 忽略大小写精确匹配标题，`arxiv="2410.16682"` 精确查标识符。建议建页时明确填写 `arxiv`，也可用 `wiki_edit(field="arxiv", ...)` 修改。未填写时从标题和文件名识别现代编号。精确编号优先于正文引用。
 - `updated_after`、`updated_before` 接受 ISO 8601 时间，包含边界，省略时区按 UTC 处理。旧库没有可靠更新时间的对象返回 `updated=null`，首次修改后开始参与时间过滤。
 - 页面与文本 source 搜索直接读取已提交的当前正文。PDF 提取在搜索返回前完成。分组和报告格式给出项目 `version`、`index_status` 和 `warnings`。遇到 `partial` 时先检查未命中的附件，`metadata_only` 表示跳过了附件正文。原有 `queries` 默认仍按引用合并，依靠 `matched_queries` 标识来源，共享一个 `limit`。

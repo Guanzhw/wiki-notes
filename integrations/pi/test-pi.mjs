@@ -88,6 +88,8 @@ try {
   const brief = await author.rawTool("wiki_search", { format:"passages", queries:["beta","alpha"], limit:1 });
   assert.deepEqual(brief.details.groups.map(g => g.hits[0].match_ref),
     grouped.details.groups.map(g => g.hits[0].match_ref));
+  const ranked = await author.rawTool("wiki_search", {query:"where is alpha", match:"terms"});
+  assert.equal(ranked.details.groups[0].hits[0].match_ref, page.ref + "#L1");
   const pooled = await author.rawTool("wiki_read", { refs: [page.ref, page.ref], total_chars: 5, format: "report" });
   assert.deepEqual(pooled.details.items.map(r => r.text), ["bet", "be"]);
   const window = await author.rawTool("wiki_read", { ref:page.ref, max_chars:4 });
