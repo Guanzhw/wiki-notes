@@ -294,7 +294,8 @@ def read(store, current, req):
                     if local:
                         window(row, options, cursor, links=links, plan=plans[i])
                 else:
-                    row = project.read_row(db, key, session, options, cursor, delivery, links=links, plan=plans[i])
+                    obj = project.get(db, key)
+                    row = project.read_row(db, obj, session, options, cursor, delivery, links=links, plan=plans[i])
                 if plans[i] and plans[i].render:
                     follow[i] = project, db, key, session, options, links
                 elif links is not None:

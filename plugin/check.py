@@ -55,7 +55,7 @@ def linked_text(project, db, resolve, row, options, session, links):
                 seen.add(canonical)
                 selection.update(citation=True, max_chars=min(cap, budget))
                 more = [] if level < depth else None
-                child = project.read_row(db, key, None, selection, None, "text", links=more)
+                child = project.read_row(db, dest, None, selection, None, "text", links=more)
             except (ValueError, OSError, TypeError) as exc:
                 row["linked"].append({**origin, "ref": target, "error": str(exc)})
                 continue
@@ -122,7 +122,7 @@ def validate_writes(writer, items, resolve):
     for key in keys:
         source = project.ref(key)
         responsible = changed.get(source) if key in checked else None
-        row = project.get(db, key)
+        row = project.get(db, key, metadata=False)
         malformed = []
         for line, target in citations(project.text(row), malformed=malformed):
             item, reason = responsible, None
@@ -133,7 +133,7 @@ def validate_writes(writer, items, resolve):
                 item = item or removed.get(project.ref(dest))
                 if not item:
                     continue
-                current = project.get(db, dest)
+                current = project.get(db, dest, metadata=False)
                 if fragment:
                     reason = fragment_error(project, db, current, fragment, counts)
                     if not reason:

@@ -144,20 +144,26 @@ class Project:
         return db.execute(query + f" WHERE o.id IN ({params})" + extra + " ORDER BY o.rowid", key)
 
     @classmethod
-    def get(cls, db, key):
-        row = db.execute(cls.select_objects(db) + " WHERE o.id=?", (key,)).fetchone()
+    def get(cls, db, key, *, metadata=True):
+        query = cls.select_objects(db) if metadata else "SELECT * FROM objects o"
+        row = db.execute(query + " WHERE o.id=?", (key,)).fetchone()
         if not row:
             raise ValueError("Unknown object reference")
         return row
 
+    @staticmethod
+    def transcript(db, key):
+        result = db.execute("SELECT search_text FROM note_metadata WHERE object_id=?", (key,)).fetchone()
+        if result and result[0]:
+            return result[0]
+        raise ValueError("This attachment has no supplied search_text")
+
     def selected_text(self, db, row, view):
         if view != "search_text":
             return self.text(row)
-        if self.has_metadata(db):
-            result = db.execute("SELECT search_text FROM note_metadata WHERE object_id=?", (row["id"],)).fetchone()
-            if result and result[0]:
-                return result[0]
-        raise ValueError("This attachment has no supplied search_text")
+        if not self.has_metadata(db):
+            raise ValueError("This attachment has no supplied search_text")
+        return self.transcript(db, row["id"])
 
     def text(self, row):
         data = self.body(row)
@@ -166,8 +172,8 @@ class Project:
         except ValueError as exc:
             raise ExtractionError(str(exc)) from exc
 
-    def read_row(self, db, key, session, options, cursor, delivery, *, links=None, plan=None):
-        row = self.get(db, key)
+    def read_row(self, db, row, session, options, cursor, delivery, *, links=None, plan=None):
+        key = row["id"]
         if "expected_revision" in options and row["revision"] != options["expected_revision"]:
             raise ReadConflict(options["expected_revision"], row["revision"])
         result = self.info(row)

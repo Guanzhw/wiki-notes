@@ -68,7 +68,7 @@ def content(project, db, row, stamps, scan):
     if not scan:
         return "", None, "skipped", []
     if row["supplied"]:
-        return project.selected_text(db, row, "search_text"), "search_text", "ready", []
+        return project.transcript(db, row["id"]), "search_text", "ready", []
     doc = document_kind(row["media_type"], row["filename"])
     if doc == "pdf":
         text, warnings = pdf_body(db, row["file"], stamps)

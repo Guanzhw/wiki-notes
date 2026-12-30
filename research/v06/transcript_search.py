@@ -56,7 +56,7 @@ def measure():
     return samples
 
 
-def summary(samples):
+def summary(samples, repeat=1):
     assert set(samples) == set(FILTERED + FULL)
     results = {}
     passed = True
@@ -64,7 +64,7 @@ def summary(samples):
         result = results[name] = {}
         for key, count in (("ns", 9), ("peak", 3)):
             pairs = task[key]
-            assert len(pairs) == count and all(len(p) == 2 and min(p) > 0 for p in pairs)
+            assert len(pairs) == count * repeat and all(len(p) == 2 and min(p) > 0 for p in pairs)
             a, b = map(median, zip(*pairs, strict=True))
             result[key] = dict(before=a, after=b, saving_pct=round((1 - b / a) * 100, 2))
             if name in FILTERED:

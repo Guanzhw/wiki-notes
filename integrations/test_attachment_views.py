@@ -153,3 +153,21 @@ class AttachmentViews(unittest.TestCase):
                         calls.clear()
                         (hit,) = result["groups"][0]["hits"]
                         self.assertEqual(hit["match_ref"], ref + "#search_text=L1")
+
+    def test_previews_use_the_same_target_row_that_was_checked(self):
+        ref = self.attach("record.txt", "first\nsecond", search_text="transcript\nverified")["ref"]
+        get = Project.get
+        keys = []
+
+        def observe(db, key, **kwargs):
+            keys.append(key)
+            return get(db, key, **kwargs)
+
+        for fragment, line in (("#L2", "second"), ("#search_text=L2", "verified")):
+            owner = self.wiki.request("create", text=f"[[{ref}{fragment}]]")["ref"]
+            for cap in (1, len(line), 90):
+                keys.clear()
+                with patch.object(Project, "get", staticmethod(observe)):
+                    row = self.wiki.read(owner, linked_chars=cap)
+                self.assertEqual([owner, ref], ["wiki://lab/" + key for key in keys])
+                self.assertEqual(row["linked"][0]["text"], line[:cap])

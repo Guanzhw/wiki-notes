@@ -84,9 +84,9 @@ def measure():
     return data
 
 
-def summary(data):
+def summary(data, repeat=1):
     def compare(pairs, count):
-        assert len(pairs) == count and all(len(p) == 2 and min(p) > 0 for p in pairs)
+        assert len(pairs) == count * repeat and all(len(p) == 2 and min(p) > 0 for p in pairs)
         a, b = map(median, zip(*pairs, strict=True))
         return dict(before=a, after=b, saving_pct=round((1 - b / a) * 100, 2))
 
