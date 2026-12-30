@@ -4,6 +4,32 @@
 
 沿用 [前两轮协议](../go/rounds.md)。每项先提交假设、对照与淘汰条件，再提交候选、实测和决定。上一入选版本为对照。经验证解决一个独立问题后增加一个 0.5.x，提供可安装包和标签。拒绝的方案、实验代码、测试、文档和封装不单独占号。最终以 0.6.0 汇集已通过的功能。修复须有属性测试，不能以质量提升换取数据损坏、过期引用或破坏旧调用。
 
+## 离线复核
+
+从包含完整 Git 标签的仓库根目录运行。使用 Python 3.12，保留断言。首两行仅使用标准库和仓库内的脱敏数据，源码压缩包也能运行。它们不执行计时、不联网、不要求密钥。
+
+```sh
+python3 -B -S -m research.v06.verify
+python3 -B -S -m research.v06.dashboard --check
+```
+
+[verify.py](verify.py) 重算 20 项验收与淘汰项、两轮同机计时、四份答题表、调用回执计数、预算、配对结果及两次 SQL 复核差异。[dashboard.py](dashboard.py) 先做相同校验，再核对[报告](../../results/v06/report.html)是否与数据逐字节一致。省略 `--check` 可重建报告。已安装 Python Playwright 及 Chromium 时，可额外运行 `python3 -B -m research.v06.check_dashboard`，断网检查交互、计分、计时、CSV 和不同屏宽。
+
+脱敏数据可以用于重算统计，无法独立还原提示、原文或模型回答。重新判定短答和逐次重放需要研究时保存在仓库外的原始回执、公开数据及[对照环境](../compare/README.md)。不同机器重新计时会有浮动。各项试验中的拒绝条件、运行方式和负面结果见[结果页](../../results/v06/README.md)。
+
+有完整 Git 标签时，可逐项检查版本、协议、代码与历史兼容性。
+
+```sh
+python3 -B -S -m research.v06.series --release
+python3 -B -m unittest research.v06.test_upgrade research.v06.test_handoffs research.v06.test_navigation_report
+python3 -B -m research.v06.parity
+python3 -B -m research.v06.window_parity
+```
+
+[版本表](../../results/v06/versions.csv)列出提出每项验收条件的提交、该轮首尾两个引擎提交、接受版本的提交和主结果。`series --release` 核对协议先于该轮引擎改动、结果文件与标签一致、两份包版本一致，另查 0.6.0 相对 0.5.20 仅修改了运行包的版本号。补充试验和失败候选在两标签之间的提交及结果页中查阅。
+
+用 `python3 -B verification/check.py --history` 运行 [Lean 4 与实库差分](../../verification/README.md)。验证当前签出版本的安装包时，先运行 `python3 -B scripts/pack.py dist`，再运行 `python3 -B -m unittest discover -s tests`。指定已生成的文件时设置环境变量 `WIKI_NOTES_TARBALL` 为该 tgz 的完整路径。安装测试需要 Node.js 和 npm。
+
 ## 跨版本保留题
 
 * 已用开发题取 research.compare 的四个工程交接（48 题，每题共 2000 字符）及第五组 LongMemEval-S cleaned（20 题，每题共 12000 字符）。开发题可以排查失败。独立复核使用 [sample.py](sample.py) 冻结的第六组，排除前五组及其同题变体。选定候选和参数后一次性比较，不用复核成绩调参。 题号序列 SHA-256 为 `82722e7416a706ad4e13460aa20e596a4bc3466fe94a5ae6cac4aa406f52ae36`。

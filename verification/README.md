@@ -24,4 +24,4 @@ python3 -B verification/check.py --history
 
 [入口模块](Wiki.lean) 会对 Wiki 命名空间里的声明递归核对公理依赖，仅接受 Lean 通常使用的 `propext`、`Classical.choice` 和 `Quot.sound`。指定工具链的编译警告也会造成构建失败。随后 [Main.lean](Main.lean) 用同一批定义生成期望值。差分脚本在独立 Python 进程中加载当前实现和各历史实现。历史版本会输出预期的反例，只有当前差异为零且历史计数符合[对照表](../results/v05/bindings.md)时整个命令才成功。另有 48 条恢复轨迹，覆盖三页的所有写入次序和后续更改子集。只对支持恢复清单的当前实现检查这些轨迹。
 
-[0.5.0 验收结果](../results/v05/README.md) 把确定性检查和真实模型的答题结果分开报告。
+[0.6.0 验收结果](../results/v06/README.md)列出各项证明对应的实库检验、边界条件、模型实验和性能代价。[0.5.0 验收结果](../results/v05/README.md)包含早期引用、原子编辑和恢复反例。
