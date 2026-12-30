@@ -241,6 +241,16 @@ def verify(binary):
         assert '<conversation-checkpoint>' in str(restored['messages'][1]['content']), 'checkpoint was not restored'
         assert SECOND in system_text(restored), 'same-turn post-compaction refresh missing'
         print('PASS concurrent observation becomes visible after compaction, in the same turn')
+        proc = subprocess.run([sys.executable, str(HERE.parent / "bridge.py"), "--project-dir", str(project)],
+            input=json.dumps(dict(op="create", title="Transport", text="Find fixture ID QZ47.")),
+            text=True, env=env, capture_output=True, check=True)
+        ref = json.loads(proc.stdout)["result"]["ref"].split("/")[-1]
+        (project / ".wiki-notes.json").write_text(json.dumps(dict(focus_chars=600)))
+        start = len(stub.requests)
+        session(invoke(*run, 'fixture-find'))
+        entry = system_text(stub.requests[start])
+        assert "QZ47" in entry and ref+"#L1" in entry
+        print("PASS OpenCode provider received bounded task evidence and line reference")
 
 
 if __name__ == '__main__':

@@ -261,6 +261,16 @@ def run(binary):
             assert json.loads(receipt)["representation"] == "description"
             assert receipt in message_text(fixture.requests[start+1]["messages"][-1])
         manual_compaction(binary, project, env, fixture)
+        proc = subprocess.run([sys.executable, str(HERE.parent / "bridge.py"), "--project-dir", str(project)],
+            input=json.dumps(dict(op="create", title="Transport", text="Search fixture ID is QZ47.")),
+            text=True, env=env, capture_output=True, check=True)
+        ref = json.loads(proc.stdout)["result"]["ref"].split("/")[-1]
+        (project / ".wiki-notes.json").write_text(json.dumps(dict(focus_chars=600)))
+        _, first, _ = one_session("fixture-search", "wiki_search")
+        entry = next(message_text(m) for m in first["messages"] if m["role"]=="user"
+                     and "# Project INDEX" in message_text(m))
+        assert "QZ47" in entry and ref+"#L1" in entry
+        print("PASS Pi provider received bounded task evidence and line reference")
 
 
 if __name__ == "__main__":

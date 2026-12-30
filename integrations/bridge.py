@@ -9,6 +9,7 @@ import sqlite3
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from plugin.ranges import positive
 from plugin.wiki_notes import route_request
 
 
@@ -79,7 +80,7 @@ def project_config(directory):
 
 def settings(config):
     if config is None or not config.is_file():
-        return {}, 0
+        return {}, None
     data = json.loads(config.read_text(encoding="utf-8"))
     links = data.get("shared_projects", {}) if isinstance(data, dict) else None
     if not isinstance(links, dict):
@@ -89,7 +90,8 @@ def settings(config):
                             isinstance(entry, dict) and isinstance(entry.get("description"), str)
                             and entry.get("mode", "link") in ("link", "index")):
             raise ValueError("Expected a project description or {description, mode: link|index}")
-    return links, data.get("focus_chars", 0)
+    focus = positive(data["focus_chars"], "focus_chars", 0) if "focus_chars" in data else None
+    return links, focus
 
 
 def shared_entries(config):
@@ -114,10 +116,12 @@ def run_request(project_dir, request):
     store = store_path()
     peers = {}
     if op == "prepare" or (op == "context" and request.get("prompt")):
+        global_links, default = settings(store / "config.json")
         local, focus = settings(project_config(project_dir))
         if op == "prepare":
-            peers = shared_entries(store / "config.json") | local
-        request = {"focus_chars": focus, **request}
+            peers = global_links | local
+        budget = focus if focus is not None else (default or 0)
+        request = {"focus_chars": budget, **request}
     return route_request(store, current, request, peers=peers, directory=project_dir)
 
 

@@ -117,6 +117,16 @@ PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_ch
 
 会话开始时先显示本项目的导航和最近添加的六个条目标题。`Shared projects` 单独列出共享项目的名称、用途和模式，随后展开设为 `index` 的项目导航。
 
+### 可选的问题相关预览
+
+需要按当前问题找原句时，在项目的 `.wiki-notes.json` 中加入 `"focus_chars": 800`。也可在用户库 `config.json` 中统一设置，项目值优先。默认关闭，单个项目设为 `0` 可关闭继承。用 `wiki-notes doctor` 查看 `project.focus_chars`。Python 调用方式为 `notes.prepare(session, prompt, focus_chars=800)`。
+
+开启后，插件按问题中的词对当前项目的文本页和纯文本原件排序，展示最多八条带版本和行号的摘录。字符上限包含摘录、标题与位置。当前问题只参与本地检索，插件不会写入问题、摘要或新笔记。宿主会把预览作为上下文发给其正在使用的模型。插件不自动展开附件或共享库原文。需要附件正文时用 `wiki_search`。
+
+Pi 和 OpenCode 将匹配原句放在自动目录预览的位置，未匹配或放不下时保留原预览。Codex 启动时还没有提问，原导航保留，提交问题时补充匹配摘录。手写 INDEX、共享项目导航与变更提醒单独保留，均不计入这个上限。遇到相互矛盾的内容、截断处或过期版本，沿链接核实完整依据。
+
+### 浏览和查证
+
 - `wiki_list()` 默认按创建顺序列出最多 25 项，首页第一项为 INDEX。默认的 `details` 提供标题、说明、类型、版本和引用，`format="refs"` 只列引用。大型库优先用 INDEX 和 `wiki_search` 定位内容。
 - `wiki_read(ref="INDEX.md")` 返回可编辑的 `text` 和自动生成的标题预览 `preview`。行号引用如 `INDEX.md#L2` 只针对手写正文。旧接口中的 `directory` 和 `archive_index` 已移除，浏览完整目录请用 `wiki_list` 翻页。
 - `wiki_search(queries=["残差分支", "Peri-LN", "Mix-LN"])` 按字面内容匹配任一关键词，忽略大小写。同一引用只返回一次，默认列出全部命中的 `ref`、`title` 和 `matched_queries`。命中附件正文时，用 `wiki_read(ref=hit.match_ref)` 直达首个匹配页或行。原件引用仍为 `hit.ref`。

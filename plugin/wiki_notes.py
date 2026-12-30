@@ -90,7 +90,11 @@ def task_matches(project, db, request):
     """A plain-text view of current local evidence, never part of the editable INDEX."""
     budget = positive(request.get("focus_chars", 0), "focus_chars", 0)
     prompt = request.get("prompt")
-    if not budget or not prompt or not any(words(prompt)):
+    if not budget or not prompt:
+        return ""
+    if not isinstance(prompt, str):
+        raise ValueError("Expected text for prompt")
+    if not any(words(prompt)):
         return ""
     options = dict(match="terms", format="passages", limit=8, snippet_chars=min(600, budget),
                    attachments="metadata")

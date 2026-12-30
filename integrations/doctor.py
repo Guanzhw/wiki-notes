@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from integrations.bridge import bound_project, project_config, setting_source, shared_entries, store_path
+from integrations.bridge import bound_project, project_config, setting_source, settings, store_path
 from plugin.migration import legacy_dirs
 from plugin.store import project_digest
 
@@ -28,11 +28,11 @@ def checkout_commit():
 def modes(path):
     # Report routing information only. Do not dump config values or note contents.
     try:
-        entries = shared_entries(path)
+        entries, focus = settings(path)
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from error
     return {name: entry.get("mode", "link") if isinstance(entry, dict) else "link"
-            for name, entry in entries.items()}
+            for name, entry in entries.items()}, focus
 
 
 def status(directory):
@@ -44,7 +44,7 @@ def status(directory):
     legacy = {name: str((parent / digest).resolve()) for name, parent in legacy_dirs(store)
               if (parent / digest / "sessions.sqlite3").is_file()}
     user_file, local_file = store / "config.json", project_config(directory)
-    user, local = modes(user_file), modes(local_file)
+    (user, default), (local, focus) = modes(user_file), modes(local_file)
     return {
         "runtime": {
             "scope": "doctor", "root": str(ROOT),
@@ -55,6 +55,7 @@ def status(directory):
         "project": {
             "key": key, "source": setting_source("PROJECT") or "auto",
             "directory": str(current.resolve()),
+            "focus_chars": focus if focus is not None else (default or 0),
             "state": "current" if active else "legacy_only" if legacy else "empty",
             "legacy": legacy,
         },

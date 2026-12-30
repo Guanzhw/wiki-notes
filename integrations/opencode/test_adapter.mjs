@@ -240,3 +240,18 @@ test("both OpenCode adapters expose linked evidence and the reverse citation", a
     assert.equal((await tool("read", {ref:price.ref, linked_chars:100})).linked[0].text, "cost 45");
   }
 });
+
+test("both OpenCode adapters use the actual question only for opted-in previews", async t => {
+  const root = await mkdtemp(join(tmpdir(), "opencode task "));
+  bindStore(t, join(root, "store"));
+  t.after(() => rm(root, { recursive:true, force:true }));
+  for (const version of [1, 2]) {
+    const directory = join(root, String(version));
+    await mkdir(directory);
+    const api = await host(version, directory);
+    await api.execute("wiki_create", {title:"Rule", text:"The marker is QZ47."});
+    assert.doesNotMatch(await api.index(), /QZ47/);
+    await writeFile(join(directory, ".wiki-notes.json"), JSON.stringify({focus_chars:400}));
+    assert.match(await api.index(), /QZ47/);
+  }
+});

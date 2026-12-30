@@ -428,6 +428,19 @@ class CodexIntegration(unittest.TestCase):
             self.assertFalse(any(item.get('type') == 'function_call_output' for item in opening))
             self.assertEqual(read, marker)
 
+            # Inspect the actual provider input. The auto-preview has only the title.
+            proof = app.tool(writer, 'wiki_create', title='Transport', text='Quartz dispatch ID is QZ47.')
+            (project / '.wiki-notes.json').write_text(json.dumps({'focus_chars': 600}))
+            question_thread = app.request('thread/start', {'cwd': str(project)})['thread']['id']
+            http.turn_requests.clear()
+            http.trace_turn = True
+            app.turn(question_thread, 'Which ID applies to Quartz dispatch?')
+            http.trace_turn = False
+            delivered = [p['text'] for m in http.turn_requests[-1]['input'] if m.get('role') == 'developer'
+                         for p in m['content'] if 'QZ47' in p.get('text','')]
+            self.assertEqual(len(delivered), 1)
+            self.assertIn(proof['ref'].split('/')[-1]+'#L1', delivered[0])
+
 
 if __name__ == '__main__':
     unittest.main()
