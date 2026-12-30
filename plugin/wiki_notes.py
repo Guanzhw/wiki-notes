@@ -17,6 +17,7 @@ from plugin.ranges import READ_OPTIONS, TextPlan, positive, read_options, shares
 from plugin.store import Project, qualified
 from plugin.writes import batch, writing
 from plugin.search import search
+from plugin.relevance import words
 from plugin.check import check, linked_text
 
 GARDENER_REF = "wiki-notes://guides/gardener"
@@ -85,10 +86,41 @@ def values(req, single, plural):
     return items
 
 
-def navigation(project, session, shared=False):
+def task_matches(project, db, request):
+    """A plain-text view of current local evidence, never part of the editable INDEX."""
+    budget = positive(request.get("focus_chars", 0), "focus_chars", 0)
+    prompt = request.get("prompt")
+    if not budget or not prompt or not any(words(prompt)):
+        return ""
+    options = dict(match="terms", format="passages", limit=8, snippet_chars=min(600, budget),
+                   attachments="metadata")
+    response = search(project, options, [prompt], None, resolve, snapshot=db)
+    header = "Possible matches (verify the linked lines):"
+    lines = []
+    remaining = budget - len(header)
+    for hit in response["groups"][0]["hits"]:
+        if not hit["line_range"] or hit["kind"] == "index":
+            continue
+        ref = unquote(hit["match_ref"].split("/", 3)[3])
+        title = " ".join(hit["title"].split())
+        text = hit["snippet"]
+        label = "" if not title or text.startswith(title) else title[:60] + ("…" if len(title) > 60 else "") + " · "
+        lead = f"\n- [[{ref}]] r{hit['revision']} · {label}"
+        excerpt = ("…" if hit.get("snippet_offset") else "") + text + ("…" if hit["truncated"] else "")
+        if len(lead) + len(excerpt) > remaining:
+            if lines or len(lead) + 1 >= remaining:
+                continue
+            excerpt = excerpt[:remaining - len(lead) - 1] + "…"
+        lines.append(lead + excerpt)
+        remaining -= len(lines[-1])
+    return header + "".join(lines) if lines else ""
+
+
+def navigation(project, session, shared=False, request=None):
     with project.transaction() as db:
         state = project.context(db, session)
-        preview = project.preview(db)
+        focus = task_matches(project, db, request) if request else ""
+        preview = [] if focus else project.preview(db)
     text = state["text"]
     if shared:
 
@@ -100,7 +132,7 @@ def navigation(project, session, shared=False):
 
         text = re.sub(r"\[\[([^#|\]\n]+)([^\]\n]*)\]\]", scope, text)
     heading = f"### Shared INDEX — {project.project}" if shared else "# Project INDEX"
-    lines = [f"{heading} · {state['index_ref']}", text, "Directory preview (wiki_list to browse):"]
+    lines = [f"{heading} · {state['index_ref']}", text, focus or "Directory preview (wiki_list to browse):"]
     for item in preview:
         ref = item["ref"]
         if "/source-archive/" not in ref:
@@ -114,7 +146,7 @@ def navigation(project, session, shared=False):
 
 def prepare(store, target, req, peers):
     project = Project(store, target)
-    state, index = navigation(project, req.get("session"))
+    state, index = navigation(project, req.get("session"), request=req)
     links, indexes = [], []
     for name, entry in peers.items():
         if name == target:
@@ -309,7 +341,11 @@ def route_request(store, current, request, *, peers=None, directory="."):
                 owner, key, _ = resolve(item["ref"], current)
                 if owner == target:
                     project.delivered(db, session, key, item["revision"], item["title"])
-            return project.context(db, session)
+            state = project.context(db, session)
+            focus = task_matches(project, db, request)
+            if focus:
+                state["focus"] = focus
+            return state
     if op == "ack":
         with project.transaction(write=True) as db:
             if "index_revision" in request:
@@ -336,8 +372,8 @@ class WikiNotes:
     def ingest(self, source):
         return self.request("ingest", source=source.decode() if isinstance(source, bytes) else source)
 
-    def prepare(self, session, prompt=""):
-        return self.request("prepare", session=session, prompt=prompt)
+    def prepare(self, session, prompt="", *, focus_chars=0):
+        return self.request("prepare", session=session, prompt=prompt, focus_chars=focus_chars)
 
     def read(self, ref=None, session=None, **options):
         if ref is not None:

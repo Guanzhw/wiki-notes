@@ -29,7 +29,7 @@ function memory(python) {
       ctx.parts = parts;
       sessions.set(id, ctx);
       const index = await liveIndex(ctx,
-        op => requestMemory(directory, { ...op, session: `opencode:${id}` }, undefined, python));
+        op => requestMemory(directory, { ...op, session: `opencode:${id}` }, undefined, python), parts);
       return `<wiki-notes-project-index>\n${index}\n</wiki-notes-project-index>`;
     },
     async execute(directory, id, name, args, signal, fileSupport = false, scheduled = false) {

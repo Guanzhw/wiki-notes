@@ -1,4 +1,5 @@
 """Literal search on one current project snapshot, shared by union and grouped results."""
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import fnmatch
 import re
@@ -207,7 +208,7 @@ def metadata(row, info, terms, relevance=None):
     return matches
 
 
-def search(project, req, queries, key, resolve, session=None):
+def search(project, req, queries, key, resolve, session=None, *, snapshot=None):
     validate_bounds(req)
     mode = req.get("match", "literal")
     if mode not in ("literal", "terms"):
@@ -251,7 +252,8 @@ def search(project, req, queries, key, resolve, session=None):
     stamps = prepare_pdfs(project, include, attachments == "refresh", key) if scan_pdf else {}
     hits, warnings, pdf_snapshots = [], [], {}
     groups = {q: [] for q in terms}
-    with project.transaction(write=bool(linked and session)) as db:
+    transaction = nullcontext(snapshot) if snapshot is not None else project.transaction(write=bool(linked and session))
+    with transaction as db:
         version = db.execute("SELECT version FROM state").fetchone()[0]
         for row in project.search_rows(db, key):
             if not include(row):

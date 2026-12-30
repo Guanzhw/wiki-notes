@@ -32,12 +32,15 @@ def main():
         state = view["editable_index"]
         context = f"Project notes (wiki-notes). Tools always read the current project state.\n\n{view['index']}"
     else:
-        state = op("context", delivered=receipts)
+        prompt = event.get("prompt") if name == "UserPromptSubmit" else None
+        state = op("context", delivered=receipts, prompt=prompt)
         context = (
             f"Project navigation: {state['index_ref']} (edit text only).\n{state['text']}"
             if state["index_changed"]
             else ""
         )
+        if state.get("focus"):
+            context = "\n".join(x for x in (context, state["focus"]) if x)
     for change in state["changes"]:
         context += f"\n{change['change']}: {change['title']} ({change['ref']})"
     if context:

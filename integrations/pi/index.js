@@ -20,7 +20,7 @@ export default function wikiMemory(pi) {
   pi.on("context", async (event, ctx) => {
     state(ctx).attachments = event.messages.findLast(m => m.role === "user")?.content;
     const index = await liveIndex(state(ctx),
-      op => request(ctx.cwd, { ...op, session: session(ctx) }));
+      op => request(ctx.cwd, { ...op, session: session(ctx) }), state(ctx).attachments);
     // Pi applies this hook to a request copy. A view never enters the persistent transcript.
     const messages = event.messages.filter(m => m.role !== "custom" || (m.customType !== memoryType && m.customType !== "wiki-memory-index"));
     const memory = { role: "custom", customType: memoryType, content: index, display: false, timestamp: 0 };

@@ -77,9 +77,9 @@ def project_config(directory):
     return None
 
 
-def shared_entries(config):
+def settings(config):
     if config is None or not config.is_file():
-        return {}
+        return {}, 0
     data = json.loads(config.read_text(encoding="utf-8"))
     links = data.get("shared_projects", {}) if isinstance(data, dict) else None
     if not isinstance(links, dict):
@@ -89,7 +89,11 @@ def shared_entries(config):
                             isinstance(entry, dict) and isinstance(entry.get("description"), str)
                             and entry.get("mode", "link") in ("link", "index")):
             raise ValueError("Expected a project description or {description, mode: link|index}")
-    return links
+    return links, data.get("focus_chars", 0)
+
+
+def shared_entries(config):
+    return settings(config)[0]
 
 
 def shared_projects(directory, store=None):
@@ -108,7 +112,12 @@ def run_request(project_dir, request):
             raise ValueError(f"Expected text for {field}")
     current = bound_project(project_dir)
     store = store_path()
-    peers = shared_projects(project_dir, store) if op == "prepare" else {}
+    peers = {}
+    if op == "prepare" or (op == "context" and request.get("prompt")):
+        local, focus = settings(project_config(project_dir))
+        if op == "prepare":
+            peers = shared_entries(store / "config.json") | local
+        request = {"focus_chars": focus, **request}
     return route_request(store, current, request, peers=peers, directory=project_dir)
 
 

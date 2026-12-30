@@ -50,9 +50,11 @@ export function displayObject(result, images) {
   return [{ type: "text", text: JSON.stringify({ ...meta, representation: "description" }) }];
 }
 
-export async function liveIndex(ctx, send) {
+export async function liveIndex(ctx, send, parts) {
   if (ctx.pending?.length) await send({op:"ack", changes:ctx.pending});
-  const view = await send({ op: "prepare" });
+  const prompt = typeof parts === "string" ? parts : Array.isArray(parts)
+    ? parts.filter(p => p.type === "text" && !p.synthetic).map(p => p.text).join("\n") : "";
+  const view = await send({ op: "prepare", prompt });
   ctx.pending = view.editable_index.changes;
   return [view.index, ...ctx.pending.map(c => `${c.change}: ${c.title} (${c.ref})`)].join("\n");
 }
