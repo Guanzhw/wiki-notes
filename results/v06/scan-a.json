@@ -1,0 +1,122 @@
+{
+  "scale_ms": {
+    "absent": {
+      "before": 28.427,
+      "after": 21.248,
+      "change_pct": -25.26
+    },
+    "folded": {
+      "before": 29.573,
+      "after": 21.651,
+      "change_pct": -26.79
+    },
+    "frequent": {
+      "before": 82.597,
+      "after": 55.342,
+      "change_pct": -33.0
+    },
+    "many": {
+      "before": 33.048,
+      "after": 26.795,
+      "change_pct": -18.92
+    },
+    "others": {
+      "before": 30.09,
+      "after": 22.952,
+      "change_pct": -23.72
+    },
+    "punctuation": {
+      "before": 28.184,
+      "after": 22.259,
+      "change_pct": -21.02
+    },
+    "quoted": {
+      "before": 27.754,
+      "after": 21.675,
+      "change_pct": -21.9
+    },
+    "short": {
+      "before": 31.151,
+      "after": 24.845,
+      "change_pct": -20.25
+    },
+    "single": {
+      "before": 28.115,
+      "after": 21.689,
+      "change_pct": -22.86
+    },
+    "substring": {
+      "before": 29.459,
+      "after": 21.994,
+      "change_pct": -25.34
+    },
+    "title": {
+      "before": 29.029,
+      "after": 22.189,
+      "change_pct": -23.56
+    },
+    "unicode": {
+      "before": 28.554,
+      "after": 20.783,
+      "change_pct": -27.22
+    }
+  },
+  "scale_passed": false,
+  "observed_ms": {
+    "all": {
+      "n": 413,
+      "before": 693.188,
+      "after": 622.934,
+      "change_pct": -10.13
+    },
+    "h-index": {
+      "n": 25,
+      "before": 19.048,
+      "after": 19.166,
+      "change_pct": 0.62
+    },
+    "h-notes": {
+      "n": 110,
+      "before": 80.002,
+      "after": 77.667,
+      "change_pct": -2.92
+    },
+    "l-index": {
+      "n": 55,
+      "before": 215.666,
+      "after": 189.623,
+      "change_pct": -12.08
+    },
+    "l-notes": {
+      "n": 55,
+      "before": 222.548,
+      "after": 197.773,
+      "change_pct": -11.13
+    },
+    "s-index": {
+      "n": 5,
+      "before": 6.272,
+      "after": 5.064,
+      "change_pct": -19.26
+    },
+    "s-notes": {
+      "n": 17,
+      "before": 41.942,
+      "after": 30.176,
+      "change_pct": -28.05
+    },
+    "tight-index": {
+      "n": 34,
+      "before": 28.357,
+      "after": 26.269,
+      "change_pct": -7.36
+    },
+    "tight-notes": {
+      "n": 112,
+      "before": 79.353,
+      "after": 77.196,
+      "change_pct": -2.72
+    }
+  },
+  "passed": false
+}
