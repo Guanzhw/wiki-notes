@@ -10,18 +10,13 @@ from statistics import median
 import tempfile
 
 from plugin import WikiNotes
-from research.compare.audit import data
-from research.compare.cases import Doc, PROFILES, digest, handover, long_case, select_lme
-from research.compare.latency import timed
-from research.compare.literal import originals, terms
-from research.compare.meter import RUN, load, packet
-from research.compare.sensitivity import Existing
-from research.compare.stores import Store
-from research.compare.trace_search import actual_queries
 from .engines import parent
 
 
 def pair(engines, term, rng):
+    from research.compare.latency import timed
+    from research.compare.meter import packet
+
     order = [0, 1]
     rng.shuffle(order)
     out, times = [None] * 2, [None] * 2
@@ -35,6 +30,10 @@ def pair(engines, term, rng):
 
 
 def scale(previous):
+    from research.compare.cases import Doc
+    from research.compare.literal import originals, terms
+    from research.compare.stores import Store
+
     for seed in range(3):
         with tempfile.TemporaryDirectory() as tmp:
             s = Store("notes", Path(tmp))
@@ -59,6 +58,9 @@ def scale(previous):
 
 
 def collections():
+    from research.compare.cases import Doc, PROFILES, handover, long_case, select_lme
+    from research.compare.meter import RUN, load
+
     for i in range(len(PROFILES)):
         yield f"h{i + 1}", [(b, d) for b, (d, _) in enumerate(handover(i), 1)]
     for i, item in enumerate(select_lme(), 1):
@@ -73,6 +75,13 @@ def collections():
 
 
 def trace(previous):
+    from research.compare.audit import data
+    from research.compare.cases import digest
+    from research.compare.meter import RUN
+    from research.compare.sensitivity import Existing
+    from research.compare.stores import Store
+    from research.compare.trace_search import actual_queries
+
     assert RUN.name == "main"
     recorded = defaultdict(list)
     for row in data():
@@ -148,6 +157,8 @@ if __name__ == "__main__":
     if args.offline:
         raw = json.loads(gzip.decompress(path.read_bytes()))
     else:
+        from research.compare.meter import packet
+
         with parent("v0.5.4") as baseline:
             raw = {"scale": list(scale(baseline))}
             path.write_bytes(gzip.compress(packet(raw).encode(), mtime=0))
@@ -156,7 +167,7 @@ if __name__ == "__main__":
                 path.write_bytes(gzip.compress(packet(raw).encode(), mtime=0))
     result = report(raw)
     if args.offline:
-        assert result == load(args.output)
+        assert result == json.loads(args.output.read_bytes())
     else:
         args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))

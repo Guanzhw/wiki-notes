@@ -7,12 +7,10 @@ from statistics import median
 import tempfile
 
 from plugin.relevance import words
-from research.compare.cases import PROFILES, handover, long_case, select_lme
-from research.compare.latency import timed
-from research.compare.stores import Store
 
 
 def development():
+    from research.compare.cases import PROFILES, handover, long_case, select_lme
     for i in range(len(PROFILES)):
         docs = []
         for arrived, questions in handover(i):
@@ -47,6 +45,8 @@ def stats(text, item):
 
 
 def collect():
+    from research.compare.stores import Store
+    from research.compare.latency import timed
     for track, cap, docs, item in development():
         with tempfile.TemporaryDirectory() as tmp:
             s, raw = (Store(arm, Path(tmp) / arm) for arm in ("notes", "raw"))
