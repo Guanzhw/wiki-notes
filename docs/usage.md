@@ -67,6 +67,8 @@
 
 `max_chars` 按 Unicode 字符截取，长行也能分段。只设预算时保留原始换行，按行或章节选取时用换行符 `\n` 连接。返回 `text`、`line_range`、`has_more` 和 `next_cursor`。续读传 `wiki_read(ref=上一项.ref, cursor=上一项.next_cursor)`，可调整预算。按顺序直接拼接 `text`。版本或正文变化会使旧游标失效。批量 `refs` 可混用字符串和带 `ref` 的对象。顶层选择条件作为默认值，同名选项以每项为准。续读多篇时，将各自的 `ref` 和 `next_cursor` 放在对应的对象里。单个顶层游标只能对应一篇。
 
+读取与搜索的游标按原样传回，不要自己拼接或解析。自 0.5.3 起，插件可接收早期格式并发出短游标。要在宿主间传递新游标，请把接收端也升级到 0.5.3 或更高版本。
+
 ```json
 {"format":"report","refs":[{"ref":"INDEX.md","max_chars":200},{"ref":"objects/guide","section":"例外","paragraph":1},{"ref":"objects/paper","physical_page":3},"objects/notes#L2-L5"]}
 ```

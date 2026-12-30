@@ -14,16 +14,33 @@ def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def encode_cursor(**data):
-    return base64.urlsafe_b64encode(json.dumps(data, separators=(",", ":")).encode()).decode()
+# The prefix identifies the operation and wire version. Keep the entire
+# snapshot fingerprint in binary, with the offset and selection as UTF-8.
+_PREFIX = {"read": "r1.", "search": "s1."}
+
+
+def encode_cursor(*, kind, signature, offset, options=None):
+    fields = json.dumps([offset, options], separators=(",", ":"), ensure_ascii=False).encode()
+    return _PREFIX[kind] + base64.urlsafe_b64encode(bytes.fromhex(signature) + fields).decode()
 
 
 def decode_cursor(value, kind):
     if isinstance(value, str):
         try:
-            data = json.loads(base64.b64decode(value, altchars=b"-_", validate=True))
-            if isinstance(data, dict) and data.get("kind") == kind:
-                return data
+            if value.startswith(_PREFIX[kind]):
+                raw = base64.b64decode(value[len(_PREFIX[kind]):], altchars=b"-_", validate=True)
+                fields = json.loads(raw[32:])
+                if isinstance(fields, list) and len(fields) == 2:
+                    offset, options = fields
+                    result = {"kind": kind, "signature": raw[:32].hex(), "offset": offset}
+                    if kind == "read":
+                        result["options"] = options
+                    return result
+            else:
+                # Cursors issued through v0.5.2 used a single JSON object.
+                data = json.loads(base64.b64decode(value, altchars=b"-_", validate=True))
+                if isinstance(data, dict) and data.get("kind") == kind:
+                    return data
         except ValueError:
             pass
     raise ValueError(f"Invalid {kind} cursor")
