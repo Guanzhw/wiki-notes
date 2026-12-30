@@ -1,0 +1,27 @@
+{
+  "listing": {
+    "full": 121050,
+    "short": 1416,
+    "reduction_pct": 98.83
+  },
+  "read": {
+    "full": 123623,
+    "short": 3989,
+    "reduction_pct": 96.77
+  },
+  "search": {
+    "full": 122177,
+    "short": 2543,
+    "reduction_pct": 97.92
+  },
+  "opening": {
+    "full": 121046,
+    "short": 1274,
+    "reduction_pct": 98.95
+  },
+  "notices": {
+    "full": 120983,
+    "short": 1349,
+    "reduction_pct": 98.88
+  }
+}
