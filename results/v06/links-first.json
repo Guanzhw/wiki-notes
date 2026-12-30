@@ -1,0 +1,22 @@
+{
+  "read-default": {
+    "facts": 1,
+    "link_text": 400,
+    "linked_json_chars": 1533
+  },
+  "passages-default": {
+    "facts": 1,
+    "link_text": 400,
+    "linked_json_chars": 1533
+  },
+  "read-100": {
+    "facts": 4,
+    "link_text": 400,
+    "linked_json_chars": 5813
+  },
+  "passages-100": {
+    "facts": 4,
+    "link_text": 400,
+    "linked_json_chars": 5813
+  }
+}

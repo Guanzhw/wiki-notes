@@ -305,8 +305,10 @@ def search(project, req, queries, key, resolve, session=None):
                 page = [excerpt(hit, terms[q], budget) for hit in entries[offset:stop]]
                 if linked:
                     remaining = linked
+                    preview = {k: req[k] for k in ("max_link_chars",) if k in req}
                     for hit in page:
-                        linked_text(project, db, resolve, hit, {"linked_chars": remaining}, session, hit.pop("_links", []))
+                        preview["linked_chars"] = remaining
+                        linked_text(project, db, resolve, hit, preview, session, hit.pop("_links", []))
                         remaining -= sum(len(c.get("text", "")) for c in hit["linked"])
                 if brief:
                     page = [passage(hit) for hit in page]

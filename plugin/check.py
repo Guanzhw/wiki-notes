@@ -12,6 +12,7 @@ from .store import locator
 def linked_text(project, db, resolve, row, options, session, links):
     """Never open another project or decode a binary just to preview a link."""
     budget, depth = options["linked_chars"], options.get("link_depth", 1)
+    cap = options.get("max_link_chars", budget)
     seen = {row["ref"]}
     checked = set()
     warned = set()
@@ -52,7 +53,7 @@ def linked_text(project, db, resolve, row, options, session, links):
                 if canonical in seen:
                     continue
                 seen.add(canonical)
-                selection.update(citation=True, max_chars=budget)
+                selection.update(citation=True, max_chars=min(cap, budget))
                 more = [] if level < depth else None
                 child = project.read_row(db, key, None, selection, None, "text", links=more)
             except (ValueError, OSError, TypeError) as exc:
@@ -61,6 +62,8 @@ def linked_text(project, db, resolve, row, options, session, links):
             if session:
                 project.delivered(db, session, key, child["revision"], child["title"])
             item = {k: child[k] for k in ("title", "revision", "text", "has_more")}
+            if "max_link_chars" in options and child["has_more"]:
+                item["next_cursor"] = child["next_cursor"]
             row["linked"].append({**origin, "ref": ref, **item})
             if more:
                 pending.append((ref, more, level + 1))

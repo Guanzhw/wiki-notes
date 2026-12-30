@@ -7,7 +7,7 @@ import re
 
 LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|[^\[\]]*)?\]\]")
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
-                "max_chars", "cursor", "view", "linked_chars", "link_depth")
+                "max_chars", "cursor", "view", "linked_chars", "max_link_chars", "link_depth")
 
 
 def fingerprint(value):
@@ -39,6 +39,10 @@ def validate_bounds(options):
     for key in ("start_line", "end_line", "paragraph", "physical_page", "max_chars", "linked_chars"):
         if key in options:
             positive(options[key], key)
+    if "max_link_chars" in options:
+        positive(options["max_link_chars"], "max_link_chars")
+        if "linked_chars" not in options:
+            raise ValueError("Supply linked_chars with max_link_chars")
     positive(options.get("context_lines", 0), "context_lines", 0)
     if "end_line" in options and options["end_line"] < options.get("start_line", 1):
         raise ValueError("end_line precedes start_line")
