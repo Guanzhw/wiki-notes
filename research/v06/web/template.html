@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>wiki-notes 0.6.0 · 验证报告</title>
+    <style>
+      <!--STYLE-->
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar wrap">
+        <div class="brand">
+          <svg
+            width="30"
+            height="32"
+            viewBox="0 0 30 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M10 2h11l6 6v18H10a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3ZM21 2v6h6M3 7v18a5 5 0 0 0 5 5h15" />
+            <path d="M13 13h9m-9 5h6" stroke-linecap="round" />
+          </svg>
+          <span>wiki-notes</span><span class="version">0.6.0</span>
+        </div>
+        <span class="section-name">验证报告</span>
+        <nav aria-label="报告章节">
+          <button data-mode="qa" aria-pressed="true">问题预览</button>
+          <button data-mode="navigation" aria-pressed="false">目录与链接</button>
+          <button data-mode="sql" aria-pressed="false">数据库探索</button>
+          <button data-mode="local" aria-pressed="false">本机性能</button>
+          <button data-mode="features" aria-pressed="false">版本验收</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <span class="eyebrow" id="kicker"></span>
+          <h1 id="headline"></h1>
+          <p id="takeaway"></p>
+        </div>
+        <button type="button" id="export">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5" />
+          </svg>
+          <span>导出本组 CSV</span>
+        </button>
+      </section>
+      <noscript
+        >请在支持 JavaScript 的浏览器中打开本地文件。仓库 results/v06/README.md 另有完整文字和表格。</noscript
+      >
+      <section id="model">
+        <div class="chart block">
+          <div class="chart-title">
+            <div class="chart-key" id="legend"></div>
+            <label class="metric">比较指标<select id="measure"></select></label>
+          </div>
+          <div id="plot"></div>
+          <p id="scope" class="caption"></p>
+        </div>
+        <section id="breakdown" aria-label="配对明细" aria-live="polite"></section>
+        <details class="method" id="protocol">
+          <summary>如何判分与复核</summary>
+          <div id="method-body"></div>
+        </details>
+        <section id="examples">
+          <div class="case-head">
+            <h2>逐题对照</h2>
+            <label
+              >显示<select id="filter" aria-label="逐题对照范围">
+                <option value="all">全部计分题</option>
+                <option value="win">改善</option>
+                <option value="loss">退步</option>
+                <option value="tie">相同</option>
+                <option value="fail">有调用失败</option>
+              </select></label
+            >
+          </div>
+          <div id="case-list"></div>
+          <div class="paginator">
+            <span id="range" aria-live="polite"></span>
+            <div>
+              <button id="prev" type="button">上一页</button><button id="next" type="button">下一页</button>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section id="local" hidden>
+        <div class="block chart">
+          <div class="chart-title">
+            <span id="sample" class="caption"></span>
+            <label class="metric"
+              >对照轮次<select id="run">
+                <option value="current">0.5.20 · 最终</option>
+                <option value="prior">0.5.18 · 初测</option>
+              </select></label
+            >
+            <label class="metric">比较操作<select id="stage"></select></label>
+          </div>
+          <div id="timing-table" aria-live="polite"></div>
+          <p class="caption" id="meaning"></p>
+        </div>
+        <h2 class="feature-group">按项目配对</h2>
+        <div class="block project-detail">
+          <div id="project-pairs"></div>
+          <p class="caption">
+            每个项目先比较前后两组的中位耗时，再取 20
+            个变化率的中位数。上表合并了全部操作，两个统计量可能方向不同。
+          </p>
+          <p class="caption" id="exception"></p>
+        </div>
+        <details class="method">
+          <summary>如何计时</summary>
+          <p>
+            在上次对照的 20 个 LongMemEval-S
+            开发项目成品库副本上重复操作。每库前两轮预热，每次都用新会话。各方法在同一台 Linux
+            机器上按固定种子轮换。墙钟和进程 CPU 时间分别计量。字符数取适配器交付文本的中位数，八份对照计紧凑
+            JSON 的字符数。
+          </p>
+          <p>
+            本机比较没有请求生成模型。初测时后台另有独立的数据库问答，最终复测时全部答题已结束。
+            两轮均在同机重跑所有方法，请在同一轮内比较。表内时间不包括建库和宿主启动。
+          </p>
+        </details>
+      </section>
+      <section id="features" hidden></section>
+    </main>
+    <footer class="wrap">
+      <span>wiki-notes · 0.6.0</span><span>本机验证　/　OpenCode Go · deepseek-v4.1-flash</span>
+    </footer>
+    <script type="application/json" id="records">
+      <!--PAYLOAD-->
+    </script>
+    <script>
+      <!--SCRIPT-->
+    </script>
+  </body>
+</html>

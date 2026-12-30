@@ -1,3 +1,6 @@
 # Keep research source checkouts consistent across platforms.
 candidates/**/*.py text eol=lf
 integrations/fixtures/*.pdf binary
+
+# Check the portable HTML against its offline data byte for byte.
+results/v06/report.html text eol=lf
