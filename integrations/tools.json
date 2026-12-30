@@ -87,7 +87,7 @@
     "required": [],
     "properties": {
       "max_title_chars": {"type": "integer", "minimum": 0, "description": "Display at most this many characters per title, with ellipsis. Zero keeps full titles. Match against the full title."},
-      "format": {"type": "string", "enum": ["details", "refs", "report"]},
+      "format": {"type": "string", "enum": ["details", "refs", "report", "changes"], "description": "changes compares current refs with the last successful gardener input. Null review_version means all entries are unreviewed."},
       "structured": {"type": "boolean"},
       "limit": {"type": "integer", "minimum": 1, "description": "Page size, default 25."},
       "cursor": {"type": "string"},

@@ -17,6 +17,7 @@ from plugin.ranges import READ_OPTIONS, TextPlan, positive, read_options, shares
 from plugin.store import Project, ReadConflict, qualified
 from plugin.writes import batch, writing
 from plugin.search import search
+from plugin.review import changes
 from plugin.relevance import words
 from plugin.check import check, linked_text
 
@@ -366,6 +367,8 @@ def execute(store, current, request, peers, directory):
         session = request.get("session") or (request.get("default_session") if target == current else None)
         return search(project, request, values(request, "query", "queries"), key, resolve, session)
     if op == "list":
+        if request.get("format") == "changes":
+            return changes(project, request.get("limit", 25), request.get("cursor"))
         items, next_cursor = project.list_page(request.get("limit", 25), request.get("cursor"))
         structured = request.get("structured") or request.get("format") == "report"
         if request.get("format") not in ("details", "report"):

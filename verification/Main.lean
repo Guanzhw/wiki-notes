@@ -19,8 +19,16 @@ structure Suite where
   citations : List (List Edge)
   batches : List (List Request)
   budgets : List (List Nat × Nat)
+  reviews : List (List (Option Nat × Option Nat))
   pageCount : Nat
   deriving FromJson
+
+def reviewJson (pair : Option Nat × Option Nat) : Json :=
+  match Review.difference pair.1 pair.2 with
+  | none => toJson ("same", (none : Option Nat))
+  | some (.added v) => toJson ("added", some v)
+  | some (.updated v) => toJson ("updated", some v)
+  | some .missing => toJson ("missing", (none : Option Nat))
 
 def eventJson : Event → Json
   | .text t => toJson ("text", [t])
@@ -57,6 +65,7 @@ def main : IO Unit := do
   | .ok suite =>
     let start : Store := ⟨fun i => ⟨1, i⟩, fun _ => none⟩
     let output := Json.mkObj [
+      ("reviews", toJson (suite.reviews.map (fun rows => rows.map reviewJson))),
       ("budgets", toJson (suite.budgets.map (fun (xs, b) => Budget.allocate xs b))),
       ("citations", toJson (suite.citations.map (fun es => (report es).map eventJson))),
       ("batches", toJson (suite.batches.map (trace suite.pageCount start)))]

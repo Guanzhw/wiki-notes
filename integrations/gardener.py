@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from integrations.bridge import bound_project, store_path
 from plugin.wiki_notes import GARDENER_REF
 from plugin.store import Project
+from plugin.review import acknowledge, checkpoint_path, revisions
 
 TASK = (f"Run the scheduled wiki-notes gardener for the current project. Read {GARDENER_REF} "
         "using wiki_read, then review current project notes for reusable cross-page decisions, "
@@ -95,7 +96,7 @@ def review(project, command):
     store = store_path()
     memory = Project(store, bound_project(project))
     # Separate DB: serialize gardeners across worktrees without blocking normal note writes.
-    with closing(sqlite3.connect(memory.db.with_name("gardener.sqlite3"), timeout=0)) as db, db:
+    with closing(sqlite3.connect(checkpoint_path(memory), timeout=0)) as db, db:
         try:
             db.execute("BEGIN IMMEDIATE")
         except sqlite3.OperationalError as error:
@@ -103,14 +104,15 @@ def review(project, command):
                 return "already running"
             raise
         db.execute("CREATE TABLE IF NOT EXISTS checkpoint (id INTEGER PRIMARY KEY, version INTEGER NOT NULL)")
+        prior = db.execute("SELECT version FROM checkpoint WHERE id=1").fetchone()
         with memory.transaction() as notes:
             version, = notes.execute("SELECT version FROM state").fetchone()
-        prior = db.execute("SELECT version FROM checkpoint WHERE id=1").fetchone()
-        if not version or prior == (version,):
-            return "unchanged"
+            if not version or prior == (version,):
+                return "unchanged"
+            inputs = revisions(notes)
         run_host(project, command, store)
         # Only acknowledge inputs seen at launch. Concurrent changes stay eligible on the next tick.
-        db.execute("INSERT OR REPLACE INTO checkpoint VALUES(1,?)", (version,))
+        acknowledge(db, version, inputs)
         return "review completed"
 
 

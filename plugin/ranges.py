@@ -19,7 +19,7 @@ def fingerprint(value):
 
 # The prefix identifies the operation and wire version. Keep the entire
 # snapshot fingerprint in binary, with the offset and selection as UTF-8.
-_PREFIX = {"read": "r1.", "search": "s1."}
+_PREFIX = {"read": "r1.", "search": "s1.", "changes": "c1."}
 
 
 def encode_cursor(*, kind, signature, offset, options=None):

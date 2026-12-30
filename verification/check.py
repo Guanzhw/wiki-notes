@@ -142,6 +142,47 @@ def budget_inputs():
             yield sizes, total
 
 
+def review_inputs():
+    pairs = [(None,None), (None,1), (None,2), (1,None), (1,1), (1,2), (1,3), (2,None), (2,2), (2,3)]
+    yield from product(pairs, repeat=2)
+
+
+def changes(wiki, pairs):
+    from integrations.gardener import review
+    from unittest.mock import patch
+
+    def stage(index, ref, goal):
+        if goal is None:
+            if ref is not None:
+                wiki.delete(ref)
+            return ref
+        if ref is None:
+            ref = wiki.request("create", text=f"{index} v1")["ref"]
+        version = wiki.read(ref)["revision"]
+        for v in range(version, goal):
+            wiki.request("edit", ref=ref, before=f"v{v}", after=f"v{v+1}")
+        assert wiki.read(ref)["revision"] == goal
+        return ref
+
+    wiki.request("create", text="unchanged")
+    refs = [stage(i, None, old) for i, (old, _) in enumerate(pairs)]
+    with patch.dict(os.environ, WIKI_NOTES_STORE=str(wiki.store), WIKI_NOTES_PROJECT="lab"), \
+            patch("integrations.gardener.run_host"):
+        assert review(wiki.store, ["fixture"]) == "review completed"
+    refs = [stage(i, refs[i], now) for i, (_, now) in enumerate(pairs)]
+    page = wiki.request("list", format="changes", limit=1)
+    assert page["review_version"] is not None
+    rows = {}
+    while True:
+        for item in page["items"]:
+            assert item["ref"] in refs and item["ref"] not in rows
+            rows[item["ref"]] = [item["change"], item["revision"]]
+        if not page["has_more"]:
+            break
+        page = wiki.request("list", format="changes", limit=1, cursor=page["next_cursor"])
+    return [rows.get(ref, ["same", None]) for ref in refs]
+
+
 def compare(engine, suite):
     sys.path.insert(0, str(engine))
     from plugin import WikiNotes
@@ -172,6 +213,14 @@ def compare(engine, suite):
                     if not mismatches["budgets"]:
                         print(sizes, total, "expected", expected, "got", actual, file=sys.stderr)
                     mismatches["budgets"] += 1
+        mismatches["reviews"] = 0
+        for pairs, expected in zip(review_inputs(), suite["reviews"], strict=True):
+            with tempfile.TemporaryDirectory() as tmp:
+                actual = changes(WikiNotes(Path(tmp), "lab"), pairs)
+                if actual != expected:
+                    if not mismatches["reviews"]:
+                        print(pairs, "expected", expected, "got", actual, file=sys.stderr)
+                    mismatches["reviews"] += 1
         mismatches["recovery"] = 0
         for trace, expected in zip(recovery_inputs(), suite["recovery"], strict=True):
             with tempfile.TemporaryDirectory() as tmp:
@@ -186,16 +235,17 @@ def compare(engine, suite):
 def main(history):
     subprocess.run(["lake", "build"], cwd=HERE, check=True)
     inputs = dict(citations=[v[2] for v in citation_inputs()], batches=list(batch_inputs()),
-                  budgets=list(budget_inputs()), pageCount=PAGES)
+                  budgets=list(budget_inputs()), reviews=list(review_inputs()), pageCount=PAGES)
     binary = HERE / ".lake/build/bin" / ("oracle.exe" if os.name == "nt" else "oracle")
     reference = subprocess.check_output([binary], text=True, input=json.dumps(inputs)+"\n")
     print("Citations", len(inputs["citations"]), "traces",len(inputs["batches"]),
           "batch calls",sum(map(len,inputs["batches"])), flush=True)
-    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], pageCount=PAGES)
+    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], reviews=[], pageCount=PAGES)
     recovery = subprocess.check_output([binary], text=True, input=json.dumps(extra)+"\n")
     current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"]})
     print("Recovery traces", len(extra["batches"]), "batch calls", sum(map(len, extra["batches"])), flush=True)
-    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0)}
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0)}
+    print("Review cases", len(inputs["reviews"]), flush=True)
     print("Budget cases", len(inputs["budgets"]), flush=True)
     if history:
         expected["v0.3.9"] = dict(plain=24,aliases=24,respelled=24,batches=0)

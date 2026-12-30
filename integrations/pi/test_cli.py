@@ -251,6 +251,13 @@ def run(binary):
             assert writer != reader
             check_read(fixture.requests[start:], original_png)
         print("PASS two cross-session PNGs reached the Pi provider as native images")
+        fixture.page_args = {"format":"changes"}
+        _, _, diff = one_session("fixture-directory", "wiki_list")
+        changed = json.loads(diff)
+        assert changed["review_version"] is not None
+        assert [r["change"] for r in changed["items"]] == ["added", "added"]
+        assert changed["items"][-1]["ref"] == fixture.image_ref
+        print("PASS Pi discovered only the two post-review attachments")
         for filename in ("tone.wav","red.mp4"):
             start = len(fixture.requests)
             proc = subprocess.run([sys.executable, str(HERE.parent/"bridge.py"), "--project-dir", str(project)],

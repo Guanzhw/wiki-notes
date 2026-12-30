@@ -49,6 +49,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
                                {'op': 'edit', 'ref': 'INDEX.md', 'before': '', 'after': '[[{{ref:g}}]]'}]}),
             'fixture-grouped': ('wiki_search', {'format': 'grouped', 'queries': ['TITANIUM', '783'], 'limit': 1}),
             'fixture-compact': ('wiki_list', {}),
+            'fixture-changes': ('wiki_list', {'format':'changes'}),
         }
         content = message['content']
         if isinstance(content, list):
@@ -202,6 +203,13 @@ def verify(binary):
             assert image_writer != image_reader
             check_read(stub.requests[start:], original_png)
         print("PASS two cross-session PNGs reached the OpenCode provider as native images")
+        offset = len(stub.requests)
+        session(invoke(*run, "fixture-changes"))
+        changes = [m["content"] for req in stub.requests[offset:] for m in req["messages"]
+                   if m["role"] == "tool"]
+        assert all(k in str(changes) for k in ("review_version", "added", stub.image_ref))
+        assert "unreviewed" not in str(changes)
+        print("PASS OpenCode found post-review attachments")
 
         for filename in ("tone.wav","red.mp4"):
             proc = subprocess.run([sys.executable, str(HERE.parent/"bridge.py"), "--project-dir", str(project)],

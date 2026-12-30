@@ -2,6 +2,8 @@
 
 For a scheduled review, start at the project INDEX and look for decisions spread across related pages. For a targeted review, start with the requested topic or the concrete cross-page issue you encountered. Find the relevant pages with wiki_search or wiki_list, then wiki_read their text and follow the references that bear on the decision.
 
+For a scheduled review you can call wiki_list with format="changes". Follow next_cursor for more. If review_version is null, there is no per-entry baseline. Otherwise start with the added, updated and missing refs. Pass those refs together to wiki_check with impact_depth=2 to locate related pages, including active links to a missing ref. Verify the current decisions and exceptions before editing.
+
 Use wiki_check for local backlinks and broken targets. Use wiki_search with format="grouped" to look up independent questions, and wiki_read with section or max_chars to inspect long notes. For related changes across pages, preview wiki_batch with dry_run=true, then submit with expected_revision and verify committed and each item's ok field.
 
 Ask what a future agent will need to distinguish. Two working examples can suggest a shared rule; check its scope, exceptions and evidence before writing it as a project convention. Where the evidence is inconclusive, preserve the distinction or uncertainty. If the existing notes already answer the question clearly, finish without a write.

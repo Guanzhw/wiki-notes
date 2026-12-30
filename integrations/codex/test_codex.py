@@ -356,6 +356,10 @@ class CodexIntegration(unittest.TestCase):
             pages = [app.tool(writer, 'wiki_create', title=uuid4().hex, text='batch alpha beta')
                      for _ in range(2)]
             listing = app.tool(reader, 'wiki_list')
+            pending = app.tool(reader, 'wiki_list', format='changes')
+            self.assertIsNone(pending['review_version'])
+            self.assertEqual([r['ref'] for r in pending['items']], [r['ref'] for r in listing])
+            self.assertTrue(all(r['change']=='unreviewed' for r in pending['items']))
             start = app.tool(reader, 'wiki_list', limit=1)
             rest = app.tool(reader, 'wiki_list', cursor=start['next_cursor'])
             self.assertIsNone(rest['next_cursor'])
