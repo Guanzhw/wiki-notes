@@ -1,0 +1,37 @@
+{
+  "before_after": {
+    "plain": [
+      176,
+      71
+    ],
+    "lines": [
+      200,
+      95
+    ],
+    "heading": [
+      240,
+      111
+    ],
+    "context": [
+      236,
+      135
+    ],
+    "deferred": [
+      160,
+      55
+    ],
+    "linked": [
+      212,
+      111
+    ],
+    "search": [
+      144,
+      59
+    ]
+  },
+  "total": [
+    1368,
+    637
+  ],
+  "linked_json_chars": 1885
+}
