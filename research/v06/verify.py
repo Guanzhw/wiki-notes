@@ -16,6 +16,7 @@ from . import (
     guarded_evidence,
     impact,
     incremental,
+    local,
     navigation_report,
     prefix_cost,
     rank_cost,
@@ -183,6 +184,14 @@ def gates(folder):
         assert prefix["summary"] == decision and decision["passed"] == (candidate == "b")
     guarded_evidence.validate(get("guarded-evidence"))
     guard_cost.validate(get("guard-cost"))
+    timings = compressed(folder, "local")
+    costs = local.summarize(timings)
+    assert costs == get("local")
+    assert local.table(costs) == (folder / "local.csv").read_text()
+    batch = [r for p in timings.values() for r in p["rows"]]
+    assert sum(row["pool"]["text"] > row["each"]["text"] for row in batch) == 1
+    assert sum(row["pool"]["text"] - row["each"]["text"] for row in batch) == 12
+    print("20 local libraries, 480 same-source tasks, 120 paired batch reads: OK")
     print("19 feature gates, including rejected alternatives and incremental-index costs: OK")
 
 
