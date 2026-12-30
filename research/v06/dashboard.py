@@ -67,6 +67,7 @@ def payload(folder):
     tables = cases(folder, (*STUDIES, "local"))
     reports = {study: get(study) for study in (*STUDIES, "local")}
     audit = get("sql-audit")
+    final = get("sql-replay")
     # Only aggregate reproducibility information is needed in the portable report.
     checks = dict(
         grades=audit["grading"]["grades"],
@@ -75,6 +76,10 @@ def payload(folder):
         prompts=audit["prompts"],
         changed=audit["mismatched_prompts"],
         sensitivity=audit["excluding_any_variation"],
+        extra_timeouts=sum(row["kind"] == "timeout" for row in final["observations"]),
+        final_changed=final["mismatched_prompts"],
+        final_actions=final["memory_actions"],
+        final_sensitivity=final["excluding_any_variation"],
     )
     features = feature_data(folder)
     details = []

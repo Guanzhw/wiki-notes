@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import gzip
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -253,8 +254,24 @@ def csv(folder, split, rows):
         assert target.read_text(encoding="utf8") == (folder / (split + ".csv")).read_text(encoding="utf8")
 
 
-def audit_sql(folder, rows):
-    data = load(folder, "sql-audit")
+def timeouts(rows):
+    """Recompute the 10 s timeout observations from the public response digests."""
+
+    def expected(ordinal):
+        text = (
+            f"Query result ({ordinal}/15 queries used, {15 - ordinal} remaining):"
+            "\n\nERROR: query exceeded 10s timeout"
+        )
+        return sha256(text.encode()).hexdigest()
+
+    return {
+        (r["key"], i) for r in rows for i, token in enumerate(r["observations"], 1) if expected(i) == token
+    }
+
+
+def audit_sql(data, rows):
+    live = timeouts(rows)
+    replay = live.copy()
     grades = data["grading"]
     assert grades["grades"] == len(rows) and grades["observations"] == sum(
         len(r["observations"]) for r in rows
@@ -264,12 +281,24 @@ def audit_sql(folder, rows):
     changed = {r["key"] for r in data["observations"]}
     assert changed == set(grades["nonidentical_observations"])
     by_key = {r["key"]: r for r in rows}
+    differences = set()
     for event in data["observations"]:
         row = by_key[event["key"]]
+        pair = (event["key"], event["query"])
+        assert pair not in differences
+        differences.add(pair)
+        assert (pair in live) == event["live_timeout"]
+        assert event["kind"] in ("timeout", "random_order")
+        assert (event["kind"] == "timeout") == (event["live_timeout"] != event["replay_timeout"])
+        if event["kind"] == "timeout":
+            replay.symmetric_difference_update([pair])
         assert 1 <= event["query"] <= len(row["observations"])
         assert event["turn"] < len(row["receipts"])
         assert event["live_ms"] == row["sql_ms"][event["query"] - 1]
+    assert grades["live_query_timeouts"] == len(live)
+    assert grades["replay_query_timeouts"] == len(replay)
     assert changed == {r["key"] for r in data["residual"]}
+    assert len(changed) == len(data["residual"]) == len(grades["nonidentical_observations"])
     for record in data["residual"]:
         key = record["key"]
         events = [v for v in data["observations"] if v["key"] == key]
@@ -299,7 +328,11 @@ def answers(folder, names):
         if name == "sql":
             assert sql_report.summary(rows) == load(folder, "sql")
             assert sql_report.csv_rows(rows) == (folder / "sql.csv").read_text()
-            audit_sql(folder, rows)
+            for label in ("sql-audit", "sql-replay"):
+                audit = load(folder, label)
+                audit_sql(audit, rows)
+                kinds = dict(Counter(r["kind"] for r in audit["observations"]))
+                print(label, kinds, "prompts affected", audit["mismatched_prompts"])
         else:
             csv(folder, name, rows)
             if name == "navigation":

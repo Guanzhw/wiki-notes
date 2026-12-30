@@ -380,7 +380,8 @@ function method() {
       "<b>极端用量</b>　第五轮 q06 两组都错。问题预览组收到 2,114 字笔记，11 次请求用 700,121 token，包含反复发送的数据库上下文。剔除这对答卷后，仍多用 11.96% token。",
     );
     const audit = db.audit,
-      exclusion = audit.sensitivity;
+      exclusion = audit.sensitivity,
+      final = audit.final_sensitivity;
     parts.push(
       "<b>同题重复</b>　Continual Learning Bench 的同一只读数据库。每轮考第 6 至 30 题，按五题一批，只提供以往各批独立对照组的探索与反馈。两种入口分别使用 v0.5.6 和 v0.5.10，后者启用 2400 字问题预览，首屏上限 3000 字，历史总计 12000 字。",
     );
@@ -389,6 +390,9 @@ function method() {
     );
     parts.push(
       `<b>回放复判</b>　独立复判 ${audit.grades} 份作答。${fmt(audit.observations)} 次查询中 ${audit.changes} 次因随机排序返回不同内容。${fmt(audit.prompts)} 个生成请求中 ${audit.changed} 个无法逐字还原。保持历史不变，同时剔除任一方案有查询差异的 ${exclusion.excluded_pairs} 对后，两组累计损失为 ${fmt(exclusion.A.regret)} 和 ${fmt(exclusion.B.regret)}。此项复查不改主分。`,
+    );
+    parts.push(
+      `<b>最终代码复核</b>　第二次重放还多了 ${audit.extra_timeouts} 次数据库超时，受影响的请求增至 ${audit.final_changed} 个。全部 ${audit.final_actions} 次笔记操作结果和 ${audit.grades} 份评分一致。排除 ${final.excluded_pairs} 对后，损失从 ${fmt(final.A.regret)} 变为 ${fmt(final.B.regret)}，token 变化 ${percent(final.A.tokens, final.B.tokens)}。`,
     );
   }
   parts.push(
