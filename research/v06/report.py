@@ -35,6 +35,10 @@ def public(row):
         "sequence",
         "opening",
     )
+    return redacted(row, fields)
+
+
+def redacted(row, fields):
     out = {key: row[key] for key in fields}
     out["receipts"] = []
     for receipt in row["receipts"]:
@@ -59,35 +63,15 @@ def public(row):
     return out
 
 
-def counters(r):
+def usage(r):
     met = r["receipts"]
     observed = r["memory"]
     costs = [c["api_ms"] for c in met]
-    has_evidence = bool(r["required"])
-    complete = has_evidence and len(r["shown"]) == r["required_lines"]
-    grounded = bool(complete and r["correct"])
-    exact = sorted(set(r["cited"])) == r["required"]
-    assert not has_evidence or (complete == r["covered"] and grounded == r["grounded"])
     assert r["memory_chars"] == sum(item["chars"] for item in observed) <= r["cap"]
     assert 1 <= len(observed) <= 5 and observed[0]["action"] == "OPEN"
-    assert observed[0]["chars"] == r["opening"]["chars"] <= min(3000, r["cap"] // 2)
-    assert (r["kind"] == "abstention") == (not has_evidence)
+    assert observed[0]["chars"] <= min(3000, r["cap"] // 2)
     assert all(x["model"] == MODEL and x["billing"] == "go" and x["cost"] == 0 for x in met)
-    assert 1 <= len(met) <= 5
     return dict(
-        n=1,
-        required=int(has_evidence),
-        missing=int(not has_evidence),
-        correct=int(r["correct"]),
-        unseen_correct=int(r["correct"] and has_evidence and not complete),
-        abstained_correct=int(not has_evidence and r["correct"]),
-        complete=int(complete),
-        grounded=int(grounded),
-        cited_grounded=int(grounded and exact),
-        temporal_grounded=int(grounded and r["kind"] == "temporal-reasoning"),
-        opening_complete=int(r["opening"]["complete"] is True),
-        needed_lines=r["required_lines"],
-        shown=len(r["shown"]),
         failures=int(bool(r["failure"])),
         calls=len(met),
         searches=sum(i["action"] == "SEARCH" for i in observed),
@@ -104,8 +88,38 @@ def counters(r):
     )
 
 
+def counters(r):
+    has_evidence = bool(r["required"])
+    complete = has_evidence and len(r["shown"]) == r["required_lines"]
+    grounded = bool(complete and r["correct"])
+    exact = sorted(set(r["cited"])) == r["required"]
+    assert not has_evidence or (complete == r["covered"] and grounded == r["grounded"])
+    assert (r["kind"] == "abstention") == (not has_evidence)
+    assert r["memory"][0]["chars"] == r["opening"]["chars"]
+    assert 1 <= len(r["receipts"]) <= 5
+    return dict(
+        n=1,
+        required=int(has_evidence),
+        missing=int(not has_evidence),
+        correct=int(r["correct"]),
+        unseen_correct=int(r["correct"] and has_evidence and not complete),
+        abstained_correct=int(not has_evidence and r["correct"]),
+        complete=int(complete),
+        grounded=int(grounded),
+        cited_grounded=int(grounded and exact),
+        temporal_grounded=int(grounded and r["kind"] == "temporal-reasoning"),
+        opening_complete=int(r["opening"]["complete"] is True),
+        needed_lines=r["required_lines"],
+        shown=len(r["shown"]),
+        **usage(r),
+    )
+
+
 def totals(rows):
-    cs = [counters(r) for r in rows]
+    return combine([counters(r) for r in rows])
+
+
+def combine(cs):
     result = {k: sum(c[k] for c in cs) for k in cs[0]}
     for k in ("api_ms", "local_ms", "allowance"):
         result[k] = round(result[k], 8)
@@ -117,14 +131,17 @@ def totals(rows):
 
 
 def compare(pairs, stat):
+    return sign_counts([counters(b)[stat] - counters(a)[stat] for a, b in pairs])
+
+
+def sign_counts(deltas):
     wins = losses = 0
-    for a, b in pairs:
-        delta = counters(b)[stat] - counters(a)[stat]
+    for delta in deltas:
         wins += delta > 0
         losses += delta < 0
     n = wins + losses
     p = min(1, 2 * sum(comb(n, i) for i in range(min(wins, losses) + 1)) / 2**n)
-    return dict(wins=wins, losses=losses, ties=len(pairs) - n, paired_sign_p=round(p, 6))
+    return dict(wins=wins, losses=losses, ties=len(deltas) - n, paired_sign_p=round(p, 6))
 
 
 def default_gate(a, b):
@@ -145,7 +162,9 @@ def summary(rows, split):
     assert len(rows) == 2 * sum(SIZES[split].values())
     for group, n in SIZES[split].items():
         a, b = [
-            sorted([r for r in rows if r["track"] == group and r["arm"] == arm], key=lambda r: r["sequence"])
+            sorted(
+                [r for r in rows if r["track"] == group and r["arm"] == arm], key=lambda r: r["sequence"]
+            )
             for arm in "AB"
         ]
         assert len(a) == len(b) == n and len({r["id"] for r in a}) == n
