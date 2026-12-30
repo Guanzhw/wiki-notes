@@ -160,7 +160,7 @@ class CitationConsistency(unittest.TestCase):
         target = raw+"#L1"
         owner = self.note(f"125 per day [[{target}|signed]]")
         self.edit(raw, "125", "160")
-        ops = [dict(op="edit", ref=owner, before="125", after="160"),
+        ops = [dict(op="edit", ref=owner, before="125 per day", after="160 per day"),
                dict(op="confirm_citation", ref=owner, target=target, expected_revision=2, target_revision=2)]
         for dry in (True, False):
             result = self.w.batch(ops, validate_links=True, dry_run=dry, expected_revision={owner: 1, raw: 2})
@@ -169,6 +169,24 @@ class CitationConsistency(unittest.TestCase):
             self.assertEqual("text" in self.preview(owner), not dry)
         self.assertEqual(self.preview(owner)["text"], "limit 160")
         self.assertFalse(self.w.request("check", ref=owner)["broken_links"])
+        self.assertEqual(self.w.read(owner)["text"], f"160 per day [[{target}|signed]]")
+
+    def test_short_values_can_also_occur_in_the_opaque_citation_address(self):
+        raw = self.note("reference", "source")
+        # A UUID can contain the entire replacement needle. Generate real collisions.
+        for length in (1, 3, 8, 24):
+            needle = raw.rsplit("/", 1)[-1][:length]
+            old = f"{needle} per day"
+            owner = self.note(f"{old} [[{raw}#L1]]")
+            before = self.w.read(owner)
+            for dry in (True, False):
+                op = dict(op="edit", ref=owner, before=needle, after="new")
+                reply = self.w.batch([op], dry_run=dry, validate_links=True)
+                self.assertFalse(reply["committed"])
+                self.assertEqual(reply["items"][0]["reason"], "ambiguous")
+                self.assertEqual(self.w.read(owner), before)
+            self.edit(owner, old, "new per day")
+            self.assertEqual(self.w.read(owner)["text"], f"new per day [[{raw}#L1]]")
 
     def test_read_search_and_codex_hook_notice_only_delivered_sources(self):
         a, b = [self.note(x, "source") for x in ("proof", "hidden")]
