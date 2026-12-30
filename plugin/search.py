@@ -67,8 +67,8 @@ def content(project, db, row, stamps, scan):
         return project.body(row).decode(), "text", "ready", []
     if not scan:
         return "", None, "skipped", []
-    if row["search_text"]:
-        return row["search_text"], "search_text", "ready", []
+    if row["supplied"]:
+        return project.selected_text(db, row, "search_text"), "search_text", "ready", []
     doc = document_kind(row["media_type"], row["filename"])
     if doc == "pdf":
         text, warnings = pdf_body(db, row["file"], stamps)
@@ -276,7 +276,7 @@ def search(project, req, queries, key, resolve, session=None, *, snapshot=None):
                 continue
             if scoped:
                 pdf = (row["media_type"] and document_kind(row["media_type"], row["filename"]) == "pdf"
-                       and not row["search_text"])
+                       and not row["supplied"])
                 if bool(pdf) != ("physical_page" in req):
                     continue
             info = project.info(row)

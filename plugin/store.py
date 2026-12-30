@@ -116,19 +116,19 @@ class Project:
         return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='note_metadata'").fetchone()
 
     @classmethod
-    def select_objects(cls, db, *, transcripts=False):
-        # Only a search scans supplied transcripts. Metadata and original-file
-        # operations must not materialize an unrelated, potentially large copy.
+    def select_objects(cls, db, *, transcript_flag=False):
+        # Check the presence of a supplied transcript without loading its text.
+        # A search can exclude an attachment by scope, metadata or file type.
         if cls.has_metadata(db):
-            extra = ", m.search_text" if transcripts else ""
+            extra = ", m.search_text IS NOT NULL AS supplied" if transcript_flag else ""
             return f"""SELECT o.*, m.arxiv, m.updated{extra}
                        FROM objects o LEFT JOIN note_metadata m ON m.object_id=o.id"""
-        extra = ", NULL AS search_text" if transcripts else ""
+        extra = ", 0 AS supplied" if transcript_flag else ""
         return f"SELECT o.*, NULL AS arxiv, NULL AS updated{extra} FROM objects o"
 
     @classmethod
     def search_rows(cls, db, key, *, media=False):
-        query = cls.select_objects(db, transcripts=True)
+        query = cls.select_objects(db, transcript_flag=True)
         if key is None:
             return db.execute(query + (" WHERE o.media_type!=''" if media else "") + " ORDER BY o.rowid")
         extra = " AND o.media_type!=''" if media else ""

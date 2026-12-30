@@ -28,7 +28,7 @@ def prepare_pdfs(project, include, refresh, key=None):
     with project.transaction() as db:
         files = [row["file"] for row in project.search_rows(db, key, media=True)
                  if include(row) and document_kind(row["media_type"], row["filename"]) == "pdf"
-                 and not row["search_text"]]
+                 and not row["supplied"]]
     if not files:
         return {}
 

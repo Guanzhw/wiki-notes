@@ -103,3 +103,53 @@ class AttachmentViews(unittest.TestCase):
             self.assertIn("no supplied search_text", copy["error"])
             hits = self.wiki.search("original", format="grouped")["groups"][0]["hits"]
             self.assertEqual([r["match_ref"] for r in hits], [ref + "#L2"])
+
+    def test_search_loads_transcripts_only_for_included_attachment_bodies(self):
+        calls = []
+        transaction = Project.transaction
+
+        @contextmanager
+        def watch(project, *args, **kwargs):
+            with transaction(project, *args, **kwargs) as db:
+
+                def convert(value):
+                    text = value.decode()
+                    if text.startswith("copy:"):
+                        calls.append(text)
+                    return text
+
+                db.text_factory = convert
+                yield db
+
+        files = {}
+        for i, suffix in enumerate(("txt", "bin", "pdf")):
+            text = f"copy:{i} searchable"
+            files[suffix] = (
+                self.attach("memo." + suffix, "original", title="report " + suffix, search_text=text)[
+                    "ref"
+                ],
+                text,
+            )
+        self.wiki.request("create", text="simple")
+        with patch.object(Project, "transaction", watch):
+            self.wiki.prepare("entry", "simple", focus_chars=800)
+            for mode in ("literal", "terms"):
+                for criteria in (
+                    {"attachments": "metadata"},
+                    {"kind": "page"},
+                    {"title": "absent"},
+                    {"physical_page": 2},
+                ):
+                    self.wiki.search("report", match=mode, format="grouped", **criteria)
+                    self.assertEqual(calls, [])
+                for suffix, (ref, value) in files.items():
+                    for criteria in (
+                        {"title": "report " + suffix},
+                        {"refs": [ref]},
+                        {"ref": ref, "start_line": 1},
+                    ):
+                        result = self.wiki.search("searchable", match=mode, format="grouped", **criteria)
+                        self.assertEqual(calls, [value])
+                        calls.clear()
+                        (hit,) = result["groups"][0]["hits"]
+                        self.assertEqual(hit["match_ref"], ref + "#search_text=L1")
