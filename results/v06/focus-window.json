@@ -1,0 +1,908 @@
+{
+  "matches": {
+    "before": 36,
+    "after": 60
+  },
+  "cases": [
+    {
+      "language": "latin",
+      "position": "start",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 179,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "start",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 239,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "start",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 399,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "start",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 599,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "start",
+      "cap": 800,
+      "before": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "middle",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "middle",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "middle",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "middle",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "middle",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "end",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "end",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "end",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "end",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "latin",
+      "position": "end",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "start",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 179,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "start",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 239,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "start",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 399,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "start",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 599,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "start",
+      "cap": 800,
+      "before": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "middle",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "middle",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "middle",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "middle",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "middle",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "end",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "end",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "end",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "end",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "fold",
+      "position": "end",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "start",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 179,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "start",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 239,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "start",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 399,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "start",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 599,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "start",
+      "cap": 800,
+      "before": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "middle",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "middle",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "middle",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "middle",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "middle",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "end",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "end",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "end",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "end",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "han",
+      "position": "end",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "start",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 179,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "start",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 239,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "start",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 399,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "start",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 599,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "start",
+      "cap": 800,
+      "before": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 753,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "middle",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "middle",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "middle",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "middle",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "middle",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "end",
+      "cap": 180,
+      "before": {
+        "chars": 180,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 180,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "end",
+      "cap": 240,
+      "before": {
+        "chars": 240,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 240,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "end",
+      "cap": 400,
+      "before": {
+        "chars": 400,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 400,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "end",
+      "cap": 600,
+      "before": {
+        "chars": 600,
+        "found": false,
+        "neighbor": false
+      },
+      "after": {
+        "chars": 600,
+        "found": true,
+        "neighbor": true
+      }
+    },
+    {
+      "language": "number",
+      "position": "end",
+      "cap": 800,
+      "before": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      },
+      "after": {
+        "chars": 754,
+        "found": true,
+        "neighbor": true
+      }
+    }
+  ]
+}
