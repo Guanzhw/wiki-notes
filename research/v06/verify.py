@@ -9,7 +9,17 @@ import re
 from statistics import median
 from tempfile import TemporaryDirectory
 
-from . import evidence, impact, incremental, navigation_report, rank_cost, report, retained, scan, sql_report
+from . import (
+    evidence,
+    impact,
+    incremental,
+    navigation_report,
+    rank_cost,
+    report,
+    retained,
+    scan,
+    sql_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2] / "results" / "v06"
 
@@ -153,7 +163,15 @@ def gates(folder):
     parity = get("window-parity")
     assert parity["items"] > parity["resumed"] > parity["requests"] > 0
     assert parity["links"] and parity["deferred"]
-    print("15 feature gates, including rejected alternatives and incremental-index costs: OK")
+    focus = get("focus-window")
+    cases = focus["cases"]
+    assert len(cases) == len({(r["language"], r["position"], r["cap"]) for r in cases}) == 60
+    for group in ("before", "after"):
+        assert sum(row[group]["found"] for row in cases) == focus["matches"][group]
+        assert all(row[group]["chars"] <= row["cap"] for row in cases)
+    assert focus["matches"]["after"] == 60 > focus["matches"]["before"]
+    assert all(row["after"]["neighbor"] for row in cases if row["cap"] == 400)
+    print("16 feature gates, including rejected alternatives and incremental-index costs: OK")
 
 
 def digest(value):

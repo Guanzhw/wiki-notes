@@ -106,6 +106,34 @@ def shorten_titles(value, cap):
                 shorten_titles(child, cap)
 
 
+def focus_excerpt(hit, room):
+    """Recenter a long first hit after subtracting the actual header, ref and title."""
+    text = hit["snippet"]
+    offset = hit["snippet_offset"]
+    if not hit["columns"]:
+        return ""
+    # Columns refer to the unabridged line. Case folding may expand a single character.
+    first = hit["columns"][0] - 1 - offset
+    end, needed = first, len(hit["anchor"])
+    while end < len(text) and needed > 0:
+        needed -= len(text[end].casefold())
+        end += 1
+    # A character and its overlapping two-character term can tie in unspaced text.
+    if end == first + 1 and end < len(text) and text[first:end+1].casefold() in hit["matched_terms"]:
+        end += 1
+    width = end - first
+    # Leave room for both cut edges if the original excerpt was truncated.
+    left = bool(offset or first)
+    right = hit["truncated"] or end < len(text)
+    count = room - int(left) - int(right)
+    if needed > 0 or count < width:
+        return ""
+    begin = max(0, min(first - (count - width) // 2, len(text) - count))
+    prefix = "…" if offset or begin else ""
+    suffix = "…" if hit["truncated"] or begin + count < len(text) else ""
+    return prefix + text[begin:begin+count] + suffix
+
+
 def task_matches(project, db, request):
     """A plain-text view of current local evidence, never part of the editable INDEX."""
     budget = positive(request.get("focus_chars", 0), "focus_chars", 0)
@@ -116,7 +144,7 @@ def task_matches(project, db, request):
         raise ValueError("Expected text for prompt")
     if not any(words(prompt)):
         return ""
-    options = dict(match="terms", format="passages", limit=8, snippet_chars=min(600, budget),
+    options = dict(match="terms", format="grouped", limit=8, snippet_chars=min(600, budget),
                    attachments="metadata")
     response = search(project, options, [prompt], None, resolve, snapshot=db)
     header = "Possible matches (verify the linked lines):"
@@ -130,12 +158,18 @@ def task_matches(project, db, request):
         text = hit["snippet"]
         short = display_title(title[:60] + ("…" if len(title) > 60 else ""), request.get("max_title_chars"))
         label = "" if not title or text.startswith(title) else short + " · "
-        lead = f"\n- [[{ref}]] r{hit['revision']} · {label}"
+        location = f"\n- [[{ref}]] r{hit['revision']} · "
+        lead = location + label
         excerpt = ("…" if hit.get("snippet_offset") else "") + text + ("…" if hit["truncated"] else "")
         if len(lead) + len(excerpt) > remaining:
-            if lines or len(lead) + 1 >= remaining:
+            if lines:
                 continue
-            excerpt = excerpt[:remaining - len(lead) - 1] + "…"
+            excerpt = focus_excerpt(hit, remaining - len(lead))
+            if not excerpt and label:
+                lead = location
+                excerpt = focus_excerpt(hit, remaining - len(lead))
+            if not excerpt:
+                continue
         lines.append(lead + excerpt)
         remaining -= len(lines[-1])
     return header + "".join(lines) if lines else ""

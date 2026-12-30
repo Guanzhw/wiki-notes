@@ -124,3 +124,37 @@ class TaskMatches(unittest.TestCase):
         self.assertEqual(output["hookEventName"], "UserPromptSubmit")
         self.assertEqual(emit("PostToolUse", self.q), "")
         self.assertEqual(emit("UserPromptSubmit", "unmatchedword"), "")
+
+    def test_first_match_keeps_anchor_and_real_line_under_tight_caps(self):
+        cases = [
+            ("identifier", "identifier", "🐬" * 1200 + " identifier 173"),
+            ("STRASSE", "Straße", "🐬" * 400 + " Straße 173" + "🐬" * 400),
+            ("哈哈", "哈哈", "🍎" * 1100 + " 哈哈哈哈 173"),
+            ("titlematch", "titlematch", "titlematch " + "🐬" * 900 + " titlematch"),
+        ]
+        for index, (prompt, token, text) in enumerate(cases):
+            name = f"test-{index}"
+            w = WikiNotes(self.root, name)
+            # Automatic title can be as long as the original or include the same word.
+            ref = w.request("create", text=text, kind="source")["ref"]
+            p = Project(self.root, name)
+            with p.transaction() as db:
+                for budget in (*range(1, 240), 300, 400, 600, 700, 800):
+                    focus = task_matches(p, db, dict(focus_chars=budget, prompt=prompt))
+                    self.assertLessEqual(len(focus), budget)
+                    if not focus:
+                        self.assertLess(budget, 140)
+                        continue
+                    self.assertIn(f"[[{ref.split('/',3)[3]}#L1]] r1 · ", focus)
+                    excerpt = focus.rsplit(" · ", 1)[-1]
+                    self.assertIn(token, excerpt, (budget, excerpt))
+                    self.assertIn(excerpt.strip("…"), text)
+            self.assertEqual(w.read(ref), text)
+
+    def test_actual_400_char_preview_keeps_the_value_after_the_hit(self):
+        self.w.request("create", kind="source", text="preamble\n" + "🍃" * 70000 + " stable-window 854",
+                       title="Original evidence for production")
+        self.config.write_text('{"focus_chars":400}')
+        output = self.preview(prompt="stable-window")["index"]
+        self.assertIn("stable-window 854", output)
+        self.assertIn("#L2]] r1", output)
