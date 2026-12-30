@@ -1,0 +1,22 @@
+{
+  "full": {
+    "calls": 21,
+    "chars": 65647,
+    "rows": 513
+  },
+  "changes": {
+    "calls": 1,
+    "chars": 609,
+    "rows": 4
+  },
+  "reduction_pct": 99.07,
+  "classifications": [
+    "updated",
+    "updated",
+    "added",
+    "missing"
+  ],
+  "retained_refs": 513,
+  "manifest_bytes": 24104,
+  "recovered_owners": 1
+}
