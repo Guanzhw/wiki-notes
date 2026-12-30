@@ -87,7 +87,7 @@ def markdown_lines(lines):
 
 
 def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=None, positions=False,
-              visible_from=0):
+              visible_from=0, with_end=False):
     """Parse in the original Markdown context, even for a slice inside a fence."""
     lines = text.splitlines(keepends=True)
     pos = 0
@@ -110,6 +110,8 @@ def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=N
                       and (end is None or pos + match.end() <= end)):
                     if positions:
                         yield pos + match.start(1), pos + match.end(1), match[1]
+                    elif with_end:
+                        yield pos + match.end(), n, match[1]
                     else:
                         yield n, match[1]
         pos += len(raw.splitlines()[0]) + 1 if normalized else len(raw)
@@ -231,8 +233,17 @@ def shares(sizes, total):
 
 class TextPlan:
     """One selected snapshot, rendered after all successful requests have a size."""
-    size = 0
-    render = None
+    def __init__(self, total):
+        self.total = total
+        self.size = 0
+        self.render = None
+
+
+def line_at(text, start_line, index):
+    # A CRLF split by a one-character budget is still one line ending.
+    if 0 < index < len(text) and text[index-1:index+1] == "\r\n":
+        index -= 1
+    return start_line + len(LINE_END.findall(text[:index]))
 
 
 def window(result, options, cursor, *, pdf=False, links=None, plan=None):
@@ -279,37 +290,51 @@ def window(result, options, cursor, *, pdf=False, links=None, plan=None):
         if cursor.get("signature") != signed or offset < initial or offset >= len(text):
             raise ValueError("Stale or mismatched read cursor. Read the ref again.")
 
+    length = len(text)
+    demand = min(budget, length - offset)
+    last_line = start_line + len(selected_lines) - 1 if selected_lines else None
+    local = offset
+    candidates = None
+    if plan is not None:
+        # No individual share can exceed the entire pool. Discard the raw body
+        # and retain only the largest possible slice while other refs are read.
+        stop = offset + min(plan.total, demand)
+        if links is not None:
+            candidates = list(citations(result["text"], first=start_line, normalized=bool(selection),
+                                        start=offset, end=stop, visible_from=initial, with_end=True))
+        if offset or stop < length:
+            signed = signed or signature()  # Always bind the entire selection.
+            if offset and not pdf:
+                start_line = line_at(text, start_line, offset)
+            text = text[offset:stop]
+            local = 0
+        result.pop("text")
+
     def render(size):
         end = offset + size
-        if not size and offset < len(text):
+        if not size and offset < length:
             result["deferred"] = True
         if "char_offset" in options:
             result["char_offset"] = offset
-        if links is not None:
+        if candidates is not None:
+            links.extend((n, target) for closing, n, target in candidates if closing <= end)
+        elif links is not None:
             links.extend(citations(result["text"], first=start_line, normalized=bool(selection),
                                    start=offset, end=end, visible_from=initial))
-        result.update(text=text[offset:end], has_more=end < len(text), next_cursor=None)
+        result.update(text=text[local:local+size], has_more=end < length, next_cursor=None)
         if result["has_more"]:
             result["next_cursor"] = encode_cursor(kind="read", signature=signed or signature(),
                                                    offset=end, options=options)
         if not pdf:
             result["line_range"] = None
-            if size or (not text and selected_lines):
-                def line_at(index):
-                    # A CRLF split by a one-character budget is still one line ending.
-                    if 0 < index < len(text) and text[index-1:index+1] == "\r\n":
-                        index -= 1
-                    return start_line + len(LINE_END.findall(text[:index]))
-
-                last = line_at(max(offset, end-1))
-                if selected_lines and end == len(text):
-                    last = start_line + len(selected_lines) - 1
-                result["line_range"] = [line_at(offset), last]
+            if size or (not length and last_line is not None):
+                last = last_line if last_line is not None and end == length else (
+                    line_at(text, start_line, local + max(0, size-1)))
+                result["line_range"] = [line_at(text, start_line, local), last]
         return result
 
-    size = min(budget, len(text) - offset)
     if plan is None:
-        return render(size)
-    plan.size = size
+        return render(demand)
+    plan.size = demand
     plan.render = render
     return result

@@ -210,7 +210,7 @@ def read(store, current, req):
     if "cursor" in req and len(refs) != 1:
         raise ValueError("Resume one ref per read cursor")
     total = positive(req["total_chars"], "total_chars") if "total_chars" in req else None
-    plans = [TextPlan() if total else None for _ in refs]
+    plans = [TextPlan(total) if total else None for _ in refs]
     result = [None] * len(refs)
     follow = {}
     groups = {}
