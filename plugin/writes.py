@@ -243,11 +243,13 @@ class Writer:
                                            else "pending" if doc else "unsupported")
         return result
 
-    def guard(self, key, expected):
+    def guard(self, key, expected, *, brief=False):
         revision_number(expected)
-        row = self.db.execute(self.project.select_objects(self.db) + " WHERE o.id=?", (key,)).fetchone()
+        row = self.db.execute("SELECT revision FROM objects WHERE id=?", (key,)).fetchone()
         if row is None or row["revision"] != expected:
-            current = self.project.info(row) if row else {"ref": self.project.ref(key), "revision": 0}
+            current = {"ref": self.project.ref(key), "revision": row["revision"] if row else 0}
+            if row and not brief:
+                current = self.project.info(self.project.get(self.db, key))
             return {**current, "conflict": True, "reason": "revision", "expected_revision": expected}
 
     def confirm(self, req, key, dest, key_for):
@@ -511,7 +513,7 @@ def apply_item(writer, index, item, key_for, guard, aliases):
             raise ValueError("Expected a unique batch alias")
         if op == "check_revision":
             version = item.get("expected_revision")
-            receipt = guard(key) or writer.guard(key, version) or {"revision": version}
+            receipt = guard(key) or writer.guard(key, version, brief=True) or {"revision": version}
         elif op == "merge":
             keep = key_for(item["into"]) if "into" in item else None
             source, destination = guard(key), guard(keep)
@@ -596,7 +598,7 @@ def batch(project, req, key_for, directory, resolve):
 
         # Map guards describe the input snapshot. Per-operation guards describe
         # the revision at that step, including edits earlier in this batch.
-        guards = {key: writer.guard(key, version) for key, version in guards.items()}
+        guards = {key: writer.guard(key, version, brief=True) for key, version in guards.items()}
         unmatched = set(guards)
 
         def guard(key):

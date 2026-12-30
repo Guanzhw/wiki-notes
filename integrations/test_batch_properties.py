@@ -75,6 +75,23 @@ class BatchProperties(unittest.TestCase):
         self.assertNotIn("undo", replayed)
         self.assertEqual(self.call("read", ref=ref)["text"], "body")
 
+    def test_evidence_guard_never_decodes_or_fetches_attachment_transcripts(self):
+        source = self.call("create", attachment={"filename":"data.bin", "base64":"MTIz"},
+                           title="Spec", search_text="evidence "*300)["ref"]
+        before = self.snapshot()
+        with patch.object(Project, "select_objects", side_effect=AssertionError("fetched transcript")), \
+             patch.object(Project, "body", side_effect=AssertionError("fetched source")):
+            for version in (1, 2):
+                for guards in ({}, {source: version}):
+                    check = dict(op="check_revision", ref=source, expected_revision=version)
+                    item, = self.batch([check], expected_revision=guards)["items"]
+                    self.assertEqual(item["ok"], version == 1)
+                    self.assertEqual(item["revision"], 1)
+                    self.assertEqual(item["conflict"], version != 1)
+        self.assertEqual(before, self.snapshot())
+        stale = self.call("edit", ref=source, field="title", before="Spec", after="Doc", expected_revision=99)
+        self.assertEqual(stale["title"], "Spec")
+
     def test_bad_evidence_cannot_partially_publish_even_after_other_edits(self):
         ref = self.call("create", text="body")["ref"]
         change = dict(op="edit", ref=ref, before="body", after="next")
