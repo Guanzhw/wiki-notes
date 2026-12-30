@@ -103,8 +103,14 @@ def locations(text, doc, terms, req, ref):
     by_height = {}
     for q, term in terms.items():
         by_height.setdefault(1 + term.count("\n"), {})[q] = term
+    # One literal on one line is the common path. Avoid a height loop and
+    # a temporary list on every nonmatching line. Keep full Unicode folding.
+    simple = len(terms) == 1 and 1 in by_height
+    needle = next(iter(terms.values())) if simple else None
     for page, part in enumerate(text.split("\f") if doc == "pdf" else [text], 1):
         if page != req.get("physical_page", page):
+            continue
+        if simple and part.isascii() and needle not in part.casefold():
             continue
         lines = part.splitlines()
         selected = bounds(lines, req)
@@ -112,6 +118,8 @@ def locations(text, doc, terms, req, ref):
             continue
         first, stop = selected
         for i in range(first, stop):
+            if simple and needle not in lines[i].casefold():
+                continue
             for height, needles in by_height.items():
                 end = i + height
                 if end > stop:
@@ -271,6 +279,10 @@ def search(project, req, queries, key, resolve, session=None):
                                 counts[q] = counts.get(q, 0) + 1
                                 if counts[q] <= offset + limit + 1:
                                     groups[q].append({**info, **loc})
+                            # Within one ref all locations of a term rank equally.
+                            # The extra hit proves has_more without scanning its tail.
+                            if len(terms) == 1 and counts[names[0]] > offset + limit:
+                                break
                         elif doc != "pdf" and len(matched) == len(terms):
                             break
             if grouped:
