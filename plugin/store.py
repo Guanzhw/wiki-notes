@@ -120,7 +120,9 @@ class Project:
         # Check the presence of a supplied transcript without loading its text.
         # A search can exclude an attachment by scope, metadata or file type.
         if cls.has_metadata(db):
-            extra = ", m.search_text IS NOT NULL AS supplied" if transcript_flag else ""
+            # SQLite can answer typeof() from the record header. Directly
+            # selecting "value IS NOT NULL" can still load overflow pages.
+            extra = ", typeof(m.search_text) <> 'null' AS supplied" if transcript_flag else ""
             return f"""SELECT o.*, m.arxiv, m.updated{extra}
                        FROM objects o LEFT JOIN note_metadata m ON m.object_id=o.id"""
         extra = ", 0 AS supplied" if transcript_flag else ""
