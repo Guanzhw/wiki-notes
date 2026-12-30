@@ -138,6 +138,10 @@ class AttachmentViews(unittest.TestCase):
                     {"attachments": "metadata"},
                     {"kind": "page"},
                     {"title": "absent"},
+                    {"arxiv": "2410.16682"},
+                    {"media_type": "image/*"},
+                    {"updated_before": "2010-01-01"},
+                    {"updated_after": "2099-01-01"},
                     {"physical_page": 2},
                 ):
                     self.wiki.search("report", match=mode, format="grouped", **criteria)
@@ -153,6 +157,32 @@ class AttachmentViews(unittest.TestCase):
                         calls.clear()
                         (hit,) = result["groups"][0]["hits"]
                         self.assertEqual(hit["match_ref"], ref + "#search_text=L1")
+
+                with patch.object(Project, "transcript", side_effect=AssertionError("extra query")):
+                    all_hits = self.wiki.search("searchable", match=mode, format="grouped")
+                self.assertEqual(len(all_hits["groups"][0]["hits"]), len(files))
+                self.assertEqual(calls, [v for _, v in files.values()])
+                calls.clear()
+
+    def test_large_ref_fallback_reads_only_requested_transcripts(self):
+        sources = [self.attach("raw.bin", "raw", search_text=f"t{i} word") for i in range(10)]
+        refs = [s["ref"] for s in sources[::2]]
+        expected = self.wiki.search("word", refs=refs, format="grouped")
+        read, transaction = Project.transcript, Project.transaction
+
+        @contextmanager
+        def limit(project, *args, **kwargs):
+            with transaction(project, *args, **kwargs) as db:
+                db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 3)
+                yield db
+
+        with (
+            patch.object(Project, "transaction", limit),
+            patch.object(Project, "transcript", wraps=read) as get,
+        ):
+            actual = self.wiki.search("word", refs=refs, format="grouped")
+            self.assertEqual(actual, expected)
+            self.assertEqual(["wiki://lab/" + c.args[1] for c in get.call_args_list], refs)
 
     def test_previews_use_the_same_target_row_that_was_checked(self):
         ref = self.attach("record.txt", "first\nsecond", search_text="transcript\nverified")["ref"]

@@ -68,7 +68,8 @@ def content(project, db, row, stamps, scan):
     if not scan:
         return "", None, "skipped", []
     if row["supplied"]:
-        return project.transcript(db, row["id"]), "search_text", "ready", []
+        text = row["search_text"] or project.transcript(db, row["id"])
+        return text, "search_text", "ready", []
     doc = document_kind(row["media_type"], row["filename"])
     if doc == "pdf":
         text, warnings = pdf_body(db, row["file"], stamps)
@@ -271,7 +272,11 @@ def search(project, req, queries, key, resolve, session=None, *, snapshot=None):
     transaction = nullcontext(snapshot) if snapshot is not None else project.transaction(write=bool(linked and session))
     with transaction as db:
         version = db.execute("SELECT version FROM state").fetchone()[0]
-        for row in project.search_rows(db, key):
+        # Unfiltered searches need every matching attachment body. For
+        # metadata filters, defer the copy until the row passes include().
+        inline = scan and not {"title", "arxiv", "updated_after", "updated_before",
+                               "media_type", "physical_page"}.intersection(req)
+        for row in project.search_rows(db, key, inline=inline):
             if not include(row):
                 continue
             if scoped:

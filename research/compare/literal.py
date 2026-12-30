@@ -61,14 +61,14 @@ class Snapshot:
     def limited(self, query):
         target = query.casefold()
 
-        def selected(cls, db, key, *, media=False):
+        def selected(cls, db, key, *, media=False, **fields):
             if (
                 media
                 or key is not None
                 or len(target) < 3
                 or db.execute("SELECT version FROM state").fetchone()[0] != self.version
             ):
-                return self.original(db, key, media=media)
+                return self.original(db, key, media=media, **fields)
             expr = self.expression(target)
             ids = [x[0] for x in self.db.execute("SELECT rowid FROM grams WHERE grams MATCH ?", (expr,))]
             self.candidates = len(ids)

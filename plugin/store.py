@@ -116,21 +116,21 @@ class Project:
         return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='note_metadata'").fetchone()
 
     @classmethod
-    def select_objects(cls, db, *, transcript_flag=False):
-        # Check the presence of a supplied transcript without loading its text.
-        # A search can exclude an attachment by scope, metadata or file type.
-        if cls.has_metadata(db):
-            # SQLite can answer typeof() from the record header. Directly
-            # selecting "value IS NOT NULL" can still load overflow pages.
-            extra = ", typeof(m.search_text) <> 'null' AS supplied" if transcript_flag else ""
-            return f"""SELECT o.*, m.arxiv, m.updated{extra}
-                       FROM objects o LEFT JOIN note_metadata m ON m.object_id=o.id"""
-        extra = ", 0 AS supplied" if transcript_flag else ""
-        return f"SELECT o.*, NULL AS arxiv, NULL AS updated{extra} FROM objects o"
+    def select_objects(cls, db, *, search=False, inline=False):
+        metadata = cls.has_metadata(db)
+        columns = "m.arxiv, m.updated" if metadata else "NULL AS arxiv, NULL AS updated"
+        join = " LEFT JOIN note_metadata m ON m.object_id=o.id" if metadata else ""
+        if search:
+            # typeof() can inspect the record header without copying overflow
+            # pages. Project the text itself only when the search needs it.
+            source = "m.search_text" if metadata else "NULL"
+            columns += f", typeof({source}) <> 'null' AS supplied"
+            columns += f", {source if inline else 'NULL'} AS search_text"
+        return f"SELECT o.*, {columns} FROM objects o{join}"
 
     @classmethod
-    def search_rows(cls, db, key, *, media=False):
-        query = cls.select_objects(db, transcript_flag=True)
+    def search_rows(cls, db, key, *, media=False, inline=False):
+        query = cls.select_objects(db, search=True, inline=inline)
         if key is None:
             return db.execute(query + (" WHERE o.media_type!=''" if media else "") + " ORDER BY o.rowid")
         extra = " AND o.media_type!=''" if media else ""
@@ -138,6 +138,7 @@ class Project:
             return db.execute(query + " WHERE o.id=?" + extra, (key,))
         if len(key) > db.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER):
             # Retain row order on SQLite builds with small parameter limits.
+            # Defer transcripts until after the Python membership check.
             wanted = set(key)
             return (r for r in cls.search_rows(db, None, media=media) if r["id"] in wanted)
         params = ",".join("?" for _ in key)
