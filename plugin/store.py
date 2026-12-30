@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import math
+import os
 import re
 import sqlite3
 from contextlib import closing, contextmanager
@@ -90,7 +91,13 @@ class Project:
         return {"project": self.project, "ref": self.ref(row["id"]), **{k: row[k] for k in fields}}
 
     def body(self, row):
-        return (self.root / row["file"]).read_bytes() if row["file"] else b""
+        if not row["file"]:
+            return b""
+        # A literal search can visit every current file. Reuse the resolved
+        # native root instead of parsing it into a new Path for every row.
+        path = os.path.join(self.root, os.path.normpath(row["file"]))
+        with open(path, "rb") as src:
+            return src.read()
 
     @staticmethod
     def changed(db):
