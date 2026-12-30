@@ -11,7 +11,7 @@ agent 决定哪些知识值得保存。留下下一次工作会用到的决定�
 需要 Python 3.11+。从 npm tarball 安装时，在本机保留一份稳定的全局安装，然后从目标项目运行对应命令：
 
 ```sh
-npm install --global ./wiki-notes-0.5.20.tgz
+npm install --global ./wiki-notes-0.6.0.tgz
 wiki-notes install codex      # Codex CLI
 wiki-notes install opencode   # OpenCode
 ```
