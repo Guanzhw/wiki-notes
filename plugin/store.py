@@ -110,17 +110,25 @@ class Project:
         db.execute("UPDATE state SET version=version+1")
 
     @staticmethod
-    def select_objects(db):
+    def has_metadata(db):
         # Older hosts insert nine positional values into objects. Keep that
         # table unchanged and allow read-only use before the first new write.
-        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='note_metadata'").fetchone():
-            return """SELECT o.*, m.arxiv, m.updated, m.search_text
-                      FROM objects o LEFT JOIN note_metadata m ON m.object_id=o.id"""
-        return "SELECT o.*, NULL AS arxiv, NULL AS updated, NULL AS search_text FROM objects o"
+        return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='note_metadata'").fetchone()
+
+    @classmethod
+    def select_objects(cls, db, *, transcripts=False):
+        # Only a search scans supplied transcripts. Metadata and original-file
+        # operations must not materialize an unrelated, potentially large copy.
+        if cls.has_metadata(db):
+            extra = ", m.search_text" if transcripts else ""
+            return f"""SELECT o.*, m.arxiv, m.updated{extra}
+                       FROM objects o LEFT JOIN note_metadata m ON m.object_id=o.id"""
+        extra = ", NULL AS search_text" if transcripts else ""
+        return f"SELECT o.*, NULL AS arxiv, NULL AS updated{extra} FROM objects o"
 
     @classmethod
     def search_rows(cls, db, key, *, media=False):
-        query = cls.select_objects(db)
+        query = cls.select_objects(db, transcripts=True)
         if key is None:
             return db.execute(query + (" WHERE o.media_type!=''" if media else "") + " ORDER BY o.rowid")
         extra = " AND o.media_type!=''" if media else ""
@@ -140,11 +148,16 @@ class Project:
             raise ValueError("Unknown object reference")
         return row
 
-    def text(self, row, view=None):
-        if view == "search_text":
-            if not row["search_text"]:
-                raise ValueError("This attachment has no supplied search_text")
-            return row["search_text"]
+    def selected_text(self, db, row, view):
+        if view != "search_text":
+            return self.text(row)
+        if self.has_metadata(db):
+            result = db.execute("SELECT search_text FROM note_metadata WHERE object_id=?", (row["id"],)).fetchone()
+            if result and result[0]:
+                return result[0]
+        raise ValueError("This attachment has no supplied search_text")
+
+    def text(self, row):
         data = self.body(row)
         try:
             return decode_text(data, row["media_type"]) if row["media_type"] else data.decode()
@@ -184,7 +197,7 @@ class Project:
         elif not mime or doc in ("text", "search_text"):
             if doc == "search_text":
                 result["view"] = doc
-            text = self.text(row, options.get("view"))
+            text = self.selected_text(db, row, options.get("view"))
             result.update(representation="text", text=text)
             if row["kind"] == "source":
                 result["extraction_status"] = "ready"

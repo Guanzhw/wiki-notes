@@ -229,9 +229,9 @@ class Writer:
             self.db.execute("UPDATE source_digest SET digest=? WHERE id=?", (digest, key))
         if not mime and "[[" in text:
             self.dirty.add(key)
-        return self.receipt(key, True)
+        return self.receipt(key, True, supplied="search_text" in req)
 
-    def receipt(self, key, created):
+    def receipt(self, key, created, *, supplied=False):
         row = self.project.get(self.db, key)
         result = self.project.info(row)
         result["created"] = created
@@ -239,7 +239,7 @@ class Writer:
             result.update(source_path=key, source_ref=result["ref"])
         if row["kind"] == "source":
             doc = document_kind(row["media_type"], row["filename"])
-            result["extraction_status"] = ("ready" if not row["media_type"] or row["search_text"]
+            result["extraction_status"] = ("ready" if not row["media_type"] or supplied
                                            else "pending" if doc else "unsupported")
         return result
 

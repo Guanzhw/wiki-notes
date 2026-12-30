@@ -91,9 +91,7 @@ def fragment_error(project, db, row, fragment, counts):
     key = row["id"], view
     if key not in counts:
         try:
-            if view:
-                row = project.get(db, row["id"])
-            counts[key] = len(project.text(row, view).splitlines())
+            counts[key] = len(project.selected_text(db, row, view).splitlines())
         except (ValueError, OSError):
             return "text_unavailable"
     if part["lines"][-1] > counts[key]:
@@ -289,8 +287,7 @@ def check(project, resolve, focus=None, *, backlinks_only=False, impact_depth=No
                         reason = fragment_error(project, db, rows[dest], fragment, counts)
                         changed = None
                         if reason in (None, "out_of_range"):
-                            row_at_dest = project.get(db, dest) if fragment.startswith("search_text=") else rows[dest]
-                            changed = drift(project, db, key, target, row_at_dest, fragment)
+                            changed = drift(project, db, key, target, rows[dest], fragment)
                         if changed or reason:
                             broken.append({**edge, **(changed or {"reason": reason})})
                 elif selected(key):

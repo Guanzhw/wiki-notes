@@ -27,7 +27,7 @@ def digest(text):
     return hashlib.sha256(text.encode()).digest()
 
 
-def passage(project, row, fragment):
+def passage(project, db, row, fragment):
     options, _ = read_options({}, fragment)
     part = locator(options["part"])
     view = options.get("view")
@@ -36,7 +36,7 @@ def passage(project, row, fragment):
     if row["media_type"] and not view and document_kind(row["media_type"], row["filename"]) != "text":
         raise ValueError("Not a text document")
     span = part["lines"]
-    return project.text(row, view).splitlines(), span[0] - 1, span[-1]
+    return project.selected_text(db, row, view).splitlines(), span[0] - 1, span[-1]
 
 
 def targets(text):
@@ -60,7 +60,7 @@ def identity(target, key_for):
 
 
 def bind(project, db, owner, target, row, *, confirm=False):
-    lines, start, end = passage(project, row, target.split("#", 1)[1])
+    lines, start, end = passage(project, db, row, target.split("#", 1)[1])
     # A missing passage is not evidence. Only the write that first makes the
     # entire range available can establish its initial binding automatically.
     if end > len(lines):
@@ -169,11 +169,11 @@ def drift(project, db, owner, target, row, fragment):
         # an absent fingerprint (e.g. a legacy writer) proves no correspondence.
         if row["revision"] == 1:
             return None
-        lines, _, end = passage(project, row, fragment)
+        lines, _, end = passage(project, db, row, fragment)
         return {"reason": "out_of_range" if end > len(lines) else "unverified_citation"}
     if row["revision"] == pin["revision"]:
         return None
-    lines, start, end = passage(project, row, fragment)
+    lines, start, end = passage(project, db, row, fragment)
     if end <= len(lines) and digest("\n".join(lines[start:end])) == pin["body"]:
         return None
     width = end - start
