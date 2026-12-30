@@ -18,6 +18,7 @@ structure Request where
 structure Suite where
   citations : List (List Edge)
   batches : List (List Request)
+  budgets : List (List Nat × Nat)
   pageCount : Nat
   deriving FromJson
 
@@ -56,6 +57,7 @@ def main : IO Unit := do
   | .ok suite =>
     let start : Store := ⟨fun i => ⟨1, i⟩, fun _ => none⟩
     let output := Json.mkObj [
+      ("budgets", toJson (suite.budgets.map (fun (xs, b) => Budget.allocate xs b))),
       ("citations", toJson (suite.citations.map (fun es => (report es).map eventJson))),
       ("batches", toJson (suite.batches.map (trace suite.pageCount start)))]
     IO.println output.compress

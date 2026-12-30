@@ -1,6 +1,7 @@
 """One project, one current state, shared by all hosts."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import re
 import sqlite3
@@ -12,7 +13,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from plugin.migration import CATALOG, INDEX
 from plugin.documents import ExtractionError
-from plugin.ranges import READ_OPTIONS, read_options, window
+from plugin.ranges import READ_OPTIONS, TextPlan, positive, read_options, shares, window
 from plugin.store import Project, qualified
 from plugin.writes import batch, writing
 from plugin.search import search
@@ -149,7 +150,10 @@ def read(store, current, req):
     delivery = req.get("delivery", "mcp" if report else None)
     if "cursor" in req and len(refs) != 1:
         raise ValueError("Resume one ref per read cursor")
+    total = positive(req["total_chars"], "total_chars") if "total_chars" in req else None
+    plans = [TextPlan() if total else None for _ in refs]
     result = [None] * len(refs)
+    follow = {}
     groups = {}
 
     def fail(i, exc):
@@ -170,48 +174,79 @@ def read(store, current, req):
                 selection = {**req, **choice}
             else:
                 selection = req
-            local = any(k in selection for k in READ_OPTIONS)
+            local = total is not None or any(k in selection for k in READ_OPTIONS)
             if ref == GARDENER_REF:
                 text = Path(__file__).with_name("gardener.md").read_text(encoding="utf-8")
                 guide = {"ref": ref, "text": text}
-                result[i] = window(guide, *read_options(selection, None)) if local else guide if batch else text
+                result[i] = window(guide, *read_options(selection, None), plan=plans[i]) if local else guide if batch else text
                 continue
             target, key, fragment = resolve(ref, current, req.get("project"))
             groups.setdefault(target, []).append((i, key, fragment, selection, local))
         except (TypeError, ValueError) as exc:
             fail(i, exc)
-    for target, items in groups.items():
-        project = Project(store, target)
-        session = req.get("session") or (req.get("default_session") if target == current else None)
-        with project.transaction(write=bool(session)) as db:
-            for i, key, fragment, selection, local in items:
-                try:
-                    options, cursor = read_options(selection, selection.get("part", fragment))
-                    links = [] if "linked_chars" in options else None
-                    if key == CATALOG:
-                        rows = project.catalog(db)
-                        text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for _, r in rows if r["kind"] == "source")
-                        row = {"text": text, "ref": project.ref(key)}
-                        if local:
-                            window(row, options, cursor, links=links)
-                    else:
-                        row = project.read_row(db, key, session, options, cursor, delivery, links=links)
+
+    def load(project, db, items, session):
+        for i, key, fragment, selection, local in items:
+            try:
+                options, cursor = read_options(selection, selection.get("part", fragment))
+                links = [] if "linked_chars" in options else None
+                if key == CATALOG:
+                    rows = project.catalog(db)
+                    text = "\n".join(f"- [[{r['ref']}|{r['title']}]]" for _, r in rows if r["kind"] == "source")
+                    row = {"text": text, "ref": project.ref(key)}
+                    if local:
+                        window(row, options, cursor, links=links, plan=plans[i])
+                else:
+                    row = project.read_row(db, key, session, options, cursor, delivery, links=links, plan=plans[i])
+                if plans[i] and plans[i].render:
+                    follow[i] = project, db, key, session, options, links
+                elif links is not None:
+                    linked_text(project, db, resolve, row, options, session, links)
+                if key == INDEX and not local and not fragment and not req.get("part"):
+                    row["preview"] = [r["title"] for r in project.preview(db)]
+                plain = (
+                    key == CATALOG
+                    or (key == INDEX and fragment)
+                    or (
+                        row.get("kind") == "source"
+                        and row.get("representation") == "text"
+                        and not req.get("structured")
+                    )
+                )
+                result[i] = row["text"] if not batch and plain and not local and "view" not in row else row
+            except (TypeError, ValueError, FileNotFoundError) as exc:
+                fail(i, exc)
+
+    if total is None:
+        for target, items in groups.items():
+            project = Project(store, target)
+            session = req.get("session") or (req.get("default_session") if target == current else None)
+            with project.transaction(write=bool(session)) as db:
+                load(project, db, items, session)
+    else:
+        # Hold one snapshot per physical project until all shares are known.
+        # Lock in path order even for reverse-order requests or project aliases.
+        projects = {name: Project(store, name) for name in groups}
+        sessions = {name: req.get("session") or (req.get("default_session") if name == current else None)
+                    for name in groups}
+        writers = {p.db for name, p in projects.items() if sessions[name]}
+        with ExitStack() as stack:
+            opened = {}
+            for name in sorted(projects, key=lambda k: projects[k].db):
+                project = projects[name]
+                if project.db not in opened:
+                    opened[project.db] = stack.enter_context(project.transaction(write=project.db in writers))
+                load(project, opened[project.db], groups[name], sessions[name])
+            for i, size in enumerate(shares([p.size for p in plans], total)):
+                if plans[i].render:
+                    plans[i].render(size)
+                if i in follow:
+                    project, db, key, session, options, links = follow[i]
+                    row = result[i]
+                    if session and key != CATALOG and not row.get("deferred"):
+                        project.delivered(db, session, key, row["revision"], row["title"])
                     if links is not None:
                         linked_text(project, db, resolve, row, options, session, links)
-                    if key == INDEX and not local and not fragment and not req.get("part"):
-                        row["preview"] = [r["title"] for r in project.preview(db)]
-                    plain = (
-                        key == CATALOG
-                        or (key == INDEX and fragment)
-                        or (
-                            row.get("kind") == "source"
-                            and row.get("representation") == "text"
-                            and not req.get("structured")
-                        )
-                    )
-                    result[i] = row["text"] if not batch and plain and not local and "view" not in row else row
-                except (TypeError, ValueError, FileNotFoundError) as exc:
-                    fail(i, exc)
     if report:
         return {"items": [{"ref": refs[i], "revision": None, "error": None, **row,
                            "index": i, "ok": "error" not in row} for i, row in enumerate(result)]}

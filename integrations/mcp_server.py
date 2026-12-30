@@ -120,7 +120,7 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
         rows = [result]
         # An original text must reach the model verbatim, even if it looks like JSON.
         plain = isinstance(result, dict) and result.get("kind") == "source" and result.get("representation") == "text"
-        if arguments.get("structured") or any(k in arguments for k in READ_OPTIONS) or (isinstance(result, dict) and "view" in result):
+        if arguments.get("structured") or any(k in arguments for k in (*READ_OPTIONS, "total_chars")) or (isinstance(result, dict) and "view" in result):
             plain = False
         reply = tool_result(result["text"] if plain else result, error=isinstance(result, dict) and "error" in result)
     # Keep binary payloads in native content blocks, and expose ordered metadata
@@ -133,7 +133,7 @@ def call_tool(project_dir, name, arguments, *, image_only=False):
     if report:
         reply["content"].insert(0, {"type": "text", "text": json.dumps(reply["structuredContent"], ensure_ascii=False)})
     receipts = [{k:row[k] for k in ("ref","revision","title")} for row in rows
-                if isinstance(row,dict) and row.get("representation") in ("text", "original", "document")]
+                if isinstance(row,dict) and not row.get("deferred") and row.get("representation") in ("text", "original", "document")]
     receipts.extend(linked_receipts(rows))
     if receipts:
         reply["_meta"] = {"wiki-notes": receipts}
@@ -192,7 +192,7 @@ class Connection:
                 legacy = not arguments.get("structured") and arguments.get("format") != "report" and (
                     name in ("wiki_create", "wiki_edit", "wiki_delete", "wiki_list")
                     or (name == "wiki_search" and arguments.get("format") not in ("report", "grouped", "passages"))
-                    or (name == "wiki_read" and not any(k in arguments for k in READ_OPTIONS))
+                    or (name == "wiki_read" and not any(k in arguments for k in (*READ_OPTIONS, "total_chars")))
                 )
                 if legacy or any(block["type"] != "text" for block in result["content"]):
                     result.pop("structuredContent", None)

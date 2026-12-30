@@ -71,6 +71,8 @@
 {"format":"report","refs":[{"ref":"INDEX.md","max_chars":200},{"ref":"objects/guide","section":"例外","paragraph":1},{"ref":"objects/paper","physical_page":3},"objects/notes#L2-L5"]}
 ```
 
+多份原文共用一个正文预算时，调用 `wiki_read(refs=[a, b, c], total_chars=2000, format="report")`。先应用各项的选区和 `max_chars` 上限，短件用不完的份额由其他长件均分，零头按请求顺序给出。错误项不占份额。若预算比非空项还少，`deferred=true` 的项尚未交付，按 `next_cursor` 续读即可。续读时可另定整批预算。元数据、媒体和各自的 `linked_chars` 另计，因此最终 JSON 可能更长。
+
 使用 `format="report"` 时，`wiki_read` 无论单篇或多篇都返回有序的 `items[]`，逐项给出 `index`、`ok`、`ref`、`revision` 和 `error`。按 `ok` 判断成功，某一项失效时仍可读取其他项。宿主原生交付的附件通过 `attachment_number` 指向本次响应中从 1 开始计数的媒体块。MCP、Pi 和 OpenCode 的文本结果只有一份完整的 JSON。目录使用 `wiki_list(format="report")` 也可始终取得 `items`、`next_cursor` 和 `has_more`。旧调用的结果形状保持不变。
 
 PDF 用 `physical_page=14` 或 `#page=14` 选择物理页，可以配合 `max_chars`。PDF 原件不接受行号、段落或章节选择。文本附件和文本原件都支持行号，旧的 `#L1-L5` 和 `part={"lines":[1,5]}` 仍可用。

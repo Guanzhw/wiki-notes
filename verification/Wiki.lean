@@ -1,6 +1,7 @@
 import Wiki.Citations
 import Wiki.Batch
 import Wiki.Recovery
+import Wiki.Budget
 import Lean
 
 -- Check the actual dependencies of our proofs, including transitive ones.

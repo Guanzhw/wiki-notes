@@ -93,7 +93,7 @@
     }
   },
   "read": {
-    "description": "Read ref or ordered refs (strings or per-ref selections). Use report for items[]. For a rule and evidence use linked_chars=600, link_depth=2.",
+    "description": "Read ref or ordered refs (strings or per-ref selections). Use report for items[], total_chars for a shared text budget. Follow evidence with linked_chars and link_depth.",
     "required": [],
     "properties": {
       "part": {
@@ -132,6 +132,7 @@
       "context_lines": {"type": "integer", "minimum": 0, "description": "Extra lines each side."},
       "link_depth": {"type": "integer", "minimum": 1, "description": "Hops with linked_chars. Default 1."},
       "linked_chars": {"type": "integer", "minimum": 1, "description": "Per root, shared across local citations. See linked[] and links_truncated."},
+      "total_chars": {"type": "integer", "minimum": 1, "description": "Share root text fairly across refs after selection. Metadata, media and linked_chars are separate. Resume next_cursor, including deferred items."},
       "max_chars": {"type": "integer", "minimum": 1, "description": "Unicode characters per root."},
       "physical_page": {"type": "integer", "minimum": 1, "description": "1-based PDF page."},
       "cursor": {"type": "string", "description": "Resume next_cursor on the same ref."},

@@ -94,6 +94,8 @@ test("OpenCode installers and current project reads", async t => {
     assert.ok(preview.ok && !preview.committed);
     const groups = JSON.parse(await api.execute("wiki_search", { format:"grouped", queries:["port","url"], limit:1 }));
     assert.deepEqual(groups.groups.map(g => g.hits[0].ref), [page.ref, page.ref]);
+    const pooled = JSON.parse(await api.execute("wiki_read", { refs: [page.ref, page.ref], total_chars: 5, format: "report" })).items;
+    assert.deepEqual(pooled.map(r => r.text), ["por", "po"]);
     const chunk = JSON.parse(await api.execute("wiki_read", { ref:page.ref, max_chars:4 }));
     assert.equal(chunk.text, "port");
     assert.ok(chunk.next_cursor);

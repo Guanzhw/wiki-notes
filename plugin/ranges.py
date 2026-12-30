@@ -154,7 +154,33 @@ def read_options(req, part):
     return options, cursor
 
 
-def window(result, options, cursor, *, pdf=False, links=None):
+def shares(sizes, total):
+    """Round-robin by character without looping once per character."""
+    low, high = 0, min(total, max(sizes, default=0))
+    while low < high:
+        mid = (low + high + 1) // 2
+        if sum(min(n, mid) for n in sizes) <= total:
+            low = mid
+        else:
+            high = mid - 1
+    counts = [min(n, low) for n in sizes]
+    spare = total - sum(counts)
+    for i, n in enumerate(sizes):
+        if not spare:
+            break
+        if counts[i] < n:
+            counts[i] += 1
+            spare -= 1
+    return counts
+
+
+class TextPlan:
+    """One selected snapshot, rendered after all successful requests have a size."""
+    size = 0
+    render = None
+
+
+def window(result, options, cursor, *, pdf=False, links=None, plan=None):
     text = result["text"]
     start_line = 1
     selected_lines = None
@@ -182,30 +208,46 @@ def window(result, options, cursor, *, pdf=False, links=None):
         text = "\n".join(selected_lines)
         start_line = first + 1
     offset, budget = 0, options.get("max_chars", len(text))
-    if cursor or budget < len(text):
-        signature = fingerprint([result["ref"], result.get("revision"),
-                                 {k: v for k, v in options.items() if k != "max_chars"}, text])
-        if cursor:
-            offset = positive(cursor.get("offset"), "cursor offset")
-            if cursor.get("signature") != signature or offset >= len(text):
-                raise ValueError("Stale or mismatched read cursor. Read the ref again.")
-    end = min(offset + budget, len(text))
-    if links is not None:
-        links.extend(citations(result["text"], first=start_line, normalized=bool(selection), start=offset, end=end))
-    result.update(text=text[offset:end], has_more=end < len(text), next_cursor=None)
-    if result["has_more"]:
-        result["next_cursor"] = encode_cursor(kind="read", signature=signature, offset=end, options=options)
-    if not pdf:
-        result["line_range"] = None
-        if text or selected_lines:
-            def line_at(index):
-                # A CRLF split by a one-character budget is still one line ending.
-                if 0 < index < len(text) and text[index-1:index+1] == "\r\n":
-                    index -= 1
-                return start_line + len(re.findall(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]", text[:index]))
 
-            last = line_at(max(offset, end-1))
-            if selected_lines and end == len(text):
-                last = start_line + len(selected_lines) - 1
-            result["line_range"] = [line_at(offset), last]
+    def signature():
+        return fingerprint([result["ref"], result.get("revision"),
+                            {k: v for k, v in options.items() if k != "max_chars"}, text])
+
+    signed = signature() if cursor else None
+    if cursor:
+        offset = positive(cursor.get("offset"), "cursor offset", 0)
+        if cursor.get("signature") != signed or offset >= len(text):
+            raise ValueError("Stale or mismatched read cursor. Read the ref again.")
+
+    def render(size):
+        end = offset + size
+        if not size and offset < len(text):
+            result["deferred"] = True
+        if links is not None:
+            links.extend(citations(result["text"], first=start_line, normalized=bool(selection),
+                                   start=offset, end=end))
+        result.update(text=text[offset:end], has_more=end < len(text), next_cursor=None)
+        if result["has_more"]:
+            result["next_cursor"] = encode_cursor(kind="read", signature=signed or signature(),
+                                                   offset=end, options=options)
+        if not pdf:
+            result["line_range"] = None
+            if size or (not text and selected_lines):
+                def line_at(index):
+                    # A CRLF split by a one-character budget is still one line ending.
+                    if 0 < index < len(text) and text[index-1:index+1] == "\r\n":
+                        index -= 1
+                    return start_line + len(re.findall(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]", text[:index]))
+
+                last = line_at(max(offset, end-1))
+                if selected_lines and end == len(text):
+                    last = start_line + len(selected_lines) - 1
+                result["line_range"] = [line_at(offset), last]
+        return result
+
+    size = min(budget, len(text) - offset)
+    if plan is None:
+        return render(size)
+    plan.size = size
+    plan.render = render
     return result

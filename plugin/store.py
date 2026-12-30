@@ -130,7 +130,7 @@ class Project:
         except ValueError as exc:
             raise ExtractionError(str(exc)) from exc
 
-    def read_row(self, db, key, session, options, cursor, delivery, *, links=None):
+    def read_row(self, db, key, session, options, cursor, delivery, *, links=None, plan=None):
         row = self.get(db, key)
         result = self.info(row)
         part = locator(options.get("part"))
@@ -142,7 +142,7 @@ class Project:
         mime = row["media_type"]
         local = bool(options.keys() - {"part"}) or cursor is not None
         # Unqualified bridge reads still deliver the exact original bytes.
-        decode = local or delivery in ("images", "text", "host-files", "mcp")
+        decode = local or plan is not None or delivery in ("images", "text", "host-files", "mcp")
         doc = document_kind(mime, row["filename"]) if mime and decode else None
         if "view" in options:
             doc = "search_text"
@@ -154,8 +154,8 @@ class Project:
             page = (part or {}).get("page")
             result["physical_page"] = page
             result.update(read_pdf(self.root / row["file"], page, delivery in ("images", "host-files", "mcp")))
-            if local:
-                window(result, options, cursor, pdf=True)
+            if local or plan is not None:
+                window(result, options, cursor, pdf=True, plan=plan)
         elif not mime or doc in ("text", "search_text"):
             if doc == "search_text":
                 result["view"] = doc
@@ -163,8 +163,8 @@ class Project:
             result.update(representation="text", text=text)
             if row["kind"] == "source":
                 result["extraction_status"] = "ready"
-            if part or local:
-                window(result, options, cursor, links=links)
+            if part or local or plan is not None:
+                window(result, options, cursor, links=links, plan=plan)
         elif local:
             raise ValueError("Text selection requires a readable document")
         elif delivery in ("description", "text") or (delivery == "images" and not mime.startswith("image/")):
@@ -174,7 +174,7 @@ class Project:
         forwarded = (
             delivery == "host-files" and result["representation"] == "original" and not mime.startswith("image/")
         )
-        if session and not forwarded:
+        if session and not forwarded and not (plan and plan.render):
             self.delivered(db, session, key, row["revision"], row["title"])
         return result
 

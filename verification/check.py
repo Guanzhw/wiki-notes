@@ -136,6 +136,12 @@ def batches(wiki, trace, *, recovery=False):
         yield dict(status=status, items=items, pages=pages)
 
 
+def budget_inputs():
+    for sizes in product(range(4), repeat=3):
+        for total in range(1, 11):
+            yield sizes, total
+
+
 def compare(engine, suite):
     sys.path.insert(0, str(engine))
     from plugin import WikiNotes
@@ -155,6 +161,17 @@ def compare(engine, suite):
                     print(trace, "expected", expected, "got", actual, file=sys.stderr)
                 mismatches["batches"] += 1
     if "recovery" in suite:
+        mismatches["budgets"] = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            wiki = WikiNotes(Path(tmp), "lab")
+            refs = ["INDEX.md"] + [wiki.request("create", text="🌿" * n)["ref"] for n in range(1, 4)]
+            for (sizes, total), expected in zip(budget_inputs(), suite["budgets"], strict=True):
+                rows = wiki.read(refs=[refs[n] for n in sizes], total_chars=total)
+                actual = [len(row["text"]) for row in rows]
+                if actual != expected:
+                    if not mismatches["budgets"]:
+                        print(sizes, total, "expected", expected, "got", actual, file=sys.stderr)
+                    mismatches["budgets"] += 1
         mismatches["recovery"] = 0
         for trace, expected in zip(recovery_inputs(), suite["recovery"], strict=True):
             with tempfile.TemporaryDirectory() as tmp:
@@ -168,16 +185,18 @@ def compare(engine, suite):
 
 def main(history):
     subprocess.run(["lake", "build"], cwd=HERE, check=True)
-    inputs = dict(citations=[v[2] for v in citation_inputs()], batches=list(batch_inputs()), pageCount=PAGES)
+    inputs = dict(citations=[v[2] for v in citation_inputs()], batches=list(batch_inputs()),
+                  budgets=list(budget_inputs()), pageCount=PAGES)
     binary = HERE / ".lake/build/bin" / ("oracle.exe" if os.name == "nt" else "oracle")
     reference = subprocess.check_output([binary], text=True, input=json.dumps(inputs)+"\n")
     print("Citations", len(inputs["citations"]), "traces",len(inputs["batches"]),
           "batch calls",sum(map(len,inputs["batches"])), flush=True)
-    extra = dict(citations=[], batches=list(recovery_inputs()), pageCount=PAGES)
+    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], pageCount=PAGES)
     recovery = subprocess.check_output([binary], text=True, input=json.dumps(extra)+"\n")
     current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"]})
     print("Recovery traces", len(extra["batches"]), "batch calls", sum(map(len, extra["batches"])), flush=True)
-    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0)}
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0)}
+    print("Budget cases", len(inputs["budgets"]), flush=True)
     if history:
         expected["v0.3.9"] = dict(plain=24,aliases=24,respelled=24,batches=0)
         expected["v0.4.0"] = dict(plain=0,aliases=24,respelled=24,batches=0)
