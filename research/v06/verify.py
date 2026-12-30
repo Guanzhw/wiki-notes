@@ -15,6 +15,7 @@ from . import (
     impact,
     incremental,
     navigation_report,
+    prefix_cost,
     rank_cost,
     report,
     retained,
@@ -174,7 +175,11 @@ def gates(folder):
     assert all(row["after"]["neighbor"] for row in cases if row["cap"] == 400)
     columns = get("columns-a")
     assert column_cost.assess(columns["samples"]) == columns["summary"] and columns["summary"]["passed"]
-    print("17 feature gates, including rejected alternatives and incremental-index costs: OK")
+    for candidate in "ab":
+        prefix = get("prefix-" + candidate)
+        decision = prefix_cost.metrics(prefix["samples"])
+        assert prefix["summary"] == decision and decision["passed"] == (candidate == "b")
+    print("18 feature gates, including rejected alternatives and incremental-index costs: OK")
 
 
 def digest(value):

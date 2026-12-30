@@ -30,7 +30,14 @@ def windowsJson (s : Selection) : Json :=
   | none => Json.null
   | some frames => toJson (frames.map fun f => [f.start, f.size, f.visible.toNat])
 
+structure SearchPage where
+  scores : List Nat
+  offset : Nat
+  limit : Nat
+  deriving FromJson
+
 structure Suite where
+  searches : List SearchPage
   windows : List Selection
   citations : List (List Edge)
   batches : List (List Request)
@@ -81,6 +88,7 @@ def main : IO Unit := do
   | .ok suite =>
     let start : Store := ⟨fun i => ⟨1, i⟩, fun _ => none⟩
     let output := Json.mkObj [
+      ("searches", toJson (suite.searches.map fun s => Rank.reference s.scores s.offset s.limit)),
       ("windows", toJson (suite.windows.map windowsJson)),
       ("reviews", toJson (suite.reviews.map (fun rows => rows.map reviewJson))),
       ("budgets", toJson (suite.budgets.map (fun (xs, b) => Budget.allocate xs b))),

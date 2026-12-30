@@ -4,6 +4,7 @@ import Wiki.Recovery
 import Wiki.Budget
 import Wiki.Review
 import Wiki.Window
+import Wiki.Rank
 import Lean
 
 -- Check the actual dependencies of our proofs, including transitive ones.

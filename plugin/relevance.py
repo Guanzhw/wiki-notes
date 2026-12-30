@@ -97,7 +97,9 @@ class Relevance:
         # Index only the last pattern for each length, not every possible
         # combination of words. Forgetting an older tie can only retain extra rows.
         previous, kept = self.prefixes.get(size, (None, 0))
-        if previous != counts:
+        # All counts are strictly positive. Exact map equality is sufficient
+        # and avoids Counter's Python loop over absent and zero counts.
+        if previous is None or not dict.__eq__(counts, previous):
             kept = 0
         if kept >= prefix:
             return False

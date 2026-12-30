@@ -15,6 +15,26 @@ ROOT = HERE.parent
 PAGES = 3
 
 
+def search_inputs():
+    # At equal token length the single-term score increases with frequency.
+    for a, b, c in product((1, 2, 3), repeat=3):
+        scores = [a]*5 + [b]*4 + [c]*6 + [1, 2, 3]
+        for offset, limit in [(0,1), (0,5), (1,3), (4,2), (7,4), (11,7), (16,2), (17,2)]:
+            yield dict(scores=scores, offset=offset, limit=limit)
+
+
+def ranked(wiki, refs, scores, offset, limit):
+    key = tuple(scores)
+    if key not in refs:
+        body = "\n".join(" ".join(["active"]*s + ["gap"]*(3-s)) for s in scores)
+        refs[key] = wiki.request("create", kind="source", text=body, title="states")["ref"]
+    args = dict(ref=refs[key], query="active", match="terms", format="grouped")
+    if offset:
+        args["cursor"] = wiki.search(**args, limit=offset)["next_cursor"]
+    result = wiki.search(**args, limit=limit)["groups"][0]
+    return [[h["line_range"][0] for h in result["hits"]], result["has_more"]]
+
+
 def citation_inputs():
     # Two owners cite before the change, two after. Some edges have two spellings.
     for mode, order in product(("plain", "aliases", "respelled"), permutations(range(4))):
@@ -241,6 +261,16 @@ def compare(engine, suite):
                     print(trace, "expected", expected, "got", actual, file=sys.stderr)
                 mismatches["batches"] += 1
     if "recovery" in suite:
+        mismatches["searches"] = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            wiki = WikiNotes(Path(tmp), "lab")
+            refs = {}
+            for case, expected in zip(search_inputs(), suite["searches"], strict=True):
+                actual = ranked(wiki, refs, **case)
+                if actual != expected:
+                    if not mismatches["searches"]:
+                        print(case, "expected", expected, "got", actual, file=sys.stderr)
+                    mismatches["searches"] += 1
         mismatches["budgets"] = 0
         with tempfile.TemporaryDirectory() as tmp:
             wiki = WikiNotes(Path(tmp), "lab")
@@ -285,16 +315,17 @@ def main(history):
     subprocess.run(["lake", "build"], cwd=HERE, check=True)
     inputs = dict(citations=[v[2] for v in citation_inputs()], batches=list(batch_inputs()),
                   budgets=list(budget_inputs()), reviews=list(review_inputs()),
-                  windows=[v[2] for v in window_inputs()], pageCount=PAGES)
+                  windows=[v[2] for v in window_inputs()], searches=list(search_inputs()), pageCount=PAGES)
     binary = HERE / ".lake/build/bin" / ("oracle.exe" if os.name == "nt" else "oracle")
     reference = subprocess.check_output([binary], text=True, input=json.dumps(inputs)+"\n")
     print("Citations", len(inputs["citations"]), "traces",len(inputs["batches"]),
           "batch calls",sum(map(len,inputs["batches"])), flush=True)
-    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], reviews=[], windows=[], pageCount=PAGES)
+    extra = dict(citations=[], batches=list(recovery_inputs()), budgets=[], reviews=[], windows=[], searches=[], pageCount=PAGES)
     recovery = subprocess.check_output([binary], text=True, input=json.dumps(extra)+"\n")
     current = json.dumps({**json.loads(reference), "recovery": json.loads(recovery)["batches"]})
     print("Recovery traces", len(extra["batches"]), "batch calls", sum(map(len, extra["batches"])), flush=True)
-    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0,windows=0)}
+    expected = {"current": dict(plain=0,aliases=0,respelled=0,batches=0,recovery=0,budgets=0,reviews=0,windows=0,searches=0)}
+    print("Ranked search cases", len(inputs["searches"]), flush=True)
     print("Review cases", len(inputs["reviews"]), flush=True)
     print("Read window cases", len(inputs["windows"]), flush=True)
     print("Budget cases", len(inputs["budgets"]), flush=True)
