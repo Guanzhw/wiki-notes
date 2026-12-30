@@ -8,6 +8,7 @@ import re
 
 
 LINE_END = re.compile(r"\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]")
+OPEN_LINK = re.compile(r"(?<!\\)\[\[")
 LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|[^\[\]]*)?\]\]")
 READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines", "physical_page",
                 "char_offset", "expected_revision", "max_chars", "cursor", "view", "linked_chars", "max_link_chars", "link_depth")
@@ -15,6 +16,25 @@ READ_OPTIONS = ("start_line", "end_line", "section", "paragraph", "context_lines
 
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def selection_fingerprint(ref, revision, options, text):
+    """Same JSON bytes as fingerprint([ref, revision, options, text]), without a second full body."""
+    size = 65536
+    if len(text) <= size:
+        return fingerprint([ref, revision, options, text])
+    fields = json.dumps([ref, revision, options], sort_keys=True, ensure_ascii=False)
+    digest = hashlib.sha256((fields[:-1] + ', "').encode())
+    for pos in range(0, len(text), size):
+        part = text[pos:pos+size]
+        if part.isascii() and '"' not in part and '\\' not in part and part.isprintable():
+            digest.update(part.encode())
+        else:
+            # With ensure_ascii=False JSON escapes each code point independently.
+            quoted = json.dumps(part, ensure_ascii=False).encode()
+            digest.update(memoryview(quoted)[1:-1])
+    digest.update(b'"]')
+    return digest.hexdigest()
 
 
 # The prefix identifies the operation and wire version. Keep the entire
@@ -98,8 +118,10 @@ def citations(text, *, first=1, normalized=False, start=0, end=None, malformed=N
             break
         if line and "[[" in line:
             # Mask same-line code spans without changing the offsets in a partial read.
-            line = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", lambda m: " " * len(m[0]), line)
-            for opening in re.finditer(r"(?<!\\)\[\[", line):
+            if "`" in line:
+                line = re.sub(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)", lambda m: " " * len(m[0]), line)
+            boundary = len(line) if end is None or malformed is not None else end - pos
+            for opening in OPEN_LINK.finditer(line, 0, boundary):
                 match = LINK.match(line, opening.start())
                 if match is None:
                     if malformed is not None:
@@ -281,8 +303,8 @@ def window(result, options, cursor, *, pdf=False, links=None, plan=None):
     offset, budget = initial, options.get("max_chars", len(text))
 
     def signature():
-        return fingerprint([result["ref"], result.get("revision"),
-                            {k: v for k, v in options.items() if k != "max_chars"}, text])
+        params = {k: v for k, v in options.items() if k != "max_chars"}
+        return selection_fingerprint(result["ref"], result.get("revision"), params, text)
 
     signed = signature() if cursor else None
     if cursor:

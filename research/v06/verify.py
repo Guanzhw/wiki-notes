@@ -9,7 +9,7 @@ import re
 from statistics import median
 from tempfile import TemporaryDirectory
 
-from . import evidence, impact, incremental, navigation_report, rank_cost, report, scan, sql_report
+from . import evidence, impact, incremental, navigation_report, rank_cost, report, retained, scan, sql_report
 
 ROOT = Path(__file__).resolve().parents[2] / "results" / "v06"
 
@@ -137,7 +137,23 @@ def gates(folder):
     assert saving(a, b) == scope["time_reduction_pct"] >= 25
     assert saving(scope["single"]["chars"], scope["subset"]["chars"]) == scope["char_reduction_pct"] >= 20
     assert scope["passed"]
-    print("14 feature gates, including rejected alternatives and incremental-index costs: OK")
+    concurrency = get("contention")
+    assert concurrency["processes"] == 8 and concurrency["rounds"] == 32
+    assert concurrency["snapshots"] == sum(concurrency["reads"].values()) == 224
+    assert concurrency["guarded_conflicts"] == concurrency["replayed"] == 224
+    assert concurrency["guarded_commits"] == 32 and concurrency["created"] == 64
+    assert concurrency["current_files"] == 80
+
+    for candidate in "ab":
+        sample = get("retained-" + candidate)
+        result = retained.assess(sample["samples"])
+        assert result == sample["summary"] and result["passed"] == (candidate == "b")
+        if candidate == "b":
+            assert result["results"]["linked"]["time_change_pct"] <= -25
+    parity = get("window-parity")
+    assert parity["items"] > parity["resumed"] > parity["requests"] > 0
+    assert parity["links"] and parity["deferred"]
+    print("15 feature gates, including rejected alternatives and incremental-index costs: OK")
 
 
 def digest(value):
